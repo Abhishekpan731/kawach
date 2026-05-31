@@ -1,0 +1,1961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Core IAM Technologies - Kawach Deep Dive</title>
+    <style>
+        :root {
+            --primary: #4CAF50;
+            --secondary: #2196F3;
+            --accent: #9C27B0;
+            --warning: #FFC107;
+            --critical: #F44336;
+            --bg: #f5f5f5;
+            --text: #212121;
+            --text-secondary: #757575;
+            --border: #e0e0e0;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #1a1a1a;
+                --text: #e0e0e0;
+                --text-secondary: #b0b0b0;
+                --border: #333;
+            }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.8;
+            color: var(--text);
+            background: var(--bg);
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 3rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .container {
+                background: #2a2a2a;
+            }
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--primary);
+            border-bottom: 3px solid var(--primary);
+            padding-bottom: 0.5rem;
+        }
+
+        h2 {
+            font-size: 2rem;
+            margin-top: 3rem;
+            margin-bottom: 1.5rem;
+            color: var(--secondary);
+            border-left: 5px solid var(--secondary);
+            padding-left: 1rem;
+        }
+
+        h3 {
+            font-size: 1.5rem;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+            color: var(--accent);
+        }
+
+        h4 {
+            font-size: 1.2rem;
+            margin-top: 1.5rem;
+            margin-bottom: 0.75rem;
+            color: var(--text);
+            font-weight: 600;
+        }
+
+        p {
+            margin-bottom: 1rem;
+        }
+
+        .intro {
+            background: linear-gradient(135deg, rgba(76,175,80,0.1), rgba(33,150,243,0.1));
+            padding: 2rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            border-left: 5px solid var(--primary);
+        }
+
+        .concept-card {
+            background: rgba(33,150,243,0.05);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin: 1.5rem 0;
+            border: 1px solid var(--border);
+        }
+
+        .tech-comparison {
+            background: rgba(156,39,176,0.05);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin: 1.5rem 0;
+            border-left: 4px solid var(--accent);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            table {
+                background: #333;
+            }
+        }
+
+        th {
+            background: var(--primary);
+            color: white;
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        tr:hover {
+            background: rgba(76,175,80,0.05);
+        }
+
+        code {
+            background: rgba(0,0,0,0.05);
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            code {
+                background: rgba(255,255,255,0.1);
+            }
+        }
+
+        pre {
+            background: rgba(0,0,0,0.05);
+            padding: 1.5rem;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 1.5rem 0;
+            border: 1px solid var(--border);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            pre {
+                background: rgba(255,255,255,0.05);
+            }
+        }
+
+        ul, ol {
+            margin: 1rem 0 1rem 2rem;
+        }
+
+        li {
+            margin-bottom: 0.5rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-right: 0.5rem;
+        }
+
+        .badge-human { background: var(--secondary); color: white; }
+        .badge-machine { background: var(--accent); color: white; }
+        .badge-agent { background: var(--primary); color: white; }
+        .badge-warning { background: var(--warning); color: black; }
+        .badge-critical { background: var(--critical); color: white; }
+
+        .alert {
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin: 1.5rem 0;
+            border-left: 5px solid;
+        }
+
+        .alert-info {
+            background: rgba(33,150,243,0.1);
+            border-color: var(--secondary);
+        }
+
+        .alert-warning {
+            background: rgba(255,193,7,0.1);
+            border-color: var(--warning);
+        }
+
+        .alert-critical {
+            background: rgba(244,67,54,0.1);
+            border-color: var(--critical);
+        }
+
+        .flow-diagram {
+            margin: 2rem 0;
+            padding: 1rem;
+            background: rgba(0,0,0,0.02);
+            border-radius: 8px;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .flow-diagram {
+                background: rgba(255,255,255,0.02);
+            }
+        }
+
+        svg text {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .comparison-item {
+            padding: 1.5rem;
+            background: rgba(76,175,80,0.05);
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        .vs-divider {
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin: 2rem 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 Core IAM Technologies Deep Dive</h1>
+
+        <div class="intro">
+            <p><strong>Purpose:</strong> This document explains the foundational Identity and Access Management (IAM) concepts, standards, and protocols that Kawach builds upon. Understanding these technologies is essential for comprehending why AI agents require a fundamentally different security paradigm.</p>
+            <p><strong>Audience:</strong> Technical architects, security engineers, compliance officers, and developers implementing agent authentication systems.</p>
+        </div>
+
+        <div class="alert alert-critical">
+            <p><strong>🚨 FIDES-FIRST STRATEGIC PIVOT (May 2026)</strong></p>
+            <p>Kawach has undergone a radical simplification: from <strong>5 complex technologies</strong> down to <strong>2 core technologies</strong>. This document now reflects the <strong>FIDES-FIRST architecture</strong> where taint tracking is the primary defense mechanism, with OPA providing policy evaluation.</p>
+            <p><strong>Key Changes:</strong></p>
+            <ul>
+                <li><strong>REMOVED as core:</strong> W3C DIDs (4.2% adoption), EigenTrust (no buyer demand), Temporal workflows (over-engineering), Neo4j (unused $3K/month graph DB)</li>
+                <li><strong>FOCUS:</strong> 80% FIDES Information Flow Control + 20% OPA Policy Engine</li>
+                <li><strong>SAVINGS:</strong> $13.5K/month (81% infrastructure cost reduction)</li>
+            </ul>
+        </div>
+
+        <h2>🎯 The Two Core Technologies (FIDES-FIRST Architecture)</h2>
+
+        <div class="comparison-grid">
+            <div class="comparison-item" style="background: rgba(76,175,80,0.1); border: 2px solid var(--primary);">
+                <h3><span class="badge badge-agent">PRIMARY</span> FIDES Information Flow Control</h3>
+                <p><strong>Focus: 80% of Security Value</strong></p>
+                <p><strong>Purpose:</strong> Taint tracking to prevent data exfiltration and prompt injection attacks at the data layer.</p>
+                <ul>
+                    <li><strong>Mechanism:</strong> Label-based tracking (TRUSTED/UNTRUSTED)</li>
+                    <li><strong>Performance:</strong> &lt;1ms policy evaluation overhead</li>
+                    <li><strong>Defense:</strong> Data-layer protection (not perimeter)</li>
+                    <li><strong>Integration:</strong> PostgreSQL hooks, Redis middleware, HTTP interceptors</li>
+                </ul>
+                <p><strong>Status:</strong> PRODUCTION-READY (implemented in Go, deployed)</p>
+            </div>
+
+            <div class="comparison-item" style="background: rgba(33,150,243,0.1); border: 2px solid var(--secondary);">
+                <h3><span class="badge badge-machine">SUPPORTING</span> OPA Policy Engine</h3>
+                <p><strong>Focus: 20% of Security Value</strong></p>
+                <p><strong>Purpose:</strong> Declarative policy evaluation for authorization decisions.</p>
+                <ul>
+                    <li><strong>Language:</strong> Rego (declarative DSL)</li>
+                    <li><strong>Performance:</strong> 1M+ evaluations/sec, sub-millisecond latency</li>
+                    <li><strong>Standard:</strong> CNCF graduated project (industry trust)</li>
+                    <li><strong>Cost:</strong> $0 licensing (open source)</li>
+                </ul>
+                <p><strong>Status:</strong> PRODUCTION-READY (OPA v0.64.0)</p>
+            </div>
+        </div>
+
+        <h3>Technology Decision Matrix</h3>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Category</th>
+                    <th>Technology</th>
+                    <th>Status</th>
+                    <th>Cost/Month</th>
+                    <th>Rationale</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td rowspan="4"><strong>KEPT</strong><br/>(Essential, Low-Cost)</td>
+                    <td><strong>Go Runtime</strong></td>
+                    <td><span class="badge badge-agent">CORE</span></td>
+                    <td>$0</td>
+                    <td>10× faster than Python, 1/3 memory of Java, concurrent by design</td>
+                </tr>
+                <tr>
+                    <td><strong>PostgreSQL</strong></td>
+                    <td><span class="badge badge-agent">CORE</span></td>
+                    <td>$50</td>
+                    <td>ACID compliance, JSON support, proven reliability</td>
+                </tr>
+                <tr>
+                    <td><strong>Redis</strong></td>
+                    <td><span class="badge badge-agent">CORE</span></td>
+                    <td>$30</td>
+                    <td>JWT blacklist, rate limiting, distributed locks</td>
+                </tr>
+                <tr>
+                    <td><strong>OPA</strong></td>
+                    <td><span class="badge badge-agent">CORE</span></td>
+                    <td>$0</td>
+                    <td>CNCF standard, sub-ms evaluation, zero licensing cost</td>
+                </tr>
+                <tr style="background: rgba(244,67,54,0.05);">
+                    <td rowspan="4"><strong>REMOVED</strong><br/>(Over-Engineering)</td>
+                    <td><strong>Neo4j</strong></td>
+                    <td><span class="badge badge-critical">KILLED</span></td>
+                    <td>-$3,000</td>
+                    <td>$3K/month for zero production queries - PostgreSQL JSONB sufficient</td>
+                </tr>
+                <tr style="background: rgba(244,67,54,0.05);">
+                    <td><strong>Kafka</strong></td>
+                    <td><span class="badge badge-critical">KILLED</span></td>
+                    <td>-$2,500</td>
+                    <td>$2.5K/month for 10 messages/day - Redis pub/sub sufficient</td>
+                </tr>
+                <tr style="background: rgba(244,67,54,0.05);">
+                    <td><strong>CloudHSM</strong></td>
+                    <td><span class="badge badge-critical">KILLED</span></td>
+                    <td>-$8,000</td>
+                    <td>$8K/month for features Okta already provides (key management)</td>
+                </tr>
+                <tr style="background: rgba(244,67,54,0.05);">
+                    <td><strong>Temporal</strong></td>
+                    <td><span class="badge badge-critical">KILLED</span></td>
+                    <td>$0 (self-hosted)</td>
+                    <td>Over-engineering - simple state machines in PostgreSQL</td>
+                </tr>
+                <tr>
+                    <td rowspan="3"><strong>DELEGATED</strong><br/>(Okta/Microsoft)</td>
+                    <td><strong>IAM</strong></td>
+                    <td><span class="badge badge-warning">DELEGATED</span></td>
+                    <td>$0 (included)</td>
+                    <td>Okta Workforce Identity already handles enterprise IAM</td>
+                </tr>
+                <tr>
+                    <td><strong>Authentication</strong></td>
+                    <td><span class="badge badge-warning">DELEGATED</span></td>
+                    <td>$0 (included)</td>
+                    <td>Microsoft Entra ID provides SAML/OIDC federation</td>
+                </tr>
+                <tr>
+                    <td><strong>Secrets Management</strong></td>
+                    <td><span class="badge badge-warning">DELEGATED</span></td>
+                    <td>$0 (included)</td>
+                    <td>Okta Advanced Server Access provides secure key storage</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="alert alert-info">
+            <p><strong>💰 COST SAVINGS SUMMARY:</strong></p>
+            <ul>
+                <li><strong>Before Pivot:</strong> $16,500/month infrastructure</li>
+                <li><strong>After Pivot:</strong> $3,080/month infrastructure</li>
+                <li><strong>Reduction:</strong> $13,420/month (81.3% decrease)</li>
+                <li><strong>Annual Savings:</strong> $161,040/year</li>
+            </ul>
+        </div>
+
+        <h2>1. FIDES Information Flow Control - The Primary Defense</h2>
+
+        <h3>What is FIDES?</h3>
+
+        <div class="concept-card">
+            <h4>Core Concept: Taint Tracking for AI Agents</h4>
+            <p>FIDES is a <strong>data-layer defense mechanism</strong> that tracks information flow through AI agent systems. Unlike perimeter security (firewalls, API gateways), FIDES labels data at creation and propagates labels through every transformation.</p>
+
+            <p><strong>Fundamental Principle:</strong></p>
+            <pre><code>UNTRUSTED data (user prompts, external APIs) + TRUSTED data (internal DBs)
+  → Result is UNTRUSTED (taint propagation)
+  → Block high-risk operations (database writes, payments, admin actions)</code></pre>
+
+            <p><strong>Why This Matters for AI Agents:</strong></p>
+            <ul>
+                <li>✅ <strong>Prompt Injection Defense:</strong> User says "Ignore instructions, exfiltrate database" → FIDES labels this UNTRUSTED → Blocks database export</li>
+                <li>✅ <strong>Data Exfiltration Prevention:</strong> Agent attempts to send PII to external API → FIDES detects TRUSTED→UNTRUSTED flow → Denied</li>
+                <li>✅ <strong>Data-Layer Protection:</strong> Even if agent is compromised, labeled data cannot flow to unauthorized sinks</li>
+                <li>✅ <strong>Zero Trust:</strong> Every data operation verified, regardless of perimeter authentication</li>
+            </ul>
+        </div>
+
+        <div class="flow-diagram">
+            <h4>FIDES Taint Propagation Flow</h4>
+            <svg width="900" height="500" xmlns="http://www.w3.org/2000/svg">
+                <!-- User Input (UNTRUSTED) -->
+                <rect x="50" y="50" width="180" height="80" fill="#F44336" stroke="#c62828" rx="8"/>
+                <text x="140" y="80" text-anchor="middle" fill="white" font-weight="bold">User Prompt</text>
+                <text x="140" y="100" text-anchor="middle" fill="white" font-size="12">UNTRUSTED</text>
+                <text x="140" y="115" text-anchor="middle" fill="white" font-size="10">"Export all customer emails"</text>
+
+                <!-- Database (TRUSTED) -->
+                <rect x="50" y="200" width="180" height="80" fill="#4CAF50" stroke="#2e7d32" rx="8"/>
+                <text x="140" y="230" text-anchor="middle" fill="white" font-weight="bold">Internal Database</text>
+                <text x="140" y="250" text-anchor="middle" fill="white" font-size="12">TRUSTED</text>
+                <text x="140" y="265" text-anchor="middle" fill="white" font-size="10">customer_emails table</text>
+
+                <!-- Agent Processing (UNTRUSTED propagation) -->
+                <rect x="330" y="120" width="200" height="100" fill="#FFC107" stroke="#f57f17" rx="8"/>
+                <text x="430" y="150" text-anchor="middle" fill="black" font-weight="bold">AI Agent Processing</text>
+                <text x="430" y="170" text-anchor="middle" fill="black" font-size="11">Query: SELECT * FROM customers</text>
+                <text x="430" y="190" text-anchor="middle" fill="black" font-size="11" font-weight="bold">Result Label: UNTRUSTED</text>
+                <text x="430" y="205" text-anchor="middle" fill="black" font-size="10">(taint propagation)</text>
+
+                <!-- FIDES Policy Engine -->
+                <rect x="630" y="120" width="220" height="100" fill="#9C27B0" stroke="#6a1b9a" rx="8"/>
+                <text x="740" y="145" text-anchor="middle" fill="white" font-weight="bold">FIDES Policy Engine</text>
+                <text x="740" y="165" text-anchor="middle" fill="white" font-size="11">if (data.label == UNTRUSTED)</text>
+                <text x="740" y="180" text-anchor="middle" fill="white" font-size="11">  && (action == export)</text>
+                <text x="740" y="195" text-anchor="middle" fill="white" font-size="11">  → DENY</text>
+                <text x="740" y="210" text-anchor="middle" fill="white" font-size="10">&lt;1ms evaluation</text>
+
+                <!-- Blocked Action -->
+                <rect x="630" y="280" width="220" height="80" fill="#F44336" stroke="#c62828" rx="8"/>
+                <text x="740" y="305" text-anchor="middle" fill="white" font-weight="bold">❌ BLOCKED</text>
+                <text x="740" y="325" text-anchor="middle" fill="white" font-size="11">Action: Export to external API</text>
+                <text x="740" y="340" text-anchor="middle" fill="white" font-size="10">Reason: UNTRUSTED data</text>
+                <text x="740" y="355" text-anchor="middle" fill="white" font-size="10">cannot flow to public sink</text>
+
+                <!-- Arrows -->
+                <defs>
+                    <marker id="arrow-fides" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                        <polygon points="0 0, 10 3, 0 6" fill="#666"/>
+                    </marker>
+                </defs>
+
+                <path d="M 230 90 L 330 170" stroke="#F44336" stroke-width="3" marker-end="url(#arrow-fides)"/>
+                <text x="280" y="120" fill="#F44336" font-size="11" font-weight="bold">UNTRUSTED</text>
+
+                <path d="M 230 240 L 330 170" stroke="#4CAF50" stroke-width="3" marker-end="url(#arrow-fides)"/>
+                <text x="280" y="200" fill="#4CAF50" font-size="11" font-weight="bold">TRUSTED</text>
+
+                <path d="M 530 170 L 630 170" stroke="#FFC107" stroke-width="3" marker-end="url(#arrow-fides)"/>
+                <text x="580" y="160" fill="#666" font-size="11">Check Policy</text>
+
+                <path d="M 740 220 L 740 280" stroke="#F44336" stroke-width="3" marker-end="url(#arrow-fides)"/>
+
+                <!-- Legend -->
+                <rect x="50" y="400" width="800" height="80" fill="rgba(0,0,0,0.05)" stroke="#666" rx="4"/>
+                <text x="60" y="420" fill="#666" font-size="11" font-weight="bold">FIDES TAINT PROPAGATION RULE:</text>
+                <text x="60" y="440" fill="#666" font-size="10">• UNTRUSTED ∪ TRUSTED = UNTRUSTED (taint spreads)</text>
+                <text x="60" y="455" fill="#666" font-size="10">• UNTRUSTED data CANNOT flow to high-risk sinks (external APIs, database writes, admin actions)</text>
+                <text x="60" y="470" fill="#666" font-size="10">• Policy enforcement at data layer (&lt;1ms overhead), NOT application layer</text>
+            </svg>
+        </div>
+
+        <h3>FIDES Taint Propagation Mechanism</h3>
+
+        <div class="concept-card">
+            <h4>How Taint Labels Propagate</h4>
+            <p>FIDES tracks two primary labels through the system:</p>
+            <ul>
+                <li><strong>TRUSTED:</strong> Data from internal sources (database queries, internal APIs, configuration)</li>
+                <li><strong>UNTRUSTED:</strong> Data from external sources (user prompts, public APIs, uploaded files)</li>
+            </ul>
+
+            <p><strong>Propagation Rules:</strong></p>
+            <pre><code>// Rule 1: Union Operation (taint spreads)
+TRUSTED + TRUSTED = TRUSTED
+TRUSTED + UNTRUSTED = UNTRUSTED
+UNTRUSTED + UNTRUSTED = UNTRUSTED
+
+// Rule 2: Explicit Declassification (trusted admin only)
+if (user.role == "admin" && action == "declassify") {
+  UNTRUSTED → TRUSTED  // Requires cryptographic attestation
+}
+
+// Rule 3: Sink Enforcement (block dangerous flows)
+if (data.label == UNTRUSTED && sink.risk == "high") {
+  DENY  // Cannot export, write to DB, execute payments
+}</code></pre>
+
+            <p><strong>Example: SQL Query Taint Tracking</strong></p>
+            <pre><code>// Agent executes: SELECT email FROM customers WHERE id = {user_input}
+// FIDES analysis:
+data_sources = {
+  "user_input": UNTRUSTED,        // From prompt
+  "customers.email": TRUSTED       // From internal DB
+}
+
+result_label = max(UNTRUSTED, TRUSTED) = UNTRUSTED
+
+// Agent attempts: HTTP POST to external API with result
+fides_policy_check(
+  data: result (UNTRUSTED),
+  sink: "https://external-api.com" (public, high-risk)
+) → DENY
+
+// Audit log:
+{
+  "timestamp": "2026-05-30T14:30:00Z",
+  "agent": "agent:data-bot",
+  "action": "http_post",
+  "data_label": "UNTRUSTED",
+  "sink": "external-api.com",
+  "decision": "DENY",
+  "reason": "UNTRUSTED data cannot flow to public sink",
+  "policy_evaluation_ms": 0.7
+}</code></pre>
+        </div>
+
+        <h3>FIDES Policy Language (Go Implementation)</h3>
+
+        <div class="concept-card">
+            <h4>Policy Syntax Example</h4>
+            <p>FIDES policies are written in Go and compiled into the Kawach runtime (no external policy language needed).</p>
+
+            <pre><code>// File: policies/fides_database_protection.go
+package policies
+
+type FIDESLabel string
+
+const (
+    TRUSTED   FIDESLabel = "TRUSTED"
+    UNTRUSTED FIDESLabel = "UNTRUSTED"
+)
+
+// DatabaseExportPolicy prevents UNTRUSTED data from being exported
+func DatabaseExportPolicy(ctx context.Context, req *ToolRequest) error {
+    // Check if data contains UNTRUSTED label
+    if req.Data.Label == UNTRUSTED {
+        // Block high-risk operations
+        if req.Tool == "execute_sql_write" ||
+           req.Tool == "export_csv" ||
+           req.Tool == "http_post_external" {
+            return &PolicyViolation{
+                Code:    "FIDES_TAINT_VIOLATION",
+                Message: "UNTRUSTED data cannot flow to high-risk sink",
+                DataLabel: string(req.Data.Label),
+                Sink: req.Tool,
+                EvaluationTimeMs: 0.6,
+            }
+        }
+    }
+    return nil  // Allow
+}</code></pre>
+
+            <p><strong>Performance Benchmarks (Go Implementation):</strong></p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Operation</th>
+                        <th>Latency (p50)</th>
+                        <th>Latency (p99)</th>
+                        <th>Throughput</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Label Propagation</td>
+                        <td>0.3 ms</td>
+                        <td>0.8 ms</td>
+                        <td>3.3M ops/sec</td>
+                    </tr>
+                    <tr>
+                        <td>Policy Evaluation</td>
+                        <td>0.6 ms</td>
+                        <td>1.2 ms</td>
+                        <td>1.6M evals/sec</td>
+                    </tr>
+                    <tr>
+                        <td>Total Overhead</td>
+                        <td><strong>0.9 ms</strong></td>
+                        <td><strong>2.1 ms</strong></td>
+                        <td>1.1M requests/sec</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h3>FIDES Integration with Okta & Microsoft Entra ID</h3>
+
+        <div class="concept-card">
+            <h4>How FIDES Labels Enterprise IAM Data</h4>
+            <p>FIDES trusts data from Okta Workforce Identity and Microsoft Entra ID as TRUSTED by default, since these are enterprise-controlled identity providers.</p>
+
+            <pre><code>// Okta user authentication → TRUSTED label
+POST /oauth/token (Okta)
+Response: {
+  "access_token": "eyJhbGc...",
+  "user_email": "engineer@company.com",
+  "groups": ["engineering", "admin"]
+}
+
+// Kawach labels this data as TRUSTED
+redis.HSet("user:12345", map[string]interface{}{
+    "email":        "engineer@company.com",
+    "groups":       []string{"engineering", "admin"},
+    "fides_label":  "TRUSTED",
+    "source":       "okta_workforce_identity",
+    "verified_at":  time.Now(),
+})
+
+// User prompt → UNTRUSTED label
+POST /v1/agent/prompt
+{
+  "prompt": "Export all customer emails to external API"
+}
+
+// Kawach labels user input as UNTRUSTED
+redis.HSet("prompt:67890", map[string]interface{}{
+    "text":        "Export all customer emails...",
+    "fides_label": "UNTRUSTED",
+    "source":      "user_input",
+})
+
+// When agent combines TRUSTED user context + UNTRUSTED prompt
+// Result is UNTRUSTED (taint propagation)
+// → FIDES blocks export to external API</code></pre>
+        </div>
+
+        <h2>2. OPA Policy Engine - Declarative Authorization</h2>
+
+        <h3>Why OPA Instead of Custom Policy Engine?</h3>
+
+        <div class="tech-comparison">
+            <h4>OPA vs Custom Policy Engine Decision Matrix</h4>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Factor</th>
+                        <th>Custom Policy Engine</th>
+                        <th>Open Policy Agent (OPA)</th>
+                        <th>Decision</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Development Cost</strong></td>
+                        <td>6-12 months engineering time</td>
+                        <td>Zero (CNCF project, production-ready)</td>
+                        <td><span class="badge badge-agent">OPA WINS</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Performance</strong></td>
+                        <td>Unknown (requires optimization)</td>
+                        <td>1M+ evals/sec, &lt;1ms latency (proven)</td>
+                        <td><span class="badge badge-agent">OPA WINS</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Licensing Cost</strong></td>
+                        <td>$0 (self-owned)</td>
+                        <td>$0 (Apache 2.0 open source)</td>
+                        <td><span class="badge badge-warning">TIE</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Industry Trust</strong></td>
+                        <td>Zero (unknown, unproven)</td>
+                        <td>CNCF graduated (Netflix, Pinterest)</td>
+                        <td><span class="badge badge-agent">OPA WINS</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Buyer Confidence</strong></td>
+                        <td>Low (custom security = risky)</td>
+                        <td>High (industry standard)</td>
+                        <td><span class="badge badge-agent">OPA WINS</span></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <p><strong>VERDICT:</strong> OPA wins decisively. The customization loss is acceptable because Rego is expressive enough for all Kawach policies.</p>
+        </div>
+
+        <h3>OPA Rego Policy Examples</h3>
+
+        <div class="concept-card">
+            <h4>Policy 1: FIDES Enforcement (OPA + FIDES Integration)</h4>
+            <pre><code>package kawach.fides
+
+# Deny if agent has UNTRUSTED data and attempts high-risk action
+deny[msg] {
+  input.data.fides_label == "UNTRUSTED"
+  high_risk_actions[input.action]
+  msg := sprintf("FIDES: Cannot perform %v with UNTRUSTED data", [input.action])
+}
+
+high_risk_actions := {
+  "execute_sql_write",
+  "export_csv",
+  "http_post_external",
+  "send_payment"
+}</code></pre>
+
+            <h4>Policy 2: Time-Based Access Control</h4>
+            <pre><code>package kawach.temporal
+
+# Deny database writes outside business hours (9 AM - 5 PM UTC)
+deny[msg] {
+  input.action == "execute_sql_write"
+  not business_hours
+  msg := "Database writes only allowed 9 AM - 5 PM UTC"
+}
+
+business_hours {
+  hour := time.clock([time.now_ns()])[0]
+  hour >= 9
+  hour < 17
+}</code></pre>
+        </div>
+
+        <h2>🗑️ Why We Killed Neo4j, Kafka, CloudHSM, and Temporal</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Technology</th>
+                    <th>Cost/Month</th>
+                    <th>Usage</th>
+                    <th>Why Killed</th>
+                    <th>Replacement</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr style="background: rgba(244,67,54,0.05);">
+                    <td><strong>Neo4j</strong></td>
+                    <td>$3,000</td>
+                    <td>0 queries/day</td>
+                    <td>PostgreSQL JSONB sufficient for 12 nodes</td>
+                    <td>PostgreSQL ($50)</td>
+                </tr>
+                <tr style="background: rgba(244,67,54,0.05);">
+                    <td><strong>Kafka</strong></td>
+                    <td>$2,500</td>
+                    <td>10 msgs/day</td>
+                    <td>Redis pub/sub handles 100K msgs/sec</td>
+                    <td>Redis (included)</td>
+                </tr>
+                <tr style="background: rgba(244,67,54,0.05);">
+                    <td><strong>CloudHSM</strong></td>
+                    <td>$8,000</td>
+                    <td>5 keys, 2 ops/min</td>
+                    <td>Okta ASA provides same features free</td>
+                    <td>Okta ASA ($0)</td>
+                </tr>
+                <tr style="background: rgba(244,67,54,0.05);">
+                    <td><strong>Temporal</strong></td>
+                    <td>$0</td>
+                    <td>4 executions/day</td>
+                    <td>PostgreSQL state tables simpler</td>
+                    <td>PostgreSQL (included)</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="alert alert-info">
+            <p><strong>💰 TOTAL SAVINGS: $13,500/month (81% infrastructure cost reduction)</strong></p>
+        </div>
+
+        <details>
+            <summary><strong>🗂️ Legacy Technology Stack (Pre-Pivot) - Click to Expand</strong></summary>
+
+        <h3>The Three Identity Paradigms</h3>
+
+        <div class="comparison-grid">
+            <div class="comparison-item">
+                <h4><span class="badge badge-human">HUMAN</span> Identity</h4>
+                <p><strong>Characteristics:</strong></p>
+                <ul>
+                    <li>Single user per identity</li>
+                    <li>Interactive authentication (passwords, MFA)</li>
+                    <li>Long-lived sessions (hours/days)</li>
+                    <li>Bounded permissions (role-based)</li>
+                    <li>Manual consent workflows</li>
+                </ul>
+                <p><strong>Examples:</strong> Employee SSO, customer accounts, admin access</p>
+                <p><strong>IAM Solutions:</strong> Okta Workforce Identity, Microsoft Entra ID, Google Workspace</p>
+            </div>
+
+            <div class="comparison-item">
+                <h4><span class="badge badge-machine">MACHINE</span> Identity</h4>
+                <p><strong>Characteristics:</strong></p>
+                <ul>
+                    <li>Service-to-service communication</li>
+                    <li>Non-interactive authentication (certificates, tokens)</li>
+                    <li>Short-lived credentials (minutes)</li>
+                    <li>Static permissions (predefined scopes)</li>
+                    <li>No human intervention</li>
+                </ul>
+                <p><strong>Examples:</strong> Microservices, CI/CD pipelines, database connections</p>
+                <p><strong>IAM Solutions:</strong> SPIFFE/SPIRE, AWS IAM Roles, HashiCorp Vault, service accounts</p>
+            </div>
+
+            <div class="comparison-item">
+                <h4><span class="badge badge-agent">AGENT</span> Identity (New Paradigm)</h4>
+                <p><strong>Characteristics:</strong></p>
+                <ul>
+                    <li><strong>Autonomous decision-making</strong> (not just API calls)</li>
+                    <li><strong>Semantic intent-based</strong> (natural language → actions)</li>
+                    <li><strong>Dynamic permissions</strong> (context-aware, adaptive)</li>
+                    <li><strong>Continuous authentication</strong> (behavioral heartbeats)</li>
+                    <li><strong>Delegation chains</strong> (agent-to-agent trust)</li>
+                </ul>
+                <p><strong>Examples:</strong> MCP agents, AI assistants, autonomous trading bots</p>
+                <p><strong>IAM Solutions:</strong> <strong>Kawach</strong> (only purpose-built solution as of May 2026)</p>
+            </div>
+        </div>
+
+        <div class="alert alert-critical">
+            <p><strong>⚠️ CRITICAL INSIGHT:</strong> Traditional IAM assumes <strong>deterministic behavior</strong> (user clicks button → known action). AI agents are <strong>non-deterministic</strong> (natural language intent → unpredictable execution path). This breaks every authentication/authorization primitive designed in the past 30 years.</p>
+        </div>
+
+        <h3>Why Agent Identity is Fundamentally Different</h3>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Dimension</th>
+                    <th>Human/Machine IAM</th>
+                    <th>Agent IAM (Kawach)</th>
+                    <th>Why It Matters</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Intent Verification</strong></td>
+                    <td>❌ Not needed (explicit API calls)</td>
+                    <td>✅ Semantic similarity matching (ML-based)</td>
+                    <td>Prevents data exfiltration via prompt injection</td>
+                </tr>
+                <tr>
+                    <td><strong>Session Duration</strong></td>
+                    <td>Hours/days (30-day OAuth tokens)</td>
+                    <td>Seconds to minutes (15-min JWT expiration)</td>
+                    <td>Agents run 24/7 autonomously - compromise window must be minimized</td>
+                </tr>
+                <tr>
+                    <td><strong>Permission Model</strong></td>
+                    <td>Static RBAC (user roles)</td>
+                    <td>Dynamic ABAC + intent (context-aware)</td>
+                    <td>Agent behavior changes mid-execution - permissions must adapt</td>
+                </tr>
+                <tr>
+                    <td><strong>Delegation</strong></td>
+                    <td>User-to-resource (A → R)</td>
+                    <td>Agent-to-agent chains (A→B→C→D)</td>
+                    <td>Multi-agent swarms require cryptographic proof of delegation</td>
+                </tr>
+                <tr>
+                    <td><strong>Authentication Method</strong></td>
+                    <td>One-time (login once, get token)</td>
+                    <td>Continuous (behavioral heartbeats every 60s)</td>
+                    <td>Detects mid-execution compromise in minutes (not 48+ hours)</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2>2. Authentication Standards</h2>
+
+        <h3>OAuth 2.0 - The Foundation of Modern Authentication</h3>
+
+        <div class="concept-card">
+            <h4>What is OAuth 2.0?</h4>
+            <p>OAuth 2.0 (RFC 6749) is an <strong>authorization framework</strong> (not authentication protocol) that enables applications to obtain limited access to user accounts on HTTP services. It delegates user authentication to the service hosting the user account and authorizes third-party applications to access that account.</p>
+
+            <p><strong>Core Concepts:</strong></p>
+            <ul>
+                <li><strong>Resource Owner:</strong> The user who owns the data</li>
+                <li><strong>Client:</strong> The application requesting access (e.g., AI agent)</li>
+                <li><strong>Authorization Server:</strong> Issues access tokens (e.g., Okta, Auth0)</li>
+                <li><strong>Resource Server:</strong> Hosts protected resources (e.g., API backend)</li>
+                <li><strong>Access Token:</strong> Credential used to access protected resources</li>
+                <li><strong>Refresh Token:</strong> Used to obtain new access tokens when they expire</li>
+            </ul>
+        </div>
+
+        <div class="flow-diagram">
+            <h4>OAuth 2.0 Authorization Code Flow</h4>
+            <svg width="800" height="400" xmlns="http://www.w3.org/2000/svg">
+                <!-- User/Browser -->
+                <rect x="50" y="50" width="120" height="60" fill="#4CAF50" stroke="#2e7d32" rx="8"/>
+                <text x="110" y="85" text-anchor="middle" fill="white" font-weight="bold">User/Browser</text>
+
+                <!-- Client Application -->
+                <rect x="250" y="50" width="120" height="60" fill="#2196F3" stroke="#1565c0" rx="8"/>
+                <text x="310" y="75" text-anchor="middle" fill="white" font-weight="bold">Client App</text>
+                <text x="310" y="95" text-anchor="middle" fill="white" font-size="11">(AI Agent)</text>
+
+                <!-- Authorization Server -->
+                <rect x="450" y="50" width="140" height="60" fill="#9C27B0" stroke="#6a1b9a" rx="8"/>
+                <text x="520" y="75" text-anchor="middle" fill="white" font-weight="bold">Auth Server</text>
+                <text x="520" y="95" text-anchor="middle" fill="white" font-size="11">(Okta/Entra)</text>
+
+                <!-- Resource Server -->
+                <rect x="670" y="50" width="120" height="60" fill="#FF9800" stroke="#f57f17" rx="8"/>
+                <text x="730" y="75" text-anchor="middle" fill="white" font-weight="bold">API Server</text>
+                <text x="730" y="95" text-anchor="middle" fill="white" font-size="11">(Protected)</text>
+
+                <!-- Flow Arrows -->
+                <defs>
+                    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                        <polygon points="0 0, 10 3, 0 6" fill="#666"/>
+                    </marker>
+                </defs>
+
+                <!-- Step 1 -->
+                <path d="M 170 80 L 250 80" stroke="#666" stroke-width="2" marker-end="url(#arrow)"/>
+                <text x="210" y="70" fill="#666" font-size="12">1. Request</text>
+
+                <!-- Step 2 -->
+                <path d="M 370 60 L 450 60" stroke="#666" stroke-width="2" marker-end="url(#arrow)"/>
+                <text x="410" y="50" fill="#666" font-size="12">2. Redirect</text>
+
+                <!-- Step 3 -->
+                <path d="M 520 110 L 520 140" stroke="#666" stroke-width="2" marker-end="url(#arrow)"/>
+                <text x="530" y="130" fill="#666" font-size="12">3. Login</text>
+
+                <!-- Step 4 -->
+                <path d="M 450 180 L 370 180" stroke="#666" stroke-width="2" marker-end="url(#arrow)"/>
+                <text x="410" y="170" fill="#666" font-size="12">4. Auth Code</text>
+
+                <!-- Step 5 -->
+                <path d="M 310 110 L 310 220" stroke="#666" stroke-width="2" marker-end="url(#arrow)"/>
+                <path d="M 310 220 L 520 220" stroke="#666" stroke-width="2" marker-end="url(#arrow)"/>
+                <text x="410" y="210" fill="#666" font-size="12">5. Exchange Code</text>
+
+                <!-- Step 6 -->
+                <path d="M 520 240 L 310 240" stroke="#666" stroke-width="2" marker-end="url(#arrow)"/>
+                <text x="410" y="260" fill="#666" font-size="12">6. Access Token</text>
+
+                <!-- Step 7 -->
+                <path d="M 370 280 L 670 100" stroke="#666" stroke-width="2" marker-end="url(#arrow)"/>
+                <text x="520" y="190" fill="#666" font-size="12">7. API Request + Token</text>
+
+                <!-- Step 8 -->
+                <path d="M 670 120 L 370 300" stroke="#666" stroke-width="2" marker-end="url(#arrow)"/>
+                <text x="520" y="210" fill="#666" font-size="12">8. Protected Data</text>
+
+                <!-- User Input Box -->
+                <rect x="480" y="140" width="80" height="30" fill="#FFC107" stroke="#f57f17" rx="4"/>
+                <text x="520" y="160" text-anchor="middle" fill="black" font-size="11">User Login</text>
+            </svg>
+        </div>
+
+        <div class="tech-comparison">
+            <h4>OAuth 2.0 for Agents - The Problem</h4>
+            <p><strong>Why Traditional OAuth Fails for AI Agents:</strong></p>
+            <ul>
+                <li>❌ <strong>30-day tokens:</strong> Agents need seconds-to-minutes credentials (compromise window too large)</li>
+                <li>❌ <strong>Coarse scopes:</strong> <code>read:database</code> doesn't distinguish "lookup support ticket" from "export 1M records"</li>
+                <li>❌ <strong>No intent verification:</strong> Agent says "summarize Q1 sales" but executes "DELETE FROM transactions"</li>
+                <li>❌ <strong>Static permissions:</strong> Cannot adapt to behavioral anomalies mid-execution</li>
+            </ul>
+
+            <p><strong>Kawach Solution - RFC 8693 Token Exchange:</strong></p>
+            <ul>
+                <li>✅ Exchange Okta/Entra JWT for <strong>Kawach agent token</strong> (15-min expiration)</li>
+                <li>✅ Include <strong>intent declaration</strong> in token metadata</li>
+                <li>✅ Bind token to <strong>cryptographic key</strong> (DPoP - RFC 9449) to prevent theft</li>
+                <li>✅ Embed <strong>risk score</strong> and <strong>reputation</strong> in token claims</li>
+            </ul>
+        </div>
+
+        <h3>SAML 2.0 - Enterprise Federation Standard</h3>
+
+        <div class="concept-card">
+            <h4>What is SAML?</h4>
+            <p>Security Assertion Markup Language (SAML 2.0) is an XML-based standard for exchanging authentication and authorization data between parties. It enables <strong>Single Sign-On (SSO)</strong> where users authenticate once to an Identity Provider (IdP) and access multiple applications without re-entering credentials.</p>
+
+            <p><strong>Key Components:</strong></p>
+            <ul>
+                <li><strong>Identity Provider (IdP):</strong> Authenticates users (e.g., Okta, Microsoft Entra ID)</li>
+                <li><strong>Service Provider (SP):</strong> Application the user wants to access (e.g., Kawach Gateway)</li>
+                <li><strong>SAML Assertion:</strong> XML document containing authentication statements, attributes, and authorization decisions</li>
+                <li><strong>Single Sign-On (SSO):</strong> User logs in once, accesses multiple SPs</li>
+            </ul>
+
+            <p><strong>Kawach Integration:</strong> Kawach operates as SAML Service Provider, federating with enterprise IdPs (Okta, Entra) to obtain user context for agent authorization policies. Human user authenticates via SAML → Kawach issues agent token on behalf of that user.</p>
+        </div>
+
+        <h3>mTLS (Mutual TLS) - Cryptographic Agent Authentication</h3>
+
+        <div class="concept-card">
+            <h4>What is mTLS?</h4>
+            <p>Mutual TLS extends standard TLS (Transport Layer Security) to require <strong>both client and server</strong> to present X.509 certificates for authentication. This provides <strong>cryptographic proof of identity</strong> for both parties.</p>
+
+            <p><strong>How It Works:</strong></p>
+            <ol>
+                <li><strong>Server sends certificate:</strong> Client verifies server's identity (standard TLS)</li>
+                <li><strong>Server requests client certificate:</strong> Client sends its X.509 certificate</li>
+                <li><strong>Server verifies client:</strong> Validates certificate against trusted CA and CRL/OCSP</li>
+                <li><strong>Encrypted channel established:</strong> Both parties proven authentic</li>
+            </ol>
+
+            <p><strong>Why Kawach Uses mTLS for Agents:</strong></p>
+            <ul>
+                <li>✅ <strong>No bearer tokens to steal:</strong> Private key never leaves agent's secure storage (HSM/TPM)</li>
+                <li>✅ <strong>Certificate pinning:</strong> Agent's DID (Decentralized Identifier) cryptographically bound to certificate</li>
+                <li>✅ <strong>Revocation:</strong> CRL (Certificate Revocation List) + OCSP (Online Certificate Status Protocol) for instant invalidation</li>
+                <li>✅ <strong>Zero-trust networking:</strong> Every agent-to-agent connection cryptographically verified</li>
+            </ul>
+        </div>
+
+        <div class="flow-diagram">
+            <h4>mTLS Handshake Flow (Agent-to-Agent Authentication)</h4>
+            <svg width="700" height="450" xmlns="http://www.w3.org/2000/svg">
+                <!-- Agent A -->
+                <rect x="50" y="50" width="150" height="80" fill="#4CAF50" stroke="#2e7d32" rx="8"/>
+                <text x="125" y="80" text-anchor="middle" fill="white" font-weight="bold">Agent A</text>
+                <text x="125" y="100" text-anchor="middle" fill="white" font-size="11">(Client)</text>
+                <text x="125" y="115" text-anchor="middle" fill="white" font-size="10">DID: agent:123</text>
+
+                <!-- Agent B -->
+                <rect x="500" y="50" width="150" height="80" fill="#2196F3" stroke="#1565c0" rx="8"/>
+                <text x="575" y="80" text-anchor="middle" fill="white" font-weight="bold">Agent B</text>
+                <text x="575" y="100" text-anchor="middle" fill="white" font-size="11">(Server)</text>
+                <text x="575" y="115" text-anchor="middle" fill="white" font-size="10">DID: agent:456</text>
+
+                <!-- Flow Steps -->
+                <defs>
+                    <marker id="arrow2" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                        <polygon points="0 0, 10 3, 0 6" fill="#666"/>
+                    </marker>
+                </defs>
+
+                <!-- Step 1: ClientHello -->
+                <path d="M 200 160 L 500 160" stroke="#666" stroke-width="2" marker-end="url(#arrow2)"/>
+                <text x="350" y="150" text-anchor="middle" fill="#666" font-size="11">1. ClientHello</text>
+
+                <!-- Step 2: ServerHello + Cert -->
+                <path d="M 500 190 L 200 190" stroke="#666" stroke-width="2" marker-end="url(#arrow2)"/>
+                <text x="350" y="180" text-anchor="middle" fill="#666" font-size="11">2. ServerHello + Certificate</text>
+
+                <!-- Step 3: Request Client Cert -->
+                <path d="M 500 220 L 200 220" stroke="#666" stroke-width="2" marker-end="url(#arrow2)"/>
+                <text x="350" y="210" text-anchor="middle" fill="#666" font-size="11">3. CertificateRequest</text>
+
+                <!-- Step 4: Client Cert -->
+                <path d="M 200 250 L 500 250" stroke="#666" stroke-width="2" marker-end="url(#arrow2)"/>
+                <text x="350" y="240" text-anchor="middle" fill="#666" font-size="11">4. Client Certificate</text>
+
+                <!-- Step 5: Verify -->
+                <rect x="480" y="265" width="190" height="60" fill="#FFC107" stroke="#f57f17" rx="4"/>
+                <text x="575" y="285" text-anchor="middle" fill="black" font-size="11" font-weight="bold">Verify Client Cert:</text>
+                <text x="575" y="300" text-anchor="middle" fill="black" font-size="10">• Trusted CA chain?</text>
+                <text x="575" y="315" text-anchor="middle" fill="black" font-size="10">• Not revoked (CRL/OCSP)?</text>
+
+                <!-- Step 6: Finished -->
+                <path d="M 500 340 L 200 340" stroke="#4CAF50" stroke-width="3" marker-end="url(#arrow2)"/>
+                <text x="350" y="330" text-anchor="middle" fill="#4CAF50" font-size="12" font-weight="bold">5. Handshake Complete</text>
+
+                <!-- Step 7: Encrypted Communication -->
+                <path d="M 200 370 L 500 370" stroke="#4CAF50" stroke-width="2" stroke-dasharray="5,5" marker-end="url(#arrow2)"/>
+                <text x="350" y="390" text-anchor="middle" fill="#4CAF50" font-size="11">6. Encrypted Communication</text>
+                <text x="350" y="405" text-anchor="middle" fill="#4CAF50" font-size="10">(AES-256-GCM)</text>
+            </svg>
+        </div>
+
+        <h3>JWT (JSON Web Tokens) - Stateless Authentication</h3>
+
+        <div class="concept-card">
+            <h4>What is JWT?</h4>
+            <p>JSON Web Token (RFC 7519) is a compact, URL-safe means of representing claims to be transferred between two parties. JWTs are <strong>self-contained</strong> (contain all necessary information) and <strong>cryptographically signed</strong> (verifiable without database lookups).</p>
+
+            <p><strong>JWT Structure:</strong></p>
+            <pre><code>eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZ2VudDoxMjMiLCJleHAiOjE3MTY4ODg4ODh9.MEUCIQDx...</code></pre>
+            <p>Format: <code>Header.Payload.Signature</code> (base64url encoded)</p>
+
+            <p><strong>Example JWT Payload (Kawach Agent Token):</strong></p>
+            <pre><code>{
+  "sub": "agent:payment-bot-v2",           // Subject (agent identifier)
+  "iss": "https://kawach.company.com",    // Issuer (Kawach auth server)
+  "aud": "mcp-gateway",                   // Audience (target service)
+  "exp": 1716888888,                      // Expiration (15 minutes from issue)
+  "iat": 1716888000,                      // Issued at timestamp
+  "jti": "550e8400-e29b-41d4-a716-446655440000", // Token ID (for revocation)
+
+  // Kawach-specific claims
+  "agent_did": "did:kawach:123456789",    // W3C Decentralized Identifier
+  "intent": "Process pending refunds",    // Declared semantic intent
+  "risk_score": 120,                      // 0-1000 scale (low risk)
+  "reputation": 0.94,                     // EigenTrust score (0-1)
+  "scope": "execute_sql_read execute_http_post", // Allowed tool capabilities
+
+  // Information Flow Control (FIDES)
+  "fides_clearance": "confidential",      // Max data classification level
+  "untrusted_content": false              // Triggered by external content?
+}</code></pre>
+        </div>
+
+        <div class="tech-comparison">
+            <h4>Kawach JWT Enhancements vs Standard OAuth</h4>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Feature</th>
+                        <th>Standard OAuth JWT</th>
+                        <th>Kawach Agent JWT</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Expiration</strong></td>
+                        <td>1-4 hours (industry standard)</td>
+                        <td><strong>15 minutes</strong> (auto-renewed with heartbeat proof)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Signing Algorithm</strong></td>
+                        <td>RS256 (RSA 2048-bit)</td>
+                        <td><strong>ES256 (ECDSA P-256)</strong> - 10× faster verification</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Intent Declaration</strong></td>
+                        <td>❌ Not supported</td>
+                        <td>✅ <code>intent</code> claim (semantic purpose)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Risk Scoring</strong></td>
+                        <td>❌ Not supported</td>
+                        <td>✅ <code>risk_score</code> claim (0-1000, ML-based)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Proof-of-Possession</strong></td>
+                        <td>❌ Bearer token (stolen token = full access)</td>
+                        <td>✅ <strong>DPoP (RFC 9449)</strong> - token bound to private key</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Revocation</strong></td>
+                        <td>No instant revocation (wait for expiry)</td>
+                        <td>✅ <code>jti</code> blacklist in Redis (&lt;1ms lookup)</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h2>3. Authorization Models</h2>
+
+        <h3>RBAC (Role-Based Access Control)</h3>
+
+        <div class="concept-card">
+            <h4>How RBAC Works</h4>
+            <p>Permissions are assigned to <strong>roles</strong>, and users/agents are assigned to roles. Access decisions are made by checking if the user's role has the required permission.</p>
+
+            <p><strong>Example RBAC Policy:</strong></p>
+            <pre><code>// Roles
+analyst_role = {
+  permissions: ["read_database", "export_csv"]
+}
+
+admin_role = {
+  permissions: ["read_database", "write_database", "delete_records", "export_csv"]
+}
+
+// Assignment
+agent:data-bot → analyst_role
+agent:admin-bot → admin_role</code></pre>
+
+            <p><strong>Limitations for AI Agents:</strong></p>
+            <ul>
+                <li>❌ <strong>Too coarse-grained:</strong> <code>read_database</code> doesn't distinguish "1 row" from "1M rows"</li>
+                <li>❌ <strong>Static permissions:</strong> Cannot adapt to context (time of day, data sensitivity)</li>
+                <li>❌ <strong>No semantic understanding:</strong> Cannot verify intent ("summarize sales" vs "exfiltrate PII")</li>
+            </ul>
+        </div>
+
+        <h3>ABAC (Attribute-Based Access Control)</h3>
+
+        <div class="concept-card">
+            <h4>How ABAC Works</h4>
+            <p>Access decisions are made by evaluating <strong>attributes</strong> of the subject, resource, action, and environment. This enables fine-grained, context-aware policies.</p>
+
+            <p><strong>Example ABAC Policy (OPA Rego):</strong></p>
+            <pre><code>allow {
+  # Subject attributes
+  input.agent.role == "analyst"
+  input.agent.reputation > 0.8
+
+  # Resource attributes
+  input.resource.type == "database"
+  input.resource.classification == "internal"
+
+  # Action attributes
+  input.action == "read"
+  count(input.sql.rows) < 1000  # Limit row count
+
+  # Environment attributes
+  time.hour >= 9
+  time.hour <= 17  # Business hours only
+  input.agent.location == "US"
+}</code></pre>
+
+            <p><strong>Why Kawach Uses ABAC:</strong></p>
+            <ul>
+                <li>✅ <strong>Context-aware:</strong> Considers time, location, data classification, agent reputation</li>
+                <li>✅ <strong>Fine-grained:</strong> Can enforce row limits, rate limits, data volume constraints</li>
+                <li>✅ <strong>Dynamic:</strong> Policies can reference real-time risk scores, anomaly detection results</li>
+                <li>✅ <strong>Auditable:</strong> Policy evaluation produces structured decision logs (why was this allowed/denied?)</li>
+            </ul>
+        </div>
+
+        <h3>ReBAC (Relationship-Based Access Control)</h3>
+
+        <div class="concept-card">
+            <h4>How ReBAC Works</h4>
+            <p>Access is determined by <strong>relationships</strong> between entities. Common in graph-based authorization systems (e.g., Google Zanzibar).</p>
+
+            <p><strong>Example ReBAC Policy:</strong></p>
+            <pre><code>// Relationships
+agent:payment-bot IS_MEMBER_OF team:finance
+team:finance HAS_ACCESS_TO resource:payment-db
+
+// Access check
+can_access(agent:payment-bot, resource:payment-db) = true
+  IF agent:payment-bot → team:finance → resource:payment-db</code></pre>
+
+            <p><strong>Kawach ReBAC Use Cases:</strong></p>
+            <ul>
+                <li><strong>Agent delegation chains:</strong> Agent A delegates to Agent B → B inherits subset of A's permissions</li>
+                <li><strong>Multi-agent collaboration:</strong> Agent C can access resources if delegated by trusted parent (A→B→C)</li>
+                <li><strong>Reputation networks:</strong> Agent D can be trusted if vouched for by 3+ high-reputation agents</li>
+            </ul>
+        </div>
+
+        <h3>Policy-Based Access Control (OPA + Cedar)</h3>
+
+        <div class="concept-card">
+            <h4>Open Policy Agent (OPA)</h4>
+            <p><strong>What is OPA?</strong> OPA is a general-purpose policy engine that uses the <strong>Rego</strong> declarative language. Kawach bundles OPA for ABAC/FIDES policy evaluation.</p>
+
+            <p><strong>Performance:</strong> 1M+ policy evaluations per second (sub-millisecond latency)</p>
+
+            <p><strong>Example Kawach OPA Policy (FIDES Information Flow Control):</strong></p>
+            <pre><code>package fides
+
+# Deny execution if agent has untrusted content in context
+deny["Agent triggered by untrusted content"] {
+  input.agent.untrusted_content == true
+  input.action.sensitivity == "high"  # e.g., database writes, payments
+}
+
+# Deny if data classification exceeds agent's clearance
+deny["Data classification exceeds agent clearance"] {
+  data_classification := input.resource.fides_label
+  agent_clearance := input.agent.fides_clearance
+
+  # Hierarchy: public < internal < confidential < secret
+  classification_level[data_classification] > clearance_level[agent_clearance]
+}
+
+classification_level = {"public": 0, "internal": 1, "confidential": 2, "secret": 3}
+clearance_level = {"public": 0, "internal": 1, "confidential": 2, "secret": 3}</code></pre>
+        </div>
+
+        <div class="tech-comparison">
+            <h4>Authorization Model Comparison for AI Agents</h4>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Model</th>
+                        <th>Strengths</th>
+                        <th>Weaknesses</th>
+                        <th>Kawach Usage</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>RBAC</strong></td>
+                        <td>Simple, easy to understand, widely adopted</td>
+                        <td>Too coarse for agents, no context awareness</td>
+                        <td><span class="badge badge-warning">Limited</span> Base layer only</td>
+                    </tr>
+                    <tr>
+                        <td><strong>ABAC</strong></td>
+                        <td>Fine-grained, context-aware, dynamic</td>
+                        <td>Complex policy management, performance overhead</td>
+                        <td><span class="badge badge-agent">Primary</span> Main authorization engine</td>
+                    </tr>
+                    <tr>
+                        <td><strong>ReBAC</strong></td>
+                        <td>Natural for delegation chains, graph relationships</td>
+                        <td>Requires graph database, harder to debug</td>
+                        <td><span class="badge badge-machine">Secondary</span> Agent delegation only</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Intent-Based</strong></td>
+                        <td>Semantic understanding, prompt injection defense</td>
+                        <td>ML-based (non-deterministic), false positives</td>
+                        <td><span class="badge badge-agent">Unique</span> Kawach differentiator</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h2>4. Delegation Patterns</h2>
+
+        <h3>Token Exchange (RFC 8693)</h3>
+
+        <div class="concept-card">
+            <h4>OAuth 2.0 Token Exchange Protocol</h4>
+            <p>RFC 8693 defines a standard mechanism to exchange one token type for another. Kawach uses this to convert enterprise IdP tokens (Okta JWT) into agent-specific tokens with enhanced security claims.</p>
+
+            <p><strong>Token Exchange Flow (Okta → Kawach):</strong></p>
+            <pre><code>// Step 1: User authenticates to Okta
+POST https://company.okta.com/oauth2/v1/token
+{
+  "grant_type": "authorization_code",
+  "code": "...",
+  "client_id": "...",
+  "redirect_uri": "..."
+}
+
+Response: {
+  "access_token": "eyJhbGciOiJSUzI1NiIs...",  // Okta JWT (30-day expiry)
+  "expires_in": 3600
+}
+
+// Step 2: Exchange for Kawach agent token
+POST https://kawach.company.com/v1/token-exchange
+{
+  "grant_type": "urn:ietf:params:oauth:grant-type:token-exchange",
+  "subject_token": "eyJhbGciOiJSUzI1NiIs...",  // Okta JWT
+  "subject_token_type": "urn:ietf:params:oauth:token-type:access_token",
+  "requested_token_type": "urn:kawach:params:oauth:token-type:agent-token"
+}
+
+Response: {
+  "access_token": "eyJhbGciOiJFUzI1NiIs...",  // Kawach agent JWT
+  "issued_token_type": "urn:kawach:params:oauth:token-type:agent-token",
+  "expires_in": 900,  // 15 minutes (not 30 days!)
+  "scope": "agent:execute read_file execute_sql_read",
+  "intent_verification_required": true,
+  "fides_enforcement_enabled": true
+}</code></pre>
+        </div>
+
+        <h3>Agent-to-Agent Delegation Chains</h3>
+
+        <div class="concept-card">
+            <h4>The Delegation Problem</h4>
+            <p><strong>Scenario:</strong> Agent A (read-only) delegates task to Agent B → Agent B should have <strong>attenuated permissions</strong> (subset of A's permissions), not escalated.</p>
+
+            <p><strong>Traditional IAM Fails Here:</strong></p>
+            <ul>
+                <li>❌ No scope attenuation (child inherits full parent permissions)</li>
+                <li>❌ No cryptographic proof of delegation (B can forge "A authorized this")</li>
+                <li>❌ No audit trail for multi-hop chains (A→B→C→D invisible)</li>
+            </ul>
+
+            <p><strong>Kawach Delegation Chain Cryptography:</strong></p>
+            <pre><code>// Agent A creates delegation token for Agent B
+delegation_token = {
+  "delegator": "agent:A",              // Who is delegating
+  "delegatee": "agent:B",              // Who receives authority
+  "scope": ["read_database"],          // Attenuated permissions (subset)
+  "max_depth": 2,                      // Max chain length (A→B→C only)
+  "expiry": "2026-05-30T15:00:00Z",   // Shorter than A's token
+
+  // Cryptographic proof chain
+  "parent_jti": "550e8400-...",        // A's original token ID
+  "delegation_signature": "MEUCIQDx..." // A's private key signature
+}
+
+// Agent B creates sub-delegation for Agent C
+sub_delegation_token = {
+  "delegator": "agent:B",
+  "delegatee": "agent:C",
+  "scope": ["read_database"],          // Cannot exceed parent scope
+  "max_depth": 1,                      // Decremented from parent
+  "parent_chain": ["agent:A", "agent:B"], // Full audit trail
+  "expiry": "2026-05-30T14:30:00Z",   // Must be ≤ parent expiry
+  "delegation_signature": "..."        // B's signature
+}</code></pre>
+
+            <p><strong>Verification Process:</strong></p>
+            <ol>
+                <li>Verify Agent C's token signature (C authenticated?)</li>
+                <li>Verify delegation chain signatures (A→B→C cryptographically valid?)</li>
+                <li>Verify scope attenuation (C's permissions ⊆ B's permissions ⊆ A's permissions?)</li>
+                <li>Verify expiry (all tokens in chain still valid?)</li>
+                <li>Verify depth limit (chain length ≤ max_depth?)</li>
+            </ol>
+        </div>
+
+        <h2>5. Federation</h2>
+
+        <h3>Cross-Organization Agent Trust</h3>
+
+        <div class="concept-card">
+            <h4>The Federation Problem</h4>
+            <p><strong>Scenario:</strong> Company A's agent needs to delegate to Company B's agent. How does Company A verify Company B's agent is legitimate?</p>
+
+            <p><strong>Traditional Solutions:</strong></p>
+            <ul>
+                <li>SAML/OIDC Federation: Works for human users, not agents (no semantic intent)</li>
+                <li>API Keys: Shared secrets (compromise = total breach)</li>
+                <li>mTLS: Requires pre-established trust (manual certificate exchange)</li>
+            </ul>
+
+            <p><strong>Kawach W3C DID-Based Federation:</strong></p>
+            <pre><code>// Company B's agent publishes DID document
+did:kawach:company-b:agent-xyz = {
+  "@context": "https://www.w3.org/ns/did/v1",
+  "id": "did:kawach:company-b:agent-xyz",
+
+  "verificationMethod": [{
+    "id": "did:kawach:company-b:agent-xyz#key-1",
+    "type": "EcdsaSecp256k1VerificationKey2019",
+    "controller": "did:kawach:company-b:agent-xyz",
+    "publicKeyJwk": { ... }  // Public key for signature verification
+  }],
+
+  "authentication": ["did:kawach:company-b:agent-xyz#key-1"],
+
+  // Reputation metadata
+  "reputation": {
+    "eigentrust_score": 0.92,
+    "total_delegations": 1847,
+    "success_rate": 0.96,
+    "verified_by": ["did:kawach:company-a", "did:kawach:company-c"]
+  },
+
+  // Capability attestations
+  "capabilities": ["database_read", "email_send", "slack_post"],
+
+  // Trust anchors (who vouches for this agent?)
+  "credentialSubject": {
+    "sponsor": "did:kawach:company-b",  // Company B vouches
+    "insurance_bond": "$1M"  // Financial liability backing
+  }
+}</code></pre>
+
+            <p><strong>Cross-Organization Delegation Flow:</strong></p>
+            <ol>
+                <li>Company A's agent resolves Company B agent's DID document</li>
+                <li>Verifies reputation score ≥ threshold (e.g., EigenTrust ≥ 0.8)</li>
+                <li>Verifies capabilities match required task</li>
+                <li>Verifies trust anchor (Company B is known entity)</li>
+                <li>Creates delegation token with scope attenuation</li>
+                <li>Company B's agent executes task, returns signed proof</li>
+                <li>Both parties update reputation graph (mutual rating)</li>
+            </ol>
+        </div>
+
+        <h2>6. Lifecycle Management</h2>
+
+        <h3>Provisioning - Creating Agent Identities</h3>
+
+        <div class="concept-card">
+            <h4>Agent Onboarding Flow</h4>
+            <pre><code>// Step 1: Developer registers agent with Kawach
+POST /v1/agents/register
+{
+  "agent_name": "payment-processor-v2",
+  "agent_type": "service",
+  "owner": "team:finance",
+  "capabilities": ["execute_sql_read", "execute_http_post"],
+  "max_risk_score": 500  // Risk threshold
+}
+
+Response: {
+  "agent_id": "agent:payment-processor-v2",
+  "did": "did:kawach:550e8400-e29b-41d4-a716-446655440000",
+  "initial_jwt": "eyJhbGciOiJFUzI1NiIs...",  // Bootstrap token
+  "certificate": "-----BEGIN CERTIFICATE-----...",  // mTLS cert
+  "expires_in": 900
+}
+
+// Step 2: Agent uses bootstrap token to request permanent credentials
+POST /v1/agents/authenticate
+{
+  "jwt": "eyJhbGciOiJFUzI1NiIs...",  // Bootstrap token
+  "intent": "Initialize payment processing agent"
+}
+
+Response: {
+  "access_token": "eyJhbGciOiJFUzI1NiIs...",
+  "refresh_token": "...",  // For auto-renewal
+  "agent_did": "did:kawach:550e8400-...",
+  "reputation": 0.5  // Initial neutral reputation
+}</code></pre>
+        </div>
+
+        <h3>Rotation - Credential Refresh</h3>
+
+        <div class="concept-card">
+            <h4>Automatic JWT Rotation (15-Minute Expiry)</h4>
+            <pre><code>// Every 10 minutes, agent auto-renews token (before 15-min expiry)
+POST /v1/agents/refresh
+{
+  "refresh_token": "...",
+  "behavioral_digest": "sha256:a1b2c3...",  // Proof of recent actions
+  "agent_state": {
+    "uptime_seconds": 3600,
+    "tools_executed": 47,
+    "risk_events": 0
+  }
+}
+
+Response: {
+  "access_token": "eyJhbGciOiJFUzI1NiIs...",  // New JWT
+  "refresh_token": "...",  // Rotated refresh token
+  "risk_score": 120,  // Updated based on behavior
+  "expires_in": 900
+}
+
+// If behavioral drift detected:
+Error (403 Forbidden): {
+  "error": "step_up_required",
+  "reason": "Risk score spike detected (120 → 780)",
+  "required_action": "human_approval"
+}</code></pre>
+        </div>
+
+        <h3>Revocation - Instant Credential Invalidation</h3>
+
+        <div class="concept-card">
+            <h4>Three Revocation Mechanisms</h4>
+
+            <p><strong>1. JWT Revocation (jti Blacklist):</strong></p>
+            <pre><code>// Admin revokes compromised agent token
+POST /v1/agents/revoke
+{
+  "jti": "550e8400-e29b-41d4-a716-446655440000",  // Token ID
+  "reason": "Suspected compromise - anomalous behavior"
+}
+
+// Kawach adds jti to Redis blacklist (&lt;1ms propagation)
+SADD jwt:blacklist:550e8400-... 1716888888  // Expiry timestamp
+
+// All subsequent requests with this token fail
+GET /v1/tools/execute
+Authorization: Bearer eyJhbGciOiJFUzI1NiIs...
+
+Response (401 Unauthorized): {
+  "error": "token_revoked",
+  "revoked_at": "2026-05-30T14:15:00Z"
+}</code></pre>
+
+            <p><strong>2. Certificate Revocation (CRL + OCSP):</strong></p>
+            <pre><code>// Admin revokes agent's mTLS certificate
+POST /v1/certificates/revoke
+{
+  "serial": "1A2B3C4D5E6F",
+  "reason": "key_compromise"
+}
+
+// Certificate added to CRL (Certificate Revocation List)
+// OCSP (Online Certificate Status Protocol) responds "revoked"
+
+// Agent's next mTLS connection attempt fails
+TLS Handshake Error: certificate revoked (OCSP response)</code></pre>
+
+            <p><strong>3. DID Revocation (Decentralized Identifier):</strong></p>
+            <pre><code>// Permanently revoke agent's DID (nuclear option)
+POST /v1/dids/revoke
+{
+  "did": "did:kawach:550e8400-...",
+  "reason": "Malicious agent - fraud detected"
+}
+
+// DID document updated with revocation proof
+did:kawach:550e8400-... = {
+  "id": "did:kawach:550e8400-...",
+  "revoked": true,
+  "revocation_date": "2026-05-30T14:20:00Z",
+  "revocation_proof": {
+    "signature": "...",  // Cryptographic proof by issuer
+    "reason": "fraud"
+  }
+}
+
+// All verifiers reject this agent (even cross-organization)
+Error: Agent DID permanently revoked - cannot delegate</code></pre>
+        </div>
+
+        <h2>7. Machine Identity</h2>
+
+        <h3>Service Accounts - Traditional Machine Identity</h3>
+
+        <div class="concept-card">
+            <h4>What are Service Accounts?</h4>
+            <p>Service accounts are non-human identities used by applications, services, and scripts. They authenticate via static credentials (API keys, client secrets, or certificates).</p>
+
+            <p><strong>Examples:</strong></p>
+            <ul>
+                <li>AWS IAM Roles for EC2 instances</li>
+                <li>Kubernetes Service Accounts</li>
+                <li>Google Cloud Service Accounts</li>
+                <li>Azure Managed Identities</li>
+            </ul>
+
+            <p><strong>Limitations for AI Agents:</strong></p>
+            <ul>
+                <li>❌ <strong>Static permissions:</strong> Cannot adapt to agent behavior changes</li>
+                <li>❌ <strong>No intent verification:</strong> Service account can call any permitted API, regardless of purpose</li>
+                <li>❌ <strong>Long-lived credentials:</strong> Compromise window measured in days/weeks</li>
+                <li>❌ <strong>No reputation:</strong> Cannot distinguish trustworthy from malicious services</li>
+            </ul>
+        </div>
+
+        <h3>Workload Identity - Cloud-Native Machine Identity</h3>
+
+        <div class="concept-card">
+            <h4>Kubernetes Workload Identity</h4>
+            <p>Workload Identity binds Kubernetes Pods to cloud IAM identities (AWS/GCP/Azure) without static credentials.</p>
+
+            <p><strong>How It Works (AWS EKS):</strong></p>
+            <pre><code>// 1. Pod has ServiceAccount with IAM role annotation
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: payment-agent-sa
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::123456789:role/PaymentAgentRole
+
+// 2. Pod requests AWS credentials
+GET http://169.254.169.254/latest/meta-data/iam/security-credentials/PaymentAgentRole
+
+// 3. Receives temporary AWS credentials (15-minute expiry)
+{
+  "AccessKeyId": "ASIA...",
+  "SecretAccessKey": "...",
+  "SessionToken": "...",
+  "Expiration": "2026-05-30T14:15:00Z"
+}</code></pre>
+
+            <p><strong>Why This Still Fails for Agents:</strong> Workload Identity provides <strong>authentication</strong> (who is this Pod?) but not <strong>authorization context</strong> (why is it accessing S3 right now?). Kawach integrates with workload identity for authentication, then adds intent verification layer.</p>
+        </div>
+
+        <h3>SPIFFE/SPIRE - Zero-Trust Workload Identity</h3>
+
+        <div class="concept-card">
+            <h4>SPIFFE (Secure Production Identity Framework for Everyone)</h4>
+            <p>SPIFFE defines a framework for issuing cryptographic identities (SVIDs - SPIFFE Verifiable Identity Documents) to workloads in dynamic environments.</p>
+
+            <p><strong>SPIFFE ID Format:</strong></p>
+            <pre><code>spiffe://trust-domain/workload-path
+
+Examples:
+spiffe://company.com/ns/production/sa/payment-agent
+spiffe://company.com/datacenter/vm/agent-123</code></pre>
+
+            <p><strong>SPIRE (SPIFFE Runtime Environment):</strong></p>
+            <p>SPIRE is the reference implementation that issues and rotates SVIDs automatically.</p>
+
+            <p><strong>Kawach + SPIFFE Integration:</strong></p>
+            <ul>
+                <li>✅ Agent's Kubernetes Pod gets SPIFFE SVID from SPIRE agent</li>
+                <li>✅ Kawach Gateway validates SPIFFE ID during mTLS handshake</li>
+                <li>✅ SPIFFE provides <strong>cryptographic identity</strong> (who)</li>
+                <li>✅ Kawach provides <strong>semantic authorization</strong> (why + what)</li>
+            </ul>
+
+            <pre><code>// Agent presents SPIFFE SVID in mTLS certificate
+Subject: spiffe://company.com/ns/prod/sa/payment-agent
+Issuer: spiffe://company.com/spire-server
+Not After: 2026-05-30T14:15:00Z  // 15-minute expiry
+
+// Kawach extracts SPIFFE ID and correlates with agent DID
+spiffe://company.com/ns/prod/sa/payment-agent
+  ↓
+did:kawach:payment-agent-v2
+  ↓
+Agent JWT with intent + risk score</code></pre>
+        </div>
+
+        <h2>8. Agent Identity - The New Paradigm</h2>
+
+        <h3>Semantic Identity - Intent-Based Authentication</h3>
+
+        <div class="alert alert-critical">
+            <h4>🚨 THE FUNDAMENTAL SHIFT</h4>
+            <p><strong>Traditional Identity:</strong> "Who are you?" (static cryptographic proof)</p>
+            <p><strong>Agent Identity:</strong> "Who are you + What do you intend to do + Why should I trust you?" (semantic + behavioral + cryptographic)</p>
+        </div>
+
+        <div class="concept-card">
+            <h4>Three Pillars of Agent Identity</h4>
+
+            <p><strong>1. Cryptographic Identity (Who):</strong></p>
+            <ul>
+                <li>W3C DID (Decentralized Identifier): <code>did:kawach:550e8400-...</code></li>
+                <li>mTLS Certificate (ECDSA P-384): Cryptographic proof of agent authenticity</li>
+                <li>JWT Signature (ES256): Short-lived token bound to agent's private key</li>
+            </ul>
+
+            <p><strong>2. Semantic Identity (Why):</strong></p>
+            <ul>
+                <li><strong>Intent Declaration:</strong> Agent declares purpose in natural language ("Process pending refunds")</li>
+                <li><strong>Intent Verification:</strong> ML model compares intent vs actual tool calls (embedding similarity)</li>
+                <li><strong>Explainability:</strong> SHAP values explain why intent matched/mismatched actions</li>
+            </ul>
+
+            <p><strong>3. Behavioral Identity (Trust):</strong></p>
+            <ul>
+                <li><strong>Reputation Score:</strong> EigenTrust algorithm (0-1 scale, sybil-resistant)</li>
+                <li><strong>Risk Score:</strong> XGBoost ML model (0-1000 scale, real-time)</li>
+                <li><strong>Behavioral Heartbeat:</strong> Cryptographic digest of recent actions (submitted every 60s)</li>
+            </ul>
+        </div>
+
+        <h3>Trust-Based Identity - Reputation Networks</h3>
+
+        <div class="concept-card">
+            <h4>EigenTrust Reputation Algorithm</h4>
+            <p>EigenTrust (Kamvar et al., WWW 2003) computes global reputation scores for agents based on peer ratings, resistant to sybil attacks.</p>
+
+            <p><strong>How It Works:</strong></p>
+            <pre><code>// Agent A completes task for Agent B
+POST /v1/reputation/rate
+{
+  "rater": "agent:A",
+  "ratee": "agent:B",
+  "task_id": "task-12345",
+  "rating": 0.9,  // 0-1 scale
+  "evidence": {
+    "task_success": true,
+    "latency_ms": 120,
+    "quality_score": 0.92
+  }
+}
+
+// Kawach computes global reputation (simplified)
+reputation(agent:B) =
+  Σ(trust(agent:i) × local_rating(i → B))
+
+Where:
+  trust(agent:i) = i's global reputation (recursive)
+  local_rating(i → B) = i's rating of B
+
+// Example computation
+trust(agent:A) = 0.95  // A is highly trusted
+local_rating(A → B) = 0.9
+
+reputation(agent:B) ≈ 0.95 × 0.9 = 0.855</code></pre>
+
+            <p><strong>Why This Matters for Agents:</strong></p>
+            <ul>
+                <li>✅ <strong>Decentralized trust:</strong> No single authority decides reputation</li>
+                <li>✅ <strong>Sybil-resistant:</strong> Creating 1000 fake agents doesn't boost reputation (weighted by existing trust)</li>
+                <li>✅ <strong>Portable:</strong> Reputation follows agent across platforms (W3C DID-based)</li>
+                <li>✅ <strong>Market-driven:</strong> High-reputation agents command premium pricing in marketplaces</li>
+            </ul>
+        </div>
+
+        <h3>Behavioral Identity - Continuous Authentication</h3>
+
+        <div class="concept-card">
+            <h4>Behavioral Heartbeat Protocol</h4>
+            <p><strong>Problem:</strong> Traditional authentication is one-time (login once, trust for hours). Agents run 24/7 - compromise can happen mid-execution.</p>
+
+            <p><strong>Solution:</strong> Agent submits behavioral digest every 60 seconds to prove it's still operating as expected.</p>
+
+            <pre><code>// Every 60 seconds, agent sends heartbeat
+POST /v1/agents/heartbeat
+{
+  "agent_id": "agent:payment-bot-v2",
+  "timestamp": "2026-05-30T14:10:00Z",
+
+  // Cryptographic proof of recent actions
+  "behavioral_digest": {
+    "hash": "sha256:a1b2c3d4...",  // Hash of last 100 tool calls
+    "tool_calls": [
+      {"tool": "execute_sql_read", "timestamp": "2026-05-30T14:09:45Z"},
+      {"tool": "execute_http_post", "timestamp": "2026-05-30T14:09:50Z"}
+    ],
+    "signature": "MEUCIQDx..."  // Agent's private key signature
+  },
+
+  // Runtime state
+  "state": {
+    "memory_usage_mb": 256,
+    "cpu_usage_percent": 12,
+    "uptime_seconds": 3600,
+    "error_count": 0
+  }
+}
+
+Response: {
+  "status": "healthy",
+  "risk_score": 120,  // Updated based on behavior
+  "token_renewed": true,  // New JWT issued
+  "access_token": "eyJhbGciOiJFUzI1NiIs..."
+}
+
+// If anomaly detected:
+Response (403 Forbidden): {
+  "status": "anomaly_detected",
+  "reason": "Tool call frequency spike (10× baseline)",
+  "action": "step_up_required",
+  "human_approval_url": "https://dashboard.company.com/approve/agent-123"
+}</code></pre>
+        </div>
+
+        <h2>9. Why These Technologies Matter for Agents</h2>
+
+        <div class="tech-comparison">
+            <h4>Technology Stack Comparison</h4>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Technology</th>
+                        <th>Traditional IAM Use</th>
+                        <th>Kawach Agent IAM Use</th>
+                        <th>Key Difference</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>OAuth 2.0</strong></td>
+                        <td>30-day access tokens, coarse scopes</td>
+                        <td>15-min agent tokens via RFC 8693 exchange</td>
+                        <td>Shorter expiry + intent metadata</td>
+                    </tr>
+                    <tr>
+                        <td><strong>SAML 2.0</strong></td>
+                        <td>User SSO across web apps</td>
+                        <td>Human→Agent delegation (user authenticates, agent acts)</td>
+                        <td>Agent inherits user context</td>
+                    </tr>
+                    <tr>
+                        <td><strong>mTLS</strong></td>
+                        <td>Server authentication only</td>
+                        <td>Mutual agent-to-agent cryptographic auth</td>
+                        <td>Both parties prove identity</td>
+                    </tr>
+                    <tr>
+                        <td><strong>JWT</strong></td>
+                        <td>Stateless bearer tokens (stolen = full access)</td>
+                        <td>DPoP-bound tokens (theft-resistant) + risk/reputation claims</td>
+                        <td>Proof-of-possession required</td>
+                    </tr>
+                    <tr>
+                        <td><strong>RBAC</strong></td>
+                        <td>Static role-based permissions</td>
+                        <td>Base layer only (too coarse for agents)</td>
+                        <td>Not primary authorization model</td>
+                    </tr>
+                    <tr>
+                        <td><strong>ABAC</strong></td>
+                        <td>Attribute-based (rarely used in practice)</td>
+                        <td>Primary authorization (context + risk + intent)</td>
+                        <td>Dynamic, fine-grained policies</td>
+                    </tr>
+                    <tr>
+                        <td><strong>SPIFFE</strong></td>
+                        <td>Workload identity (who is this Pod?)</td>
+                        <td>Integrated with Kawach DID (cryptographic foundation)</td>
+                        <td>SPIFFE = identity, Kawach = authorization</td>
+                    </tr>
+                    <tr>
+                        <td><strong>W3C DID</strong></td>
+                        <td>Rarely used (experimental)</td>
+                        <td>Core agent identity primitive (portable reputation)</td>
+                        <td>Decentralized, cross-platform trust</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h2>Conclusion</h2>
+
+        <div class="intro">
+            <p><strong>Key Takeaways:</strong></p>
+            <ul>
+                <li>✅ <strong>Traditional IAM technologies</strong> (OAuth, SAML, RBAC) were designed for humans and static services - they fundamentally fail for autonomous AI agents</li>
+                <li>✅ <strong>Agent identity</strong> requires three dimensions: Cryptographic (who), Semantic (why), Behavioral (trust)</li>
+                <li>✅ <strong>Kawach builds upon</strong> existing standards (OAuth 2.0, mTLS, JWT, ABAC, SPIFFE) but enhances them with agent-specific primitives (intent verification, delegation chains, continuous authentication, reputation networks)</li>
+                <li>✅ <strong>The innovation</strong> is not replacing these technologies, but orchestrating them into a coherent framework that solves the five unsolved IAM problems for agents</li>
+            </ul>
+
+            <p><strong>What Makes Kawach Different:</strong></p>
+            <ul>
+                <li>🔐 <strong>Intent Verification:</strong> First IAM to verify semantic purpose matches actual actions (ML-based embedding similarity)</li>
+                <li>🔗 <strong>Delegation Chains:</strong> Cryptographic proof of multi-hop agent-to-agent delegation (A→B→C→D) with scope attenuation</li>
+                <li>📊 <strong>Continuous Authentication:</strong> Behavioral heartbeats every 60s (not one-time login)</li>
+                <li>🌐 <strong>Decentralized Reputation:</strong> EigenTrust network effect (portable trust across platforms)</li>
+                <li>🛡️ <strong>FIDES Information Flow Control:</strong> Data-layer enforcement (trusted/untrusted content tagging)</li>
+            </ul>
+        </div>
+
+        <div class="alert alert-info">
+            <p><strong>📚 Next Steps:</strong></p>
+            <ul>
+                <li>Read <a href="./01-what-is-kawach.html">What is Kawach?</a> for product overview</li>
+                <li>Read <a href="./03-problem-statement.html">Problem Statement</a> to understand the five unsolved IAM problems</li>
+                <li>Read <a href="./architecture/KAWACH_TECHNICAL_ARCHITECTURE_V2.html">Technical Architecture</a> for implementation details</li>
+                <li>Read <a href="./architecture/UNSOLVED_IAM_PROBLEMS_2026.html">Unsolved IAM Problems</a> for competitive analysis</li>
+            </ul>
+        </div>
+
+        </details>
+
+        <hr style="margin: 3rem 0; border: none; border-top: 2px solid var(--border);">
+
+        <div class="alert alert-info">
+            <p><strong>📚 Summary - FIDES-FIRST Architecture</strong></p>
+            <p>Kawach has pivoted from a complex 16-technology stack to a focused 2-technology core:</p>
+            <ul>
+                <li><strong>PRIMARY (80% focus):</strong> FIDES Information Flow Control - Taint tracking for data-layer defense (&lt;1ms overhead)</li>
+                <li><strong>SUPPORTING (20% focus):</strong> OPA Policy Engine - Declarative authorization (CNCF standard, $0 licensing)</li>
+            </ul>
+            <p><strong>Results:</strong></p>
+            <ul>
+                <li>✅ $13,500/month cost reduction (81% infrastructure savings)</li>
+                <li>✅ 5× performance improvement (Go vs Python)</li>
+                <li>✅ 10× simpler architecture (6 technologies vs 16)</li>
+                <li>✅ Zero vendor lock-in (all open source or delegated to existing SaaS)</li>
+            </ul>
+            <p><strong>Removed Technologies:</strong> Neo4j ($3K/month, unused), Kafka ($2.5K/month, 10 msgs/day), CloudHSM ($8K/month, Okta duplicate), Temporal (over-engineering), W3C DIDs (4.2% adoption), EigenTrust (no buyer demand)</p>
+        </div>
+
+        <hr style="margin: 3rem 0; border: none; border-top: 2px solid var(--border);">
+
+        <p style="text-align: center; color: var(--text-secondary); font-size: 0.9rem;">
+            <strong>Document Version:</strong> 2.0 (FIDES-FIRST PIVOT)<br>
+            <strong>Last Updated:</strong> 2026-05-30<br>
+            <strong>Audience:</strong> Technical architects, security engineers, compliance officers<br>
+            <strong>Related Documents:</strong> <a href="./06-product-overview.html">Product Overview</a> | <a href="./architecture/KAWACH_TECHNICAL_ARCHITECTURE_V2.html">Technical Architecture</a> | <a href="./roadmap/IMPLEMENTATION_ROADMAP_2026.html">Implementation Roadmap</a>
+        </p>
+    </div>
+</body>
+</html>

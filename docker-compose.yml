@@ -1,0 +1,136 @@
+version: '3.8'
+
+services:
+  # PostgreSQL - Identity Registry & Policy Storage
+  postgres:
+    image: postgres:16-alpine
+    container_name: kawach-postgres
+    environment:
+      POSTGRES_USER: kawach
+      POSTGRES_PASSWORD: kawach_dev_password
+      POSTGRES_DB: kawach
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./infrastructure/database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kawach"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - kawach-network
+
+  # Redis - Session Cache & Rate Limiting
+  redis:
+    image: redis:7-alpine
+    container_name: kawach-redis
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - kawach-network
+
+  # OPA - FIDES Policy Engine
+  opa:
+    image: openpolicyagent/opa:0.60.0
+    container_name: kawach-opa
+    ports:
+      - "8181:8181"
+    command:
+      - "run"
+      - "--server"
+      - "--addr=0.0.0.0:8181"
+      - "--log-level=info"
+      - "/policies"
+    volumes:
+      - ./services/policy-engine/policies:/policies:ro
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:8181/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - kawach-network
+
+  # MCP Gateway - Go-based Protocol Handler
+  gateway:
+    build:
+      context: ./services/mcp-gateway
+      dockerfile: ../../infrastructure/docker/gateway.Dockerfile
+    container_name: kawach-gateway
+    ports:
+      - "8080:8080"   # HTTP API
+      - "9090:9090"   # gRPC
+      - "2112:2112"   # Prometheus metrics
+    environment:
+      - ENV=development
+      - PORT=8080
+      - GRPC_PORT=9090
+      - POSTGRES_HOST=postgres
+      - POSTGRES_PORT=5432
+      - POSTGRES_USER=kawach
+      - POSTGRES_PASSWORD=kawach_dev_password
+      - POSTGRES_DB=kawach
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - OPA_URL=http://opa:8181
+      - INTENT_VERIFIER_URL=http://intent-verifier:8081
+      - LOG_LEVEL=debug
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      opa:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - kawach-network
+
+  # Intent Verifier - Python ML Service
+  intent-verifier:
+    build:
+      context: ./services/intent-verifier
+      dockerfile: ../../infrastructure/docker/intent-verifier.Dockerfile
+    container_name: kawach-intent-verifier
+    ports:
+      - "8081:8081"
+    environment:
+      - ENV=development
+      - PORT=8081
+      - MODEL_NAME=sentence-transformers/all-MiniLM-L6-v2
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - LOG_LEVEL=debug
+      - WORKERS=2
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:8081/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - kawach-network
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  kawach-network:
+    driver: bridge

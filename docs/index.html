@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kawach Documentation Portal - MCP-Native IAM for AI Agent Economy</title>
+    <style>
+        :root {
+            --primary: #4CAF50;
+            --secondary: #2196F3;
+            --warning: #FFC107;
+            --error: #F44336;
+            --bg: #0a0a0a;
+            --surface: #1e1e1e;
+            --text: #e0e0e0;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+        .hero {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #7e22ce 100%);
+            padding: 4rem 2rem;
+            text-align: center;
+        }
+        .hero h1 {
+            font-size: clamp(2rem, 5vw, 4rem);
+            font-weight: 800;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #fff 0%, #e0e0e0 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .hero p {
+            font-size: 1.25rem;
+            color: #fff;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        .doc-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+        .doc-card {
+            background: var(--surface);
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 1.5rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .doc-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(76, 175, 80, 0.3);
+        }
+        .doc-card h3 {
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+        .doc-card p {
+            color: #999;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+        .doc-card a {
+            color: var(--secondary);
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .section-title {
+            font-size: 2rem;
+            margin: 3rem 0 1rem;
+            color: var(--primary);
+        }
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        .badge-critical { background: #F44336; color: #fff; }
+        .badge-core { background: #4CAF50; color: #fff; }
+        .badge-advanced { background: #9C27B0; color: #fff; }
+        .badge-business { background: #FFC107; color: #000; }
+    </style>
+</head>
+<body>
+    <div class="hero">
+        <h1>Kawach Documentation</h1>
+        <p>MCP-Native IAM for AI Agent Security | The definitive guide to AI-agent identity, authentication, and authorization in the MCP era</p>
+    </div>
+
+    <div class="container">
+        <h2 class="section-title">🚀 Start Here</h2>
+        <div class="doc-grid">
+            <div class="doc-card">
+                <span class="badge badge-core">ESSENTIAL</span>
+                <h3>What is Kawach?</h3>
+                <p>5-minute introduction - elevator pitch, value proposition, why it exists</p>
+                <a href="getting-started/01-what-is-kawach.html">Read Now →</a>
+            </div>
+            <div class="doc-card">
+                <span class="badge badge-critical">CRITICAL</span>
+                <h3>Problem Statement</h3>
+                <p>Why AI agents need IAM - the crisis Kawach solves</p>
+                <a href="getting-started/03-problem-statement.html">Understand the Problem →</a>
+            </div>
+            <div class="doc-card">
+                <span class="badge badge-business">MARKET</span>
+                <h3>Market Opportunity</h3>
+                <p>$7.95B TAM analysis - why this is a billion-dollar market</p>
+                <a href="getting-started/05-market-opportunity.html">See the Opportunity →</a>
+            </div>
+        </div>
+
+        <h2 class="section-title">📚 Product & Business</h2>
+        <div class="doc-grid">
+            <div class="doc-card">
+                <h3>Product Overview</h3>
+                <p>Core capabilities, features, personas, use cases</p>
+                <a href="product/06-product-overview.html">Explore Product →</a>
+            </div>
+            <div class="doc-card">
+                <h3>Competitive Analysis</h3>
+                <p>vs Okta, Microsoft, Anthropic - feature gap analysis</p>
+                <a href="product/07-competitive-analysis.html">Compare →</a>
+            </div>
+            <div class="doc-card">
+                <h3>Monetization</h3>
+                <p>Pricing, packaging, unit economics, revenue strategy</p>
+                <a href="planning/17-monetization.html">Business Model →</a>
+            </div>
+            <div class="doc-card">
+                <h3>Investor Thesis</h3>
+                <p>Why investors should fund Kawach - exit scenarios</p>
+                <a href="planning/18-investor-thesis.html">Investment Case →</a>
+            </div>
+        </div>
+
+        <h2 class="section-title">🏗️ Technical Architecture</h2>
+        <div class="doc-grid">
+            <div class="doc-card">
+                <h3>Architecture Overview</h3>
+                <p>System design, components, deployment diagrams</p>
+                <a href="08-architecture-overview.html">System Design →</a>
+            </div>
+            <div class="doc-card">
+                <h3>Core IAM Technologies</h3>
+                <p>OAuth, SAML, mTLS, JWT, RBAC, ABAC fundamentals</p>
+                <a href="09-core-technologies.html">IAM Foundations →</a>
+            </div>
+            <div class="doc-card">
+                <h3>Security Model</h3>
+                <p>Threat model, STRIDE, MITRE ATT&CK, defense-in-depth</p>
+                <a href="10-security-model.html">Security Architecture →</a>
+            </div>
+            <div class="doc-card">
+                <h3>MCP Integration</h3>
+                <p>Model Context Protocol explained - why it needs IAM</p>
+                <a href="14-mcp-integration.html">MCP Guide →</a>
+            </div>
+        </div>
+
+        <h2 class="section-title">🔬 Core Technologies (Deep Dive)</h2>
+        <div class="doc-grid">
+            <div class="doc-card">
+                <span class="badge badge-core">STRONGEST MOAT</span>
+                <h3>FIDES Deep Dive</h3>
+                <p>Information Flow Control - prompt injection defense</p>
+                <a href="11-fides-deep-dive.html">FIDES Architecture →</a>
+            </div>
+            <div class="doc-card">
+                <span class="badge badge-advanced">ML-POWERED</span>
+                <h3>Intent Verification</h3>
+                <p>Semantic drift detection using SentenceTransformers</p>
+                <a href="12-intent-verification.html">ML System →</a>
+            </div>
+            <div class="doc-card">
+                <span class="badge badge-advanced">DEFERRED 2028</span>
+                <h3>Trust Mesh</h3>
+                <p>W3C DIDs + EigenTrust reputation (future roadmap)</p>
+                <a href="13-trust-mesh.html">Trust Network →</a>
+            </div>
+        </div>
+
+        <h2 class="section-title">🛠️ Implementation & Deployment</h2>
+        <div class="doc-grid">
+            <div class="doc-card">
+                <h3>Enterprise Integration</h3>
+                <p>Kubernetes, Helm charts, cloud deployment, IAM integration</p>
+                <a href="integration/15-enterprise-integration.html">Deploy Now →</a>
+            </div>
+            <div class="doc-card">
+                <h3>Implementation Roadmap</h3>
+                <p>MVP → Phase 1-4, Gantt charts, dependencies</p>
+                <a href="planning/16-implementation-roadmap.html">Engineering Plan →</a>
+            </div>
+        </div>
+
+        <h2 class="section-title">⚠️ Critical Assessments</h2>
+        <div class="doc-grid">
+            <div class="doc-card">
+                <span class="badge badge-critical">BRUTAL HONESTY</span>
+                <h3>Risk Analysis</h3>
+                <p>Red team review - market, execution, competitive threats</p>
+                <a href="assessment/19-risk-analysis.html">Read Risks →</a>
+            </div>
+            <div class="doc-card">
+                <span class="badge badge-critical">BOARD DECISION</span>
+                <h3>Executive Review Board</h3>
+                <p>Final synthesis - fundability assessment, pivot recommendations</p>
+                <a href="assessment/20-executive-review-board.html">Final Verdict →</a>
+            </div>
+            <div class="doc-card">
+                <span class="badge badge-core">QUALITY AUDIT</span>
+                <h3>HTML Quality Report</h3>
+                <p>Documentation quality assessment - accessibility, standards</p>
+                <a href="quality/99-html-quality-report.html">Quality Audit →</a>
+            </div>
+        </div>
+
+        <h2 class="section-title">📄 Reference</h2>
+        <div class="doc-grid">
+            <div class="doc-card">
+                <h3>Original Complete Guide</h3>
+                <p>19,450-word comprehensive audit report (source material)</p>
+                <a href="../../reports/guides/KAWACH_COMPLETE_GUIDE.html">View Complete Guide →</a>
+            </div>
+        </div>
+
+        <footer style="margin-top: 4rem; padding: 2rem 0; border-top: 1px solid #333; text-align: center; color: #666;">
+            <p>Kawach Documentation Portal | Generated May 30, 2026 | 20 Specialized Agents | REDEREF Framework</p>
+            <p style="font-size: 0.9rem; margin-top: 0.5rem;">All diagrams inline SVG | Dark-mode compatible | HTML-only standard</p>
+        </footer>
+    </div>
+</body>
+</html>

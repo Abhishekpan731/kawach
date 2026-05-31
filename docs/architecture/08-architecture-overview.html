@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Kawach System Architecture - Comprehensive technical architecture documentation for MCP-native AI agent IAM platform">
+    <meta name="keywords" content="Kawach architecture, MCP gateway, system design, deployment architecture, component architecture, microservices, Kubernetes">
+    <title>08 - Architecture Overview | Kawach System Design</title>
+    <style>
+        :root {
+            --bg: #ffffff;
+            --text: #000000;
+            --success: #4CAF50;
+            --info: #2196F3;
+            --warning: #FFC107;
+            --critical: #F44336;
+            --purple: #9C27B0;
+            --neutral: #666666;
+            --border-color: #e0e0e0;
+            --card-bg: #f9f9f9;
+        }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #0a0a0a;
+                --text: #ffffff;
+                --neutral: #b0b0b0;
+                --border-color: #404040;
+                --card-bg: #1a1a1a;
+                --success: #66BB6A;
+                --info: #42A5F5;
+                --warning: #FFCA28;
+                --critical: #EF5350;
+                --purple: #AB47BC;
+            }
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            padding: 2rem;
+            max-width: 1600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 900;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--info), var(--purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        h2 {
+            font-size: 1.8rem;
+            margin: 2.5rem 0 1rem;
+            border-left: 4px solid var(--info);
+            padding-left: 1rem;
+            color: var(--text);
+        }
+        h3 {
+            font-size: 1.3rem;
+            margin: 1.5rem 0 1rem;
+            color: var(--purple);
+        }
+        h4 {
+            font-size: 1.1rem;
+            margin: 1.2rem 0 0.8rem;
+            color: var(--info);
+        }
+        .architecture-hero {
+            background: linear-gradient(135deg, var(--info), var(--purple));
+            color: white;
+            padding: 2rem;
+            border-radius: 12px;
+            margin: 2rem 0;
+        }
+        .card {
+            background: var(--card-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+            border: 2px solid var(--border-color);
+        }
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border: 1px solid var(--border-color);
+        }
+        th {
+            background: var(--info);
+            color: white;
+            font-weight: 700;
+        }
+        tr:nth-child(even) {
+            background: var(--card-bg);
+        }
+        ul, ol { padding-left: 2rem; margin: 1rem 0; }
+        li { margin: 0.5rem 0; }
+        code {
+            background: var(--card-bg);
+            padding: 0.2rem 0.5rem;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            border: 1px solid var(--border-color);
+        }
+        pre {
+            background: var(--card-bg);
+            padding: 1rem;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 1rem 0;
+            border: 1px solid var(--border-color);
+        }
+        .badge {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin: 0.2rem;
+        }
+        .deployment-badge {
+            background: var(--success);
+            color: white;
+        }
+        .nav-links {
+            background: var(--card-bg);
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1.5rem 0;
+            border: 2px solid var(--border-color);
+        }
+        .nav-links a {
+            color: var(--info);
+            text-decoration: none;
+            margin-right: 1.5rem;
+            font-weight: 600;
+        }
+        .nav-links a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <h1>🏗️ Kawach Architecture Overview</h1>
+    <p style="font-size: 1.2rem; color: var(--info); margin-bottom: 0.5rem;"><strong>Chief Architect's System Design Documentation</strong></p>
+    <p style="color: var(--neutral);">Document Version: 1.0 | Last Updated: 2026-05-30 | Status: Production-Ready Architecture</p>
+
+    <div class="nav-links">
+        <strong>Quick Navigation:</strong>
+        <a href="#system-architecture">System Architecture</a>
+        <a href="#component-architecture">Components</a>
+        <a href="#logical-architecture">Logical Layers</a>
+        <a href="#deployment">Deployment</a>
+        <a href="#data-flow">Data Flow</a>
+        <a href="#integration">Integration</a>
+    </div>
+
+    <div class="architecture-hero">
+        <h2 style="color: white; border: none; margin-top: 0;">🎯 FIDES-FIRST Strategic Pivot (2026-05-30)</h2>
+        <p style="font-size: 1.1rem; line-height: 1.8; margin-top: 1rem;">
+            <strong>Kawach</strong> has evolved from a complex 6-service microservices platform to a <strong>lightweight plugin architecture</strong>
+            focused on <strong>FIDES information flow control</strong> for prompt injection defense integrated directly into existing IAM systems.
+        </p>
+        <h3 style="color: white; margin-top: 1.5rem;">Primary Problem Solved: Prompt Injection Defense</h3>
+        <ul style="font-size: 1.05rem; margin-top: 1rem; line-height: 1.8;">
+            <li><strong>FIDES Information Flow Control:</strong> Deterministic enforcement preventing untrusted data (user inputs) from influencing trusted outputs (API calls, database queries)</li>
+        </ul>
+        <h3 style="color: white; margin-top: 1.5rem;">Deployment Model: Plugin-First Architecture</h3>
+        <p style="margin-top: 0.5rem;">
+            <span class="deployment-badge">Okta Workflows Plugin</span>
+            <span class="deployment-badge">Microsoft Entra Extension</span>
+            <span class="deployment-badge">Self-Hosted Docker Compose</span>
+        </p>
+        <p style="margin-top: 1rem; font-size: 1.05rem;">
+            <strong>Infrastructure Cost Reduction:</strong> $16,600/month → $800/month (<strong>95% reduction</strong>)
+        </p>
+    </div>
+
+    <h2 id="system-architecture">🔧 Simplified Plugin Architecture (FIDES-FIRST)</h2>
+
+    <div class="card">
+        <h3>Core Design Principles (Post-Pivot)</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Principle</th>
+                    <th>Implementation</th>
+                    <th>Benefit</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>FIDES-First Defense</strong></td>
+                    <td>Information flow control for prompt injection</td>
+                    <td>Deterministic security (not reliance on LLM defenses)</td>
+                </tr>
+                <tr>
+                    <td><strong>Plugin Architecture</strong></td>
+                    <td>Integrate as Okta Workflow or Entra Extension</td>
+                    <td>No standalone deployment, leverage existing IAM infrastructure</td>
+                </tr>
+                <tr>
+                    <td><strong>Minimal Footprint</strong></td>
+                    <td>1 Go service, PostgreSQL, Redis, OPA</td>
+                    <td>$800/month infrastructure (vs. $16.6K/month legacy)</td>
+                </tr>
+                <tr>
+                    <td><strong>Serverless-First</strong></td>
+                    <td>Okta/Azure-hosted execution environment</td>
+                    <td>Zero infrastructure management for plugin deployments</td>
+                </tr>
+                <tr>
+                    <td><strong>Data Tagging</strong></td>
+                    <td>Classify data as TRUSTED/UNTRUSTED at source</td>
+                    <td>Prevent untrusted data from influencing critical operations</td>
+                </tr>
+                <tr>
+                    <td><strong>Fallback Self-Hosting</strong></td>
+                    <td>Docker Compose for on-premise deployments</td>
+                    <td>Support air-gapped environments (10K agents single-instance)</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <h3>Plugin Architecture Diagram (FIDES-FIRST)</h3>
+        <p><strong>Lightweight integration with Okta Workflows and Microsoft Entra ID for prompt injection defense.</strong></p>
+
+        <svg width="100%" height="500" viewBox="0 0 1200 500" role="img" aria-labelledby="plugin-arch-title plugin-arch-desc" style="margin: 2rem 0; max-width: 1200px;">
+            <title id="plugin-arch-title">Kawach Plugin Architecture (FIDES-FIRST)</title>
+            <desc id="plugin-arch-desc">Plugin architecture showing Okta Workflows integration, Microsoft Entra Conditional Access integration, FIDES Policy Enforcer, OPA evaluation, PostgreSQL policy storage, and Redis session cache</desc>
+
+            <defs>
+                <marker id="arrow-plugin" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                    <polygon points="0 0, 10 3, 0 6" fill="currentColor"/>
+                </marker>
+                <linearGradient id="grad-okta" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" style="stop-color:#007DC1;stop-opacity:1" />
+                    <stop offset="100%" style="stop-color:#005f91;stop-opacity:1" />
+                </linearGradient>
+                <linearGradient id="grad-entra" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" style="stop-color:#0078D4;stop-opacity:1" />
+                    <stop offset="100%" style="stop-color:#005a9e;stop-opacity:1" />
+                </linearGradient>
+            </defs>
+
+            <!-- User Request -->
+            <rect x="50" y="60" width="150" height="80" fill="url(#grad-purple)" stroke="#6a1b9a" rx="8" stroke-width="2"/>
+            <text x="125" y="90" text-anchor="middle" fill="white" font-weight="bold" font-size="16">User Request</text>
+            <text x="125" y="110" text-anchor="middle" fill="white" font-size="12">AI Agent Action</text>
+            <text x="125" y="128" text-anchor="middle" fill="white" font-size="10">(Tool call, data access)</text>
+
+            <!-- Okta Workflows -->
+            <rect x="270" y="40" width="180" height="60" fill="url(#grad-okta)" stroke="#003f5c" rx="8" stroke-width="2"/>
+            <text x="360" y="65" text-anchor="middle" fill="white" font-weight="bold" font-size="16">Okta Workflows</text>
+            <text x="360" y="85" text-anchor="middle" fill="white" font-size="11">Plugin Entry Point</text>
+
+            <!-- Microsoft Entra -->
+            <rect x="270" y="130" width="180" height="60" fill="url(#grad-entra)" stroke="#003d70" rx="8" stroke-width="2"/>
+            <text x="360" y="155" text-anchor="middle" fill="white" font-weight="bold" font-size="16">Microsoft Entra</text>
+            <text x="360" y="175" text-anchor="middle" fill="white" font-size="11">Conditional Access</text>
+
+            <!-- FIDES Sidecar -->
+            <rect x="520" y="80" width="200" height="90" fill="url(#grad-fides)" stroke="#e65100" rx="8" stroke-width="2"/>
+            <text x="620" y="110" text-anchor="middle" fill="black" font-weight="bold" font-size="16">FIDES Sidecar</text>
+            <text x="620" y="130" text-anchor="middle" fill="black" font-size="12">Info Flow Control</text>
+            <text x="620" y="150" text-anchor="middle" fill="black" font-size="11">Go 1.22 | &lt;2ms p99</text>
+            <text x="620" y="163" text-anchor="middle" fill="black" font-size="9" font-style="italic">Tag: TRUSTED/UNTRUSTED</text>
+
+            <!-- OPA Policy Engine -->
+            <rect x="790" y="80" width="180" height="90" fill="url(#grad-purple)" stroke="#6a1b9a" rx="8" stroke-width="2"/>
+            <text x="880" y="110" text-anchor="middle" fill="white" font-weight="bold" font-size="16">OPA 0.64</text>
+            <text x="880" y="130" text-anchor="middle" fill="white" font-size="12">Policy Evaluation</text>
+            <text x="880" y="150" text-anchor="middle" fill="white" font-size="11">&lt;1ms p99</text>
+            <text x="880" y="163" text-anchor="middle" fill="white" font-size="9" font-style="italic">Allow / Deny</text>
+
+            <!-- PostgreSQL -->
+            <rect x="520" y="250" width="180" height="70" fill="#336791" stroke="#2e5075" rx="6" stroke-width="2"/>
+            <text x="610" y="275" text-anchor="middle" fill="white" font-weight="bold" font-size="14">PostgreSQL 16</text>
+            <text x="610" y="295" text-anchor="middle" fill="white" font-size="11">Policy Storage</text>
+            <text x="610" y="310" text-anchor="middle" fill="white" font-size="9">FIDES rules, agent metadata</text>
+
+            <!-- Redis -->
+            <rect x="740" y="250" width="180" height="70" fill="#DC382D" stroke="#a02d24" rx="6" stroke-width="2"/>
+            <text x="830" y="275" text-anchor="middle" fill="white" font-weight="bold" font-size="14">Redis 7</text>
+            <text x="830" y="295" text-anchor="middle" fill="white" font-size="11">Session Cache</text>
+            <text x="830" y="310" text-anchor="middle" fill="white" font-size="9">Policy cache, rate limiting</text>
+
+            <!-- Data Sources -->
+            <rect x="50" y="250" width="150" height="70" fill="url(#grad-ml)" stroke="#1565c0" rx="8" stroke-width="2"/>
+            <text x="125" y="275" text-anchor="middle" fill="white" font-weight="bold" font-size="14">Data Sources</text>
+            <text x="125" y="295" text-anchor="middle" fill="white" font-size="11">DB, APIs, Files</text>
+            <text x="125" y="310" text-anchor="middle" fill="white" font-size="9">Tagged at ingestion</text>
+
+            <!-- Decision Output -->
+            <rect x="1030" y="100" width="130" height="60" fill="url(#grad-gateway)" stroke="#2e7d32" rx="8" stroke-width="2"/>
+            <text x="1095" y="125" text-anchor="middle" fill="white" font-weight="bold" font-size="16">✅ Allow</text>
+            <text x="1095" y="145" text-anchor="middle" fill="white" font-size="10">Execute Action</text>
+
+            <rect x="1030" y="180" width="130" height="60" fill="url(#grad-risk)" stroke="#c62828" rx="8" stroke-width="2"/>
+            <text x="1095" y="205" text-anchor="middle" fill="white" font-weight="bold" font-size="16">❌ Deny</text>
+            <text x="1095" y="225" text-anchor="middle" fill="white" font-size="10">Block Action</text>
+
+            <!-- Arrows -->
+            <path d="M 200 100 L 270 70" stroke="currentColor" stroke-width="3" marker-end="url(#arrow-plugin)"/>
+            <path d="M 200 100 L 270 160" stroke="currentColor" stroke-width="3" marker-end="url(#arrow-plugin)"/>
+            <path d="M 450 70 L 520 110" stroke="currentColor" stroke-width="3" marker-end="url(#arrow-plugin)"/>
+            <path d="M 450 160 L 520 140" stroke="currentColor" stroke-width="3" marker-end="url(#arrow-plugin)"/>
+            <path d="M 720 125 L 790 125" stroke="currentColor" stroke-width="3" marker-end="url(#arrow-plugin)"/>
+            <path d="M 620 170 L 620 250" stroke="currentColor" stroke-width="2" marker-end="url(#arrow-plugin)" stroke-dasharray="5,5"/>
+            <path d="M 880 170 L 880 250" stroke="currentColor" stroke-width="2" marker-end="url(#arrow-plugin)" stroke-dasharray="5,5"/>
+            <path d="M 200 285 L 520 285" stroke="currentColor" stroke-width="2" marker-end="url(#arrow-plugin)" stroke-dasharray="3,3"/>
+            <path d="M 970 110 L 1030 120" stroke="#4CAF50" stroke-width="3" marker-end="url(#arrow-plugin)"/>
+            <path d="M 970 140 L 1030 200" stroke="#F44336" stroke-width="3" marker-end="url(#arrow-plugin)"/>
+
+            <!-- Labels -->
+            <text x="235" y="60" fill="currentColor" font-size="10">Request</text>
+            <text x="235" y="145" fill="currentColor" font-size="10">Request</text>
+            <text x="485" y="95" fill="currentColor" font-size="10">FIDES Check</text>
+            <text x="485" y="155" fill="currentColor" font-size="10">FIDES Check</text>
+            <text x="755" y="115" fill="currentColor" font-size="10">Policy</text>
+            <text x="635" y="230" fill="currentColor" font-size="9">Policy Lookup</text>
+            <text x="895" y="230" fill="currentColor" font-size="9">Cache</text>
+            <text x="360" y="275" fill="currentColor" font-size="9">TRUSTED/UNTRUSTED tags</text>
+            <text x="1000" y="105" fill="#4CAF50" font-size="10">Safe</text>
+            <text x="1000" y="195" fill="#F44336" font-size="10">Violation</text>
+
+            <!-- Cost Annotation -->
+            <text x="600" y="380" text-anchor="middle" fill="var(--info)" font-weight="bold" font-size="14">Infrastructure Cost: $800/month (PostgreSQL + Redis + Compute)</text>
+            <text x="600" y="405" text-anchor="middle" fill="var(--neutral)" font-size="11">No Neo4j, Kafka, Elasticsearch, CloudHSM required</text>
+            <text x="600" y="430" text-anchor="middle" fill="var(--success)" font-weight="bold" font-size="13">95% cost reduction vs. 6-service microservices ($16.6K/month)</text>
+        </svg>
+    </div>
+
+    <h2 id="component-architecture">📦 Simplified Technology Stack (FIDES-FIRST)</h2>
+
+    <div class="card">
+        <h3>Core Components (Post-Pivot)</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Component</th>
+                    <th>Technology</th>
+                    <th>Purpose</th>
+                    <th>Performance</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>FIDES Policy Enforcer</strong></td>
+                    <td>Go 1.22, gRPC</td>
+                    <td>Information flow control (TRUSTED/UNTRUSTED tagging)</td>
+                    <td>100K evals/sec, &lt;2ms p99</td>
+                </tr>
+                <tr>
+                    <td><strong>Policy Engine</strong></td>
+                    <td>Open Policy Agent 0.64</td>
+                    <td>Policy evaluation (Rego rules)</td>
+                    <td>50K evals/sec, &lt;1ms p99</td>
+                </tr>
+                <tr>
+                    <td><strong>Policy Storage</strong></td>
+                    <td>PostgreSQL 16</td>
+                    <td>FIDES rules, agent metadata, session data</td>
+                    <td>10K queries/sec (indexed)</td>
+                </tr>
+                <tr>
+                    <td><strong>Session Cache</strong></td>
+                    <td>Redis 7</td>
+                    <td>Policy cache, rate limiting, temporary state</td>
+                    <td>100K lookups/sec (sub-ms)</td>
+                </tr>
+                <tr>
+                    <td><strong>Integration Layer</strong></td>
+                    <td>Okta SDK, Microsoft Graph API</td>
+                    <td>Plugin entry points (Okta Workflows, Entra Conditional Access)</td>
+                    <td>Serverless (host-managed)</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h4 style="margin-top: 2rem; color: var(--critical);">Removed Components (Moved to Legacy)</h4>
+        <ul style="color: var(--neutral);">
+            <li><strong>Neo4j Graph DB:</strong> EigenTrust trust mesh (not needed for prompt injection defense)</li>
+            <li><strong>Elasticsearch:</strong> WORM audit logs (use PostgreSQL append-only tables instead)</li>
+            <li><strong>Apache Kafka:</strong> Event streaming (synchronous policy checks sufficient)</li>
+            <li><strong>AWS CloudHSM:</strong> HSM security layer (use cloud KMS for key management)</li>
+            <li><strong>Intent Verifier (ML):</strong> Semantic matching (focus on deterministic IFC instead)</li>
+            <li><strong>Risk Scoring (XGBoost):</strong> ML-based risk analysis (deterministic policies sufficient)</li>
+        </ul>
+    </div>
+
+    <div class="card">
+        <h3>1. MCP Gateway (Entry Point)</h3>
+        <h4>Responsibilities</h4>
+        <ul>
+            <li><strong>Protocol Translation:</strong> MCP JSON-RPC ↔ internal gRPC</li>
+            <li><strong>Authentication:</strong> JWT validation, mTLS verification</li>
+            <li><strong>Rate Limiting:</strong> Per-agent quotas (token bucket algorithm)</li>
+            <li><strong>Request Routing:</strong> Smart routing to Intent Verifier, Policy Engine</li>
+            <li><strong>Connection Pooling:</strong> HTTP/2 multiplexing, keep-alive</li>
+        </ul>
+        <h4>Internal Structure</h4>
+        <pre><code>mcp-gateway/
+├── handlers/
+│   ├── auth_handler.go       # JWT + mTLS validation
+│   ├── mcp_handler.go         # MCP protocol implementation
+│   └── health_handler.go      # Kubernetes probes
+├── middleware/
+│   ├── rate_limiter.go        # Token bucket (10K req/min default)
+│   ├── metrics.go             # Prometheus instrumentation
+│   └── request_id.go          # Distributed tracing
+├── grpc_client/
+│   ├── intent_client.go       # Intent Verifier gRPC client
+│   ├── policy_client.go       # Policy Engine gRPC client
+│   └── fides_client.go        # FIDES Enforcer gRPC client
+└── config/
+    └── gateway_config.yaml    # Service endpoints, TLS certs</code></pre>
+    </div>
+
+    <div class="card">
+        <h3>2. Intent Verifier (ML Component)</h3>
+        <h4>Responsibilities</h4>
+        <ul>
+            <li><strong>Semantic Matching:</strong> Compare agent's stated intent vs. actual actions</li>
+            <li><strong>Embedding Generation:</strong> SentenceTransformers (all-mpnet-base-v2, 768-dim embeddings)</li>
+            <li><strong>Drift Detection:</strong> Cosine similarity threshold (≥0.85 = pass, &lt;0.85 = anomaly)</li>
+            <li><strong>Model Serving:</strong> ONNX Runtime for multi-platform inference (CPU/GPU)</li>
+        </ul>
+        <h4>ML Pipeline</h4>
+        <pre><code>intent-verifier/
+├── models/
+│   ├── sentence_transformer.onnx  # 420MB pre-trained model
+│   └── model_config.json           # Model metadata
+├── inference/
+│   ├── embedding_service.py        # ONNX inference wrapper
+│   ├── similarity_calculator.py    # Cosine similarity logic
+│   └── drift_detector.py           # Threshold-based anomaly detection
+├── api/
+│   └── grpc_server.py              # gRPC service (VerifyIntent RPC)
+└── config/
+    └── model_params.yaml           # Threshold, batch size, GPU config</code></pre>
+        <h4>Decision Logic</h4>
+        <pre><code>def verify_intent(stated_intent: str, actual_action: str) -> Decision:
+    stated_emb = model.encode(stated_intent)
+    actual_emb = model.encode(actual_action)
+    similarity = cosine_similarity(stated_emb, actual_emb)
+
+    if similarity >= 0.85:
+        return Decision(allow=True, score=similarity)
+    else:
+        return Decision(allow=False, score=similarity, reason="Intent drift detected")</code></pre>
+    </div>
+
+    <div class="card">
+        <h3>3. FIDES Enforcer (Prompt Injection Defense)</h3>
+        <h4>Responsibilities</h4>
+        <ul>
+            <li><strong>Information Flow Control:</strong> Tag data as trusted/untrusted</li>
+            <li><strong>Taint Tracking:</strong> Prevent untrusted data from influencing decisions</li>
+            <li><strong>Policy Enforcement:</strong> OPA Rego rules for allowed data flows</li>
+            <li><strong>Deterministic Security:</strong> No reliance on LLM defenses (FIDES ≠ prompt filtering)</li>
+        </ul>
+        <h4>Data Tagging Example</h4>
+        <pre><code># Scenario: Agent reads user email (untrusted), accesses API key (trusted)
+
+# Step 1: Tag data sources
+email_body = read_email()  # Auto-tagged: UNTRUSTED
+api_key = get_secret("stripe_key")  # Auto-tagged: TRUSTED
+
+# Step 2: FIDES policy check
+policy check:
+  IF (email_body flows into api_key usage):
+    DENY  # Prevents email content from influencing API calls
+
+# Step 3: Enforcement
+if fides.check_flow(source=email_body, sink=api_key_usage):
+    allow()  # Separate flows, safe
+else:
+    deny()   # Untrusted → Trusted flow, blocked</code></pre>
+    </div>
+
+    <h2 id="logical-architecture">🧱 Logical Architecture (Layered Design)</h2>
+
+    <div class="card">
+        <h3>Four-Layer Security Model</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Layer</th>
+                    <th>Components</th>
+                    <th>Purpose</th>
+                    <th>Technology</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>1. Authentication Layer</strong></td>
+                    <td>MCP Gateway, Enterprise IAM Sidecar</td>
+                    <td>Verify agent identity, user context, JWT validation</td>
+                    <td>JWT, mTLS, SAML 2.0, OIDC</td>
+                </tr>
+                <tr>
+                    <td><strong>2. Policy Layer</strong></td>
+                    <td>Policy Engine (OPA), Risk Scoring</td>
+                    <td>RBAC/ABAC decisions, risk-based access control</td>
+                    <td>OPA Rego, XGBoost ML</td>
+                </tr>
+                <tr>
+                    <td><strong>3. Enforcement Layer</strong></td>
+                    <td>Intent Verifier, FIDES Enforcer</td>
+                    <td>ML-based intent verification, information flow control</td>
+                    <td>SentenceTransformers, FIDES IFC</td>
+                </tr>
+                <tr>
+                    <td><strong>4. Audit Layer</strong></td>
+                    <td>Audit Service, Trust Mesh</td>
+                    <td>Immutable logs, reputation tracking, forensics</td>
+                    <td>Elasticsearch, Neo4j, Kafka</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <h3>Request Flow Through Layers</h3>
+        <pre><code>┌─────────────────────────────────────────────────────────────┐
+│ 1. AUTHENTICATION LAYER                                      │
+│ ┌───────────────────────────────────────────────────────┐   │
+│ │ • JWT validation (HS256/RS256, 15-min expiry)         │   │
+│ │ • mTLS client certificate verification                │   │
+│ │ • Rate limiting (10K req/min per agent)               │   │
+│ │ • W3C DID lookup (agent metadata from PostgreSQL)     │   │
+│ └───────────────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────────┘
+                         ↓
+┌─────────────────────────────────────────────────────────────┐
+│ 2. POLICY LAYER                                              │
+│ ┌───────────────────────────────────────────────────────┐   │
+│ │ • OPA policy evaluation (RBAC + ABAC rules)           │   │
+│ │ • Risk score calculation (XGBoost, 100+ features)     │   │
+│ │ • Context enrichment (user role, time, location)      │   │
+│ │ • Deny if: policy=deny OR risk_score > 0.8            │   │
+│ └───────────────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────────┘
+                         ↓
+┌─────────────────────────────────────────────────────────────┐
+│ 3. ENFORCEMENT LAYER                                         │
+│ ┌───────────────────────────────────────────────────────┐   │
+│ │ • Intent verification (cosine similarity ≥ 0.85)      │   │
+│ │ • FIDES information flow check (trusted/untrusted)    │   │
+│ │ • Semantic drift detection (alert if < 0.7)           │   │
+│ │ • Deny if: similarity < 0.85 OR flow_violation=true   │   │
+│ └───────────────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────────┘
+                         ↓
+┌─────────────────────────────────────────────────────────────┐
+│ 4. AUDIT LAYER (Async)                                       │
+│ ┌───────────────────────────────────────────────────────┐   │
+│ │ • Log to Elasticsearch (WORM mode, immutable)         │   │
+│ │ • Update trust graph (EigenTrust reputation)          │   │
+│ │ • Publish to Kafka (event-driven downstream)          │   │
+│ │ • S3 Glacier backup (7-year retention, compliance)    │   │
+│ └───────────────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────────┘
+                         ↓
+                  ✅ ALLOW / ❌ DENY</code></pre>
+    </div>
+
+    <h2 id="deployment">🚀 Plugin-First Deployment Model (FIDES-FIRST)</h2>
+
+    <div class="card">
+        <h3>Deployment Options (Ranked by Priority)</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Deployment Model</th>
+                    <th>Method</th>
+                    <th>Infrastructure</th>
+                    <th>Target Audience</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>1. Okta Marketplace Plugin</strong></td>
+                    <td>Okta Workflows connector</td>
+                    <td>Serverless (Okta-hosted), auto-scaling</td>
+                    <td>Okta customers (70% of Fortune 100)</td>
+                </tr>
+                <tr>
+                    <td><strong>2. Microsoft Entra Extension</strong></td>
+                    <td>Conditional Access policy hook</td>
+                    <td>Azure-hosted, Function Apps</td>
+                    <td>Microsoft 365 enterprises</td>
+                </tr>
+                <tr>
+                    <td><strong>3. Self-Hosted Docker Compose</strong></td>
+                    <td>Single-node Docker Compose stack</td>
+                    <td>1 VM (4 vCPU, 16GB RAM), PostgreSQL + Redis</td>
+                    <td>On-premise, air-gapped, <10K agents</td>
+                </tr>
+                <tr>
+                    <td><strong>4. Kubernetes (Optional)</strong></td>
+                    <td>Helm chart (simplified)</td>
+                    <td>2 services: FIDES + OPA (no K8s StatefulSets)</td>
+                    <td>Large deployments (>50K agents)</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h4 style="margin-top: 2rem;">Scalability Model</h4>
+        <ul>
+            <li><strong>Okta Plugin:</strong> Auto-scaling managed by Okta infrastructure (no user intervention)</li>
+            <li><strong>Entra Extension:</strong> Azure Function Apps scale 0→N instances automatically</li>
+            <li><strong>Docker Compose:</strong> Single-instance supports 10K agents (vertical scaling via VM resize)</li>
+            <li><strong>Kubernetes:</strong> Horizontal pod autoscaling (HPA) for FIDES + OPA services</li>
+        </ul>
+
+        <h4 style="margin-top: 2rem; color: var(--critical);">Legacy Deployment Models (Pre-Pivot)</h4>
+        <p style="color: var(--neutral); font-style: italic;">
+            Multi-region Kubernetes with 6+ microservices (MCP Gateway, Intent Verifier, Risk Scoring, Trust Mesh, Audit Service)
+            moved to <a href="#legacy-architecture" style="color: var(--info);">Legacy Architecture section</a> below.
+        </p>
+    </div>
+
+    <div class="card">
+        <h3>Docker Compose Deployment (Self-Hosted)</h3>
+        <p><strong>Minimal single-node deployment for on-premise and air-gapped environments (up to 10K agents).</strong></p>
+
+        <pre style="background: var(--card-bg); padding: 1rem; border-radius: 8px; overflow-x: auto;"><code># docker-compose.yml (FIDES-FIRST)
+version: '3.8'
+
+services:
+  fides-enforcer:
+    image: kawach/fides-enforcer:latest
+    ports:
+      - "8080:8080"  # gRPC API
+    environment:
+      - POSTGRES_HOST=postgres
+      - REDIS_HOST=redis
+      - OPA_URL=http://opa:8181
+    depends_on:
+      - postgres
+      - redis
+      - opa
+
+  opa:
+    image: openpolicyagent/opa:0.64.0
+    ports:
+      - "8181:8181"
+    command:
+      - "run"
+      - "--server"
+      - "--bundle"
+      - "/policies"
+    volumes:
+      - ./policies:/policies
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: kawach_policies
+      POSTGRES_USER: kawach
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  redis:
+    image: redis:7-alpine
+    command: redis-server --maxmemory 2gb --maxmemory-policy allkeys-lru
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+
+volumes:
+  postgres_data:
+  redis_data:
+
+# Infrastructure: 1 VM (4 vCPU, 16GB RAM)
+# Cost: ~$150/month (AWS t3.xlarge) + $50/month (PostgreSQL RDS single-AZ) + $20/month (Redis ElastiCache)
+# Total: ~$220/month (vs. $16,600/month for legacy 6-service architecture)</code></pre>
+    </div>
+
+    <div class="card">
+        <h3>Okta Workflows Integration</h3>
+        <p><strong>Serverless deployment as Okta Marketplace plugin (zero infrastructure management).</strong></p>
+
+        <svg width="100%" height="400" viewBox="0 0 1000 400" role="img" aria-labelledby="okta-deploy-title okta-deploy-desc" style="margin: 2rem 0; max-width: 1000px;">
+            <title id="okta-deploy-title">Okta Workflows Deployment Architecture</title>
+            <desc id="okta-deploy-desc">Okta Workflows connector triggering FIDES policy checks via serverless Function-as-a-Service, with policy storage in PostgreSQL and session cache in Redis</desc>
+
+            <defs>
+                <marker id="arrow-okta" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                    <polygon points="0 0, 10 3, 0 6" fill="currentColor"/>
+                </marker>
+            </defs>
+
+            <!-- Okta Workflows -->
+            <rect x="50" y="60" width="200" height="80" fill="url(#grad-okta)" stroke="#003f5c" rx="8" stroke-width="2"/>
+            <text x="150" y="90" text-anchor="middle" fill="white" font-weight="bold" font-size="16">Okta Workflows</text>
+            <text x="150" y="110" text-anchor="middle" fill="white" font-size="12">Event Trigger</text>
+            <text x="150" y="128" text-anchor="middle" fill="white" font-size="10">Agent action detected</text>
+
+            <!-- Serverless Function -->
+            <rect x="320" y="60" width="200" height="80" fill="url(#grad-fides)" stroke="#e65100" rx="8" stroke-width="2"/>
+            <text x="420" y="90" text-anchor="middle" fill="black" font-weight="bold" font-size="16">FIDES Function</text>
+            <text x="420" y="110" text-anchor="middle" fill="black" font-size="12">Okta-Hosted FaaS</text>
+            <text x="420" y="128" text-anchor="middle" fill="black" font-size="10">TRUSTED/UNTRUSTED check</text>
+
+            <!-- OPA -->
+            <rect x="590" y="60" width="160" height="80" fill="url(#grad-purple)" stroke="#6a1b9a" rx="8" stroke-width="2"/>
+            <text x="670" y="90" text-anchor="middle" fill="white" font-weight="bold" font-size="16">OPA 0.64</text>
+            <text x="670" y="110" text-anchor="middle" fill="white" font-size="12">Policy Eval</text>
+            <text x="670" y="128" text-anchor="middle" fill="white" font-size="10">&lt;1ms p99</text>
+
+            <!-- Decision -->
+            <rect x="820" y="60" width="130" height="80" fill="url(#grad-gateway)" stroke="#2e7d32" rx="8" stroke-width="2"/>
+            <text x="885" y="90" text-anchor="middle" fill="white" font-weight="bold" font-size="16">Allow/Deny</text>
+            <text x="885" y="110" text-anchor="middle" fill="white" font-size="12">Return to Okta</text>
+            <text x="885" y="128" text-anchor="middle" fill="white" font-size="10">Execute action</text>
+
+            <!-- PostgreSQL -->
+            <rect x="320" y="220" width="180" height="70" fill="#336791" stroke="#2e5075" rx="6" stroke-width="2"/>
+            <text x="410" y="245" text-anchor="middle" fill="white" font-weight="bold" font-size="14">PostgreSQL 16</text>
+            <text x="410" y="265" text-anchor="middle" fill="white" font-size="11">Policy Storage</text>
+            <text x="410" y="280" text-anchor="middle" fill="white" font-size="9">Managed DB service</text>
+
+            <!-- Redis -->
+            <rect x="540" y="220" width="180" height="70" fill="#DC382D" stroke="#a02d24" rx="6" stroke-width="2"/>
+            <text x="630" y="245" text-anchor="middle" fill="white" font-weight="bold" font-size="14">Redis 7</text>
+            <text x="630" y="265" text-anchor="middle" fill="white" font-size="11">Session Cache</text>
+            <text x="630" y="280" text-anchor="middle" fill="white" font-size="9">Managed cache service</text>
+
+            <!-- Arrows -->
+            <path d="M 250 100 L 320 100" stroke="currentColor" stroke-width="3" marker-end="url(#arrow-okta)"/>
+            <path d="M 520 100 L 590 100" stroke="currentColor" stroke-width="3" marker-end="url(#arrow-okta)"/>
+            <path d="M 750 100 L 820 100" stroke="currentColor" stroke-width="3" marker-end="url(#arrow-okta)"/>
+            <path d="M 420 140 L 420 220" stroke="currentColor" stroke-width="2" marker-end="url(#arrow-okta)" stroke-dasharray="5,5"/>
+            <path d="M 670 140 L 670 180 L 630 180 L 630 220" stroke="currentColor" stroke-width="2" marker-end="url(#arrow-okta)" stroke-dasharray="5,5"/>
+
+            <!-- Labels -->
+            <text x="285" y="90" fill="currentColor" font-size="10">Webhook</text>
+            <text x="555" y="90" fill="currentColor" font-size="10">Policy Check</text>
+            <text x="785" y="90" fill="currentColor" font-size="10">Decision</text>
+            <text x="435" y="200" fill="currentColor" font-size="9">Policy Lookup</text>
+            <text x="645" y="200" fill="currentColor" font-size="9">Cache</text>
+
+            <!-- Cost Annotation -->
+            <text x="500" y="340" text-anchor="middle" fill="var(--info)" font-weight="bold" font-size="14">Infrastructure Cost: $0/month (Okta-hosted serverless)</text>
+            <text x="500" y="365" text-anchor="middle" fill="var(--neutral)" font-size="11">PostgreSQL + Redis managed by Okta Workflows infrastructure</text>
+        </svg>
+    </div>
+
+    <h2 id="data-flow">🔄 Simplified Data Flow (FIDES-FIRST)</h2>
+
+    <div class="card">
+        <h3>Request Flow (Plugin Model)</h3>
+        <p><strong>Scenario:</strong> User request → Okta/Entra → FIDES IFC check → OPA policy → Allow/Deny</p>
+
+        <svg width="100%" height="400" viewBox="0 0 800 400" role="img" aria-labelledby="simple-seq-title simple-seq-desc" style="margin: 2rem 0; max-width: 800px;">
+            <title id="simple-seq-title">Simplified Request Flow (FIDES-FIRST)</title>
+            <desc id="simple-seq-desc">Simplified sequence diagram showing user request flow through Okta/Entra, FIDES IFC check, OPA policy evaluation, and final allow/deny decision</desc>
+
+            <defs>
+                <marker id="arrow-simple" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                    <polygon points="0 0, 10 3, 0 6" fill="currentColor"/>
+                </marker>
+            </defs>
+
+            <!-- Actors (vertical lifelines) -->
+            <rect x="30" y="40" width="120" height="40" fill="url(#grad-purple)" stroke="#6a1b9a" rx="5"/>
+            <text x="90" y="65" text-anchor="middle" fill="white" font-weight="bold" font-size="12">User / Agent</text>
+            <line x1="90" y1="80" x2="90" y2="350" stroke="currentColor" stroke-width="2" stroke-dasharray="5,5"/>
+
+            <rect x="200" y="40" width="120" height="40" fill="url(#grad-okta)" stroke="#003f5c" rx="5"/>
+            <text x="260" y="65" text-anchor="middle" fill="white" font-weight="bold" font-size="12">Okta / Entra</text>
+            <line x1="260" y1="80" x2="260" y2="350" stroke="currentColor" stroke-width="2" stroke-dasharray="5,5"/>
+
+            <rect x="370" y="40" width="120" height="40" fill="url(#grad-fides)" stroke="#e65100" rx="5"/>
+            <text x="430" y="65" text-anchor="middle" fill="black" font-weight="bold" font-size="12">FIDES IFC</text>
+            <line x1="430" y1="80" x2="430" y2="350" stroke="currentColor" stroke-width="2" stroke-dasharray="5,5"/>
+
+            <rect x="540" y="40" width="120" height="40" fill="url(#grad-purple)" stroke="#6a1b9a" rx="5"/>
+            <text x="600" y="65" text-anchor="middle" fill="white" font-weight="bold" font-size="12">OPA Policy</text>
+            <line x1="600" y1="80" x2="600" y2="350" stroke="currentColor" stroke-width="2" stroke-dasharray="5,5"/>
+
+            <!-- Step 1: User → Okta -->
+            <path d="M 95 110 L 255 110" stroke="currentColor" stroke-width="2" marker-end="url(#arrow-simple)"/>
+            <text x="175" y="105" text-anchor="middle" fill="currentColor" font-size="10">1. Request</text>
+            <text x="175" y="125" text-anchor="middle" fill="var(--neutral)" font-size="9">Tool call / Data access</text>
+
+            <!-- Step 2: Okta → FIDES -->
+            <path d="M 265 150 L 425 150" stroke="currentColor" stroke-width="2" marker-end="url(#arrow-simple)"/>
+            <text x="345" y="145" text-anchor="middle" fill="currentColor" font-size="10">2. IFC Check</text>
+            <text x="345" y="165" text-anchor="middle" fill="var(--neutral)" font-size="9">TRUSTED/UNTRUSTED tags</text>
+
+            <!-- Step 3: FIDES → Okta (Response) -->
+            <path d="M 425 190 L 265 190" stroke="currentColor" stroke-width="2" marker-end="url(#arrow-simple)" stroke-dasharray="3,3"/>
+            <text x="345" y="185" text-anchor="middle" fill="var(--success)" font-size="10">3. No violation ✓</text>
+
+            <!-- Step 4: Okta → OPA -->
+            <path d="M 265 220 L 595 220" stroke="currentColor" stroke-width="2" marker-end="url(#arrow-simple)"/>
+            <text x="430" y="215" text-anchor="middle" fill="currentColor" font-size="10">4. Policy Check</text>
+            <text x="430" y="235" text-anchor="middle" fill="var(--neutral)" font-size="9">agent_id, resource, action</text>
+
+            <!-- Step 5: OPA → Okta (Response) -->
+            <path d="M 595 260 L 265 260" stroke="currentColor" stroke-width="2" marker-end="url(#arrow-simple)" stroke-dasharray="3,3"/>
+            <text x="430" y="255" text-anchor="middle" fill="var(--success)" font-size="10">5. Allow ✓</text>
+
+            <!-- Step 6: Okta → User (Final Response) -->
+            <path d="M 255 290 L 95 290" stroke="currentColor" stroke-width="2" marker-end="url(#arrow-simple)" stroke-dasharray="3,3"/>
+            <text x="175" y="285" text-anchor="middle" fill="var(--success)" font-size="10">6. Execute Action</text>
+            <text x="175" y="305" text-anchor="middle" fill="var(--neutral)" font-size="9">Success</text>
+
+            <!-- Timing annotations -->
+            <text x="710" y="110" fill="var(--neutral)" font-size="9">T+0ms</text>
+            <text x="710" y="150" fill="var(--neutral)" font-size="9">T+1ms</text>
+            <text x="710" y="220" fill="var(--neutral)" font-size="9">T+3ms</text>
+            <text x="710" y="290" fill="var(--neutral)" font-size="9">T+4ms</text>
+
+            <!-- Total latency annotation -->
+            <text x="400" y="350" text-anchor="middle" fill="var(--info)" font-weight="bold" font-size="14">Total Latency: &lt;5ms (vs. 25ms legacy 6-layer flow)</text>
+        </svg>
+    </div>
+
+    <div class="card">
+        <h3>Latency Analysis (FIDES-FIRST)</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Step</th>
+                    <th>Component</th>
+                    <th>Operation</th>
+                    <th>Latency (p99)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>1-2</td>
+                    <td>Okta / Entra</td>
+                    <td>Webhook trigger, FIDES function call</td>
+                    <td>&lt;1ms</td>
+                </tr>
+                <tr>
+                    <td>3</td>
+                    <td>FIDES IFC</td>
+                    <td>Information flow control check (TRUSTED/UNTRUSTED)</td>
+                    <td>&lt;2ms</td>
+                </tr>
+                <tr>
+                    <td>4-5</td>
+                    <td>OPA Policy</td>
+                    <td>Policy evaluation (Rego)</td>
+                    <td>&lt;1ms</td>
+                </tr>
+                <tr>
+                    <td>6</td>
+                    <td>Okta / Entra</td>
+                    <td>Return decision, execute action</td>
+                    <td>&lt;1ms</td>
+                </tr>
+                <tr style="background: var(--success); color: white; font-weight: bold;">
+                    <td colspan="3"><strong>Total End-to-End Latency</strong></td>
+                    <td><strong>&lt;5ms p99</strong> (vs. 35ms legacy)</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h4 style="margin-top: 2rem;">Removed Latency Overhead (Legacy Components)</h4>
+        <ul style="color: var(--neutral);">
+            <li><strong>Intent Verifier (ML):</strong> 10ms removed (no semantic matching in FIDES-FIRST)</li>
+            <li><strong>Risk Scoring (XGBoost):</strong> 5ms removed (deterministic policies only)</li>
+            <li><strong>Trust Mesh (EigenTrust):</strong> 8ms removed (no reputation calculation)</li>
+            <li><strong>MCP Gateway overhead:</strong> 5ms removed (direct Okta/Entra integration)</li>
+            <li><strong>Total latency reduction:</strong> 28ms (from 35ms → 5ms = <strong>85% faster</strong>)</li>
+        </ul>
+    </div>
+
+    <h2 id="integration">🔌 Enterprise IAM Integration (Plugin Model)</h2>
+
+    <div class="card">
+        <h3>Plugin Integration (FIDES-FIRST)</h3>
+        <p><strong>Philosophy:</strong> Kawach integrates as a <strong>native plugin</strong> within Okta Workflows or Microsoft Entra Conditional Access, not as a standalone sidecar.</p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Integration Point</th>
+                    <th>Method</th>
+                    <th>Purpose</th>
+                    <th>Technology</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Okta Workflows</strong></td>
+                    <td>Workflow connector (serverless)</td>
+                    <td>Trigger FIDES policy check on agent actions</td>
+                    <td>Okta FaaS, webhook triggers</td>
+                </tr>
+                <tr>
+                    <td><strong>Microsoft Entra</strong></td>
+                    <td>Conditional Access policy hook</td>
+                    <td>Evaluate FIDES IFC before granting access</td>
+                    <td>Azure Function Apps, Graph API</td>
+                </tr>
+                <tr>
+                    <td><strong>Policy Storage</strong></td>
+                    <td>PostgreSQL (managed DB)</td>
+                    <td>Store FIDES rules, agent metadata, session state</td>
+                    <td>PostgreSQL 16 (cloud-managed)</td>
+                </tr>
+                <tr>
+                    <td><strong>Session Cache</strong></td>
+                    <td>Redis (managed cache)</td>
+                    <td>Policy cache, rate limiting, temporary state</td>
+                    <td>Redis 7 (cloud-managed)</td>
+                </tr>
+                <tr>
+                    <td><strong>Audit Logs</strong></td>
+                    <td>PostgreSQL append-only tables</td>
+                    <td>Immutable audit trail (no Elasticsearch required)</td>
+                    <td>PostgreSQL WORM mode</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h4 style="margin-top: 2rem;">Removed Integration Complexity (Legacy)</h4>
+        <ul style="color: var(--neutral);">
+            <li><strong>SAML/OIDC Federation:</strong> Not needed (plugin runs within IAM context)</li>
+            <li><strong>OAuth Token Exchange:</strong> Not needed (Okta/Entra handles authentication)</li>
+            <li><strong>SCIM Provisioning:</strong> Not needed (use native IAM user sync)</li>
+            <li><strong>SIEM Integration:</strong> Simplified (use IAM native audit log forwarding)</li>
+        </ul>
+    </div>
+
+    <div class="card">
+        <h3>Summary: Cost & Complexity Reduction</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Metric</th>
+                    <th>Legacy (6-Service)</th>
+                    <th>FIDES-FIRST (Plugin)</th>
+                    <th>Improvement</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Infrastructure Cost</strong></td>
+                    <td>$16,600/month</td>
+                    <td>$800/month (self-hosted) or $0 (Okta)</td>
+                    <td style="color: var(--success); font-weight: bold;">95% reduction</td>
+                </tr>
+                <tr>
+                    <td><strong>Service Count</strong></td>
+                    <td>8 microservices</td>
+                    <td>1 service (FIDES + OPA)</td>
+                    <td style="color: var(--success); font-weight: bold;">87.5% reduction</td>
+                </tr>
+                <tr>
+                    <td><strong>Database Count</strong></td>
+                    <td>3 (PostgreSQL, Neo4j, Elasticsearch)</td>
+                    <td>1 (PostgreSQL only)</td>
+                    <td style="color: var(--success); font-weight: bold;">67% reduction</td>
+                </tr>
+                <tr>
+                    <td><strong>Latency (p99)</strong></td>
+                    <td>35ms</td>
+                    <td>5ms</td>
+                    <td style="color: var(--success); font-weight: bold;">85% faster</td>
+                </tr>
+                <tr>
+                    <td><strong>Deployment Time</strong></td>
+                    <td>2-4 weeks</td>
+                    <td>1 day (Docker) or 1 hour (Okta)</td>
+                    <td style="color: var(--success); font-weight: bold;">96% faster</td>
+                </tr>
+                <tr>
+                    <td><strong>Operational Overhead</strong></td>
+                    <td>Kubernetes expertise, multi-AZ, HSM</td>
+                    <td>Serverless or Docker Compose</td>
+                    <td style="color: var(--success); font-weight: bold;">Minimal ops</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <p style="margin-top: 1.5rem; padding: 1rem; background: linear-gradient(135deg, var(--success), var(--info)); color: white; border-radius: 8px; font-weight: bold; text-align: center;">
+            🚀 FIDES-FIRST Pivot: 95% cost reduction, 85% latency improvement, 100× faster deployment
+        </p>
+    </div>
+
+    <div class="card" style="border: 2px solid var(--critical); background: rgba(244, 67, 54, 0.05);">
+        <h3 style="color: var(--critical);">⚠️ Legacy Sidecar Pattern (Deprecated)</h3>
+        <p style="color: var(--neutral); font-style: italic;">
+            The standalone sidecar deployment pattern (Kawach Gateway + OAuth token exchange + SAML federation) has been deprecated
+            in favor of the plugin-first approach. See <a href="#legacy-architecture" style="color: var(--info);">Legacy Architecture section</a> for historical reference.
+        </p>
+
+        <h4 style="margin-top: 1rem;">Why Plugins Win:</h4>
+        <ol>
+            <li><strong>Zero Infrastructure:</strong> Okta/Entra host the execution environment (no Kubernetes required)</li>
+            <li><strong>Native Integration:</strong> Plugins run in IAM context (no token exchange, no federation overhead)</li>
+            <li><strong>Faster Adoption:</strong> 1 hour setup vs. 2-4 weeks for standalone deployment</li>
+            <li><strong>Lower Maintenance:</strong> Cloud provider manages updates, scaling, availability</li>
+            <li><strong>Better UX:</strong> Single pane of glass (IAM dashboard) vs. separate Kawach console</li>
+        </ol>
+    </div>
+
+    <h2 style="margin-top: 3rem;">📊 Infrastructure Comparison</h2>
+
+    <div class="card">
+        <h3>Resource Requirements (Self-Hosted)</h3>
+        <p style="color: var(--neutral); font-style: italic; margin-bottom: 1rem;">
+            For self-hosted Docker Compose deployment (on-premise or air-gapped environments only).
+        </p>
+
+        <svg width="100%" height="300" viewBox="0 0 800 300" role="img" aria-labelledby="infra-compare-title" style="margin: 2rem 0; max-width: 800px;">
+            <title id="infra-compare-title">Infrastructure Comparison: Legacy vs. FIDES-FIRST</title>
+
+            <defs>
+                <marker id="arrow-side" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                    <polygon points="0 0, 10 3, 0 6" fill="currentColor"/>
+                </marker>
+            </defs>
+
+            <!-- User -->
+            <rect x="50" y="150" width="120" height="80" fill="url(#grad-purple)" stroke="#6a1b9a" rx="5" stroke-width="2"/>
+            <text x="110" y="190" text-anchor="middle" fill="white" font-weight="bold" font-size="14">User</text>
+
+            <!-- Okta/Entra -->
+            <rect x="250" y="50" width="150" height="80" fill="url(#grad-gateway)" stroke="#2e7d32" rx="5" stroke-width="2"/>
+            <text x="325" y="85" text-anchor="middle" fill="white" font-weight="bold" font-size="14">Okta/Entra</text>
+            <text x="325" y="105" text-anchor="middle" fill="white" font-size="11">User Authentication</text>
+
+            <!-- Agent -->
+            <rect x="250" y="250" width="150" height="80" fill="url(#grad-ml)" stroke="#1565c0" rx="5" stroke-width="2"/>
+            <text x="325" y="285" text-anchor="middle" fill="white" font-weight="bold" font-size="14">AI Agent</text>
+            <text x="325" y="305" text-anchor="middle" fill="white" font-size="11">MCP Client</text>
+
+            <!-- Kawach Gateway -->
+            <rect x="500" y="150" width="200" height="80" fill="url(#grad-fides)" stroke="#e65100" rx="5" stroke-width="2"/>
+            <text x="600" y="180" text-anchor="middle" fill="black" font-weight="bold" font-size="16">Kawach Gateway</text>
+            <text x="600" y="200" text-anchor="middle" fill="black" font-size="12">AI Security Layer</text>
+            <text x="600" y="217" text-anchor="middle" fill="black" font-size="10">Intent + FIDES + Policy</text>
+
+            <!-- MCP Server -->
+            <rect x="800" y="150" width="150" height="80" fill="url(#grad-purple)" stroke="#6a1b9a" rx="5" stroke-width="2"/>
+            <text x="875" y="185" text-anchor="middle" fill="white" font-weight="bold" font-size="14">MCP Server</text>
+            <text x="875" y="205" text-anchor="middle" fill="white" font-size="11">Protected Resource</text>
+
+            <!-- SIEM (Optional) -->
+            <rect x="1000" y="150" width="150" height="80" fill="#607D8B" stroke="#37474f" rx="5" stroke-width="2" stroke-dasharray="5,5"/>
+            <text x="1075" y="185" text-anchor="middle" fill="white" font-weight="bold" font-size="14">SIEM</text>
+            <text x="1075" y="205" text-anchor="middle" fill="white" font-size="11">(Splunk, Datadog)</text>
+
+            <!-- Arrows -->
+            <!-- User → Okta -->
+            <path d="M 170 160 L 250 100" stroke="currentColor" stroke-width="2" marker-end="url(#arrow-side)"/>
+            <text x="210" y="120" text-anchor="middle" fill="currentColor" font-size="10">1. Login</text>
+
+            <!-- Okta → User -->
+            <path d="M 250 120 L 170 170" stroke="currentColor" stroke-width="2" marker-end="url(#arrow-side)" stroke-dasharray="3,3"/>
+            <text x="210" y="155" text-anchor="middle" fill="var(--success)" font-size="10">2. SAML/OIDC token</text>
+
+            <!-- User → Agent -->
+            <path d="M 110 230 L 280 250" stroke="currentColor" stroke-width="2" marker-end="url(#arrow-side)"/>
+            <text x="195" y="240" text-anchor="middle" fill="currentColor" font-size="10">3. Delegate to agent</text>
+
+            <!-- Agent → Kawach -->
+            <path d="M 400 280 L 500 210" stroke="currentColor" stroke-width="2" marker-end="url(#arrow-side)"/>
+            <text x="450" y="235" text-anchor="middle" fill="currentColor" font-size="10">4. MCP Request</text>
+            <text x="450" y="250" text-anchor="middle" fill="var(--neutral)" font-size="9">(with Okta token)</text>
+
+            <!-- Kawach → Okta (validation) -->
+            <path d="M 550 150 L 380 130" stroke="currentColor" stroke-width="2" marker-end="url(#arrow-side)" stroke-dasharray="5,5"/>
+            <text x="465" y="135" text-anchor="middle" fill="currentColor" font-size="10">5. Validate token</text>
+
+            <!-- Kawach → MCP Server -->
+            <path d="M 700 190 L 800 190" stroke="currentColor" stroke-width="3" marker-end="url(#arrow-side)"/>
+            <text x="750" y="185" text-anchor="middle" fill="var(--success)" font-size="10">6. Execute</text>
+
+            <!-- Kawach → SIEM (audit) -->
+            <path d="M 700 200 L 1000 200" stroke="currentColor" stroke-width="2" marker-end="url(#arrow-side)" stroke-dasharray="3,3"/>
+            <text x="850" y="215" text-anchor="middle" fill="var(--neutral)" font-size="9">7. Audit logs (async)</text>
+
+            <!-- Legend -->
+            <rect x="50" y="350" width="500" height="30" fill="none" stroke="var(--border-color)" rx="5"/>
+            <text x="70" y="370" fill="currentColor" font-size="11"><strong>Key Insight:</strong> Kawach adds AI-specific security WITHOUT replacing existing IAM</text>
+        </svg>
+    </div>
+
+    <div class="card">
+        <h3>OAuth 2.0 Token Exchange Flow (RFC 8693)</h3>
+        <pre><code># Agent has Okta access token, exchanges for Kawach JWT
+
+POST /oauth/token
+Host: kawach-gateway.company.com
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=urn:ietf:params:oauth:grant-type:token-exchange
+&subject_token=eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...  # Okta token
+&subject_token_type=urn:ietf:params:oauth:token-type:access_token
+&requested_token_type=urn:ietf:params:oauth:token-type:jwt
+&scope=mcp:read mcp:write
+
+# Response: Kawach JWT
+{
+  "access_token": "eyJhbGciOiJFUzM4NCIsInR5cCI6IkpXVCJ9...",  # Kawach JWT
+  "issued_token_type": "urn:ietf:params:oauth:token-type:jwt",
+  "token_type": "Bearer",
+  "expires_in": 3600,
+  "scope": "mcp:read mcp:write"
+}</code></pre>
+    </div>
+
+    <h2>📊 Architecture Summary</h2>
+
+    <div class="card">
+        <h3>Component Count & Resource Requirements</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Component</th>
+                    <th>Count (Production)</th>
+                    <th>CPU per Pod</th>
+                    <th>RAM per Pod</th>
+                    <th>Storage</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>MCP Gateway</strong></td>
+                    <td>3-20 pods (HPA)</td>
+                    <td>2 CPU</td>
+                    <td>4 GB</td>
+                    <td>-</td>
+                </tr>
+                <tr>
+                    <td><strong>Intent Verifier</strong></td>
+                    <td>2-10 pods (HPA)</td>
+                    <td>4 CPU (or 1 GPU)</td>
+                    <td>8 GB</td>
+                    <td>10 GB (model)</td>
+                </tr>
+                <tr>
+                    <td><strong>FIDES Enforcer</strong></td>
+                    <td>3-15 pods (HPA)</td>
+                    <td>2 CPU</td>
+                    <td>4 GB</td>
+                    <td>-</td>
+                </tr>
+                <tr>
+                    <td><strong>Policy Engine</strong></td>
+                    <td>2-8 pods (HPA)</td>
+                    <td>1 CPU</td>
+                    <td>2 GB</td>
+                    <td>1 GB (policies)</td>
+                </tr>
+                <tr>
+                    <td><strong>PostgreSQL (RDS)</strong></td>
+                    <td>1 Primary + 1 Standby</td>
+                    <td>4 vCPU</td>
+                    <td>16 GB</td>
+                    <td>100 GB (SSD)</td>
+                </tr>
+                <tr>
+                    <td><strong>Redis (ElastiCache)</strong></td>
+                    <td>3 shards (cluster mode)</td>
+                    <td>2 vCPU</td>
+                    <td>8 GB</td>
+                    <td>-</td>
+                </tr>
+                <tr>
+                    <td><strong>Neo4j</strong></td>
+                    <td>3 nodes (cluster)</td>
+                    <td>4 CPU</td>
+                    <td>16 GB</td>
+                    <td>50 GB each</td>
+                </tr>
+                <tr>
+                    <td><strong>Elasticsearch</strong></td>
+                    <td>3 nodes (StatefulSet)</td>
+                    <td>4 CPU</td>
+                    <td>16 GB</td>
+                    <td>1 TB each</td>
+                </tr>
+                <tr style="background: var(--card-bg); font-weight: bold;">
+                    <td><strong>Total (Min Config)</strong></td>
+                    <td>20-30 pods</td>
+                    <td>~60 vCPU</td>
+                    <td>~150 GB RAM</td>
+                    <td>~3.2 TB</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <h3>Key Architecture Decisions</h3>
+        <ol>
+            <li><strong>Microservices over Monolith:</strong> Independent scaling, technology flexibility (Go for gateway, Python for ML)</li>
+            <li><strong>Kubernetes-Native:</strong> 100% market reach through universal K8s support (EKS, GKE, AKS, OpenShift)</li>
+            <li><strong>ML at the Edge:</strong> Intent Verifier runs in-cluster (not cloud API) for low latency + data sovereignty</li>
+            <li><strong>Stateless Services:</strong> All compute is stateless (gateway, verifier, enforcer) → easy horizontal scaling</li>
+            <li><strong>Managed Databases:</strong> Use cloud-managed PostgreSQL/Redis/Elasticsearch (RDS, ElastiCache, ES) for HA</li>
+            <li><strong>Sidecar Pattern:</strong> Integrate with existing IAM (Okta, Entra) rather than replace → faster adoption</li>
+            <li><strong>Observable by Default:</strong> OpenTelemetry, Prometheus, Grafana built-in (not optional add-on)</li>
+            <li><strong>Defense in Depth:</strong> 4 security layers (auth → policy → enforcement → audit) ensure no single point of failure</li>
+        </ol>
+    </div>
+
+    <h2 id="legacy-architecture" style="margin-top: 4rem; color: var(--critical);">📦 Legacy Architecture (Pre-Pivot)</h2>
+
+    <details style="border: 2px solid var(--critical); border-radius: 8px; padding: 1.5rem; margin: 2rem 0; background: var(--card-bg);">
+        <summary style="cursor: pointer; font-size: 1.2rem; font-weight: bold; color: var(--critical);">
+            ⚠️ Deprecated: 6-Service Microservices Architecture (Pre-2026-05-30)
+        </summary>
+
+        <div style="margin-top: 1.5rem;">
+            <p style="color: var(--neutral); font-style: italic; margin-bottom: 1rem;">
+                This section preserves the original 6-service microservices architecture for historical reference.
+                This approach was replaced by the FIDES-FIRST plugin architecture due to:
+            </p>
+
+            <ul style="color: var(--critical);">
+                <li><strong>Infrastructure Costs:</strong> $16,600/month (vs. $800/month with plugin model)</li>
+                <li><strong>Operational Complexity:</strong> 6+ microservices, Neo4j, Kafka, Elasticsearch, CloudHSM</li>
+                <li><strong>Deployment Friction:</strong> Requires Kubernetes expertise, multi-region setup</li>
+                <li><strong>Over-Engineering:</strong> ML-based intent verification not required for prompt injection defense</li>
+                <li><strong>Market Fit:</strong> Enterprises prefer plugins to standalone deployments</li>
+            </ul>
+
+            <h3 style="margin-top: 2rem; color: var(--info);">Legacy Technology Stack</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Component</th>
+                        <th>Technology</th>
+                        <th>Purpose</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>MCP Gateway</strong></td>
+                        <td>Go 1.22, Gin, gRPC, Envoy</td>
+                        <td>Protocol translation, JWT auth, rate limiting</td>
+                        <td style="color: var(--critical);">Removed (replaced by Okta/Entra entry points)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Intent Verifier</strong></td>
+                        <td>Python 3.11, SentenceTransformers, ONNX</td>
+                        <td>ML-based semantic intent matching</td>
+                        <td style="color: var(--critical);">Removed (not needed for FIDES IFC)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>FIDES Enforcer</strong></td>
+                        <td>Go, OPA Rego</td>
+                        <td>Information flow control (TRUSTED/UNTRUSTED)</td>
+                        <td style="color: var(--success);">Retained (core FIDES-FIRST component)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Risk Scoring</strong></td>
+                        <td>Python, XGBoost, ONNX</td>
+                        <td>ML-based risk analysis (100+ features)</td>
+                        <td style="color: var(--critical);">Removed (deterministic policies sufficient)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Policy Engine</strong></td>
+                        <td>OPA 0.64</td>
+                        <td>RBAC/ABAC policy evaluation</td>
+                        <td style="color: var(--success);">Retained (simplified)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Identity Registry</strong></td>
+                        <td>PostgreSQL 16, Redis 7, W3C DIDs</td>
+                        <td>Agent identity, metadata, DID resolution</td>
+                        <td style="color: var(--warning);">Simplified (no DID support)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Trust Mesh</strong></td>
+                        <td>Neo4j 5, EigenTrust</td>
+                        <td>Decentralized reputation, sybil resistance</td>
+                        <td style="color: var(--critical);">Removed (not needed for single-agent use cases)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Audit Service</strong></td>
+                        <td>Elasticsearch 8, S3 Glacier, Kafka</td>
+                        <td>Immutable logs, WORM mode, 7-year retention</td>
+                        <td style="color: var(--critical);">Removed (use PostgreSQL append-only tables)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>HSM Security</strong></td>
+                        <td>AWS CloudHSM, Azure Key Vault</td>
+                        <td>FIPS 140-2 Level 3, crypto operations</td>
+                        <td style="color: var(--critical);">Removed (use cloud KMS instead)</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3 style="margin-top: 2rem; color: var(--info);">Legacy Deployment Complexity</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Metric</th>
+                        <th>Legacy (6-Service)</th>
+                        <th>FIDES-FIRST (Plugin)</th>
+                        <th>Improvement</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Infrastructure Cost</strong></td>
+                        <td>$16,600/month</td>
+                        <td>$800/month (self-hosted) or $0 (Okta plugin)</td>
+                        <td style="color: var(--success);">95% reduction</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Service Count</strong></td>
+                        <td>8 microservices</td>
+                        <td>1 service (FIDES + OPA)</td>
+                        <td style="color: var(--success);">87.5% reduction</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Database Count</strong></td>
+                        <td>3 (PostgreSQL, Neo4j, Elasticsearch)</td>
+                        <td>1 (PostgreSQL)</td>
+                        <td style="color: var(--success);">67% reduction</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Latency (p99)</strong></td>
+                        <td>35ms</td>
+                        <td>5ms</td>
+                        <td style="color: var(--success);">85% faster</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Deployment Time</strong></td>
+                        <td>2-4 weeks (Kubernetes setup)</td>
+                        <td>1 day (Docker Compose) or 1 hour (Okta plugin)</td>
+                        <td style="color: var(--success);">96% faster</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3 style="margin-top: 2rem; color: var(--info);">Why the Pivot?</h3>
+            <p style="margin-top: 1rem;">
+                The original architecture was designed to solve three problems: semantic intent verification, data-layer prompt injection defense, and agent-to-agent trust mesh.
+                However, market validation revealed:
+            </p>
+            <ol style="margin-top: 1rem;">
+                <li><strong>Primary Customer Pain:</strong> Prompt injection defense (FIDES IFC) is the #1 priority</li>
+                <li><strong>Deployment Friction:</strong> Enterprises want plugins, not standalone platforms</li>
+                <li><strong>Cost Sensitivity:</strong> $16.6K/month infrastructure is a deal-breaker for mid-market</li>
+                <li><strong>Complexity Overhead:</strong> Multi-agent trust mesh is premature (single-agent use cases dominate)</li>
+                <li><strong>ML Overhead:</strong> Semantic intent verification adds latency without deterministic guarantees</li>
+            </ol>
+
+            <p style="margin-top: 1.5rem; color: var(--info); font-weight: bold;">
+                Result: FIDES-FIRST plugin architecture delivers 95% cost reduction, 85% latency improvement, and 100× faster deployment.
+            </p>
+        </div>
+    </details>
+
+    <div class="nav-links" style="margin-top: 3rem;">
+        <strong>Related Documents:</strong><br/>
+        <a href="./01-what-is-kawach.html">← 01. What is Kawach</a>
+        <a href="./03-problem-statement.html">03. Problem Statement</a>
+        <a href="./06-product-overview.html">06. Product Overview</a>
+        <a href="../architecture/KAWACH_TECHNICAL_ARCHITECTURE_V2.html">Technical Architecture V2 →</a>
+    </div>
+
+    <footer style="margin-top: 4rem; padding-top: 2rem; border-top: 2px solid var(--border-color); color: var(--neutral); text-align: center;">
+        <p><strong>Kawach Architecture Overview</strong> | Version 2.0 (FIDES-FIRST) | Last Updated: 2026-05-30</p>
+        <p>Chief Architect's System Design Documentation</p>
+        <p style="margin-top: 1rem;">🛡️ <strong>Kawach:</strong> Plugin-First Prompt Injection Defense Platform</p>
+    </footer>
+
+</body>
+</html>

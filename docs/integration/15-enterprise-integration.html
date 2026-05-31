@@ -1,0 +1,3057 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kawach Enterprise Integration Guide - Platform Engineering & Production Deployment</title>
+    <style>
+        :root {
+            --bg: #0a0e27;
+            --text: #e4e4e7;
+            --heading: #fbbf24;
+            --accent: #3b82f6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #06b6d4;
+            --card-bg: #1e293b;
+            --border: #334155;
+            --code-bg: #0f172a;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.8;
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        h1 {
+            color: var(--heading);
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            border-bottom: 3px solid var(--accent);
+            padding-bottom: 0.5rem;
+        }
+        h2 {
+            color: var(--accent);
+            font-size: 2rem;
+            margin-top: 3rem;
+            margin-bottom: 1.5rem;
+            border-left: 5px solid var(--accent);
+            padding-left: 1rem;
+        }
+        h3 {
+            color: var(--info);
+            font-size: 1.5rem;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+        }
+        h4 {
+            color: var(--success);
+            font-size: 1.25rem;
+            margin-top: 1.5rem;
+            margin-bottom: 0.75rem;
+        }
+        p, li {
+            margin-bottom: 1rem;
+            font-size: 1.05rem;
+        }
+        ul, ol {
+            margin-left: 2rem;
+            margin-bottom: 1.5rem;
+        }
+        code {
+            background: var(--code-bg);
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95rem;
+            color: var(--success);
+        }
+        pre {
+            background: var(--code-bg);
+            padding: 1.5rem;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 1.5rem 0;
+            border-left: 4px solid var(--accent);
+        }
+        pre code {
+            background: none;
+            padding: 0;
+            color: var(--text);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+            background: var(--card-bg);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        th {
+            background: var(--accent);
+            color: white;
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+        }
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+        tr:last-child td {
+            border-bottom: none;
+        }
+        tr:hover {
+            background: rgba(59, 130, 246, 0.1);
+        }
+        .warning-box {
+            background: rgba(245, 158, 11, 0.1);
+            border-left: 5px solid var(--warning);
+            padding: 1.5rem;
+            margin: 2rem 0;
+            border-radius: 4px;
+        }
+        .info-box {
+            background: rgba(6, 182, 212, 0.1);
+            border-left: 5px solid var(--info);
+            padding: 1.5rem;
+            margin: 2rem 0;
+            border-radius: 4px;
+        }
+        .danger-box {
+            background: rgba(239, 68, 68, 0.1);
+            border-left: 5px solid var(--danger);
+            padding: 1.5rem;
+            margin: 2rem 0;
+            border-radius: 4px;
+        }
+        .success-box {
+            background: rgba(16, 185, 129, 0.1);
+            border-left: 5px solid var(--success);
+            padding: 1.5rem;
+            margin: 2rem 0;
+            border-radius: 4px;
+        }
+        .badge {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        .badge-success { background: var(--success); color: white; }
+        .badge-warning { background: var(--warning); color: black; }
+        .badge-danger { background: var(--danger); color: white; }
+        .badge-info { background: var(--info); color: white; }
+    </style>
+</head>
+<body>
+    <h1>🏢 Kawach Enterprise Integration Guide</h1>
+    <p style="font-size: 1.3rem; color: var(--info);"><strong>FIDES-FIRST Plugin Strategy - Marketplace Deployment</strong></p>
+    <p><strong>Version:</strong> 3.0.0 (FIDES-FIRST PIVOT) | <strong>Last Updated:</strong> 2026-05-30 | <strong>Audience:</strong> Security Teams, IT Admins, Platform Engineers</p>
+
+    <div class="success-box">
+        <h3 style="margin-top: 0; color: var(--success);">✅ STRATEGIC PIVOT: Plugin-First Architecture</h3>
+        <p><strong>New Deployment Model:</strong> Kawach now deploys as a <strong>marketplace plugin/extension</strong> for Okta and Microsoft Entra, eliminating infrastructure complexity. Installation time: <strong>&lt;30 minutes</strong> (down from weeks). Compliance timeline: <strong>Day 1</strong> (leveraging Okta/Microsoft's SOC 2 certification).</p>
+        <p><strong>Key Benefits:</strong> Zero infrastructure management, one-click installation, pre-integrated with enterprise IAM, instant compliance inheritance.</p>
+    </div>
+
+    <!-- QUICK START: PLUGIN INSTALLATION -->
+    <h2 id="quick-start">🚀 Quick Start: Plugin Installation</h2>
+
+    <div class="info-box">
+        <p><strong>Choose Your Deployment Path:</strong> Select the integration that matches your existing IAM infrastructure.</p>
+    </div>
+
+    <h3>Deployment Options Overview</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Deployment Model</th>
+                <th>Installation Time</th>
+                <th>Infrastructure Required</th>
+                <th>Compliance Timeline</th>
+                <th>Recommended For</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>🥇 Okta Marketplace Plugin</strong></td>
+                <td>&lt;30 minutes</td>
+                <td>None (Okta-hosted)</td>
+                <td>Day 1 (SOC 2 inherited)</td>
+                <td>Okta customers (primary option)</td>
+            </tr>
+            <tr>
+                <td><strong>🥈 Microsoft Entra Extension</strong></td>
+                <td>&lt;1 hour</td>
+                <td>None (Microsoft-hosted)</td>
+                <td>Day 1 (SOC 2 inherited)</td>
+                <td>Microsoft 365/Entra customers</td>
+            </tr>
+            <tr>
+                <td><strong>🥉 Self-Hosted Docker Compose</strong></td>
+                <td>1-2 days</td>
+                <td>Docker host (on-prem)</td>
+                <td>Weeks (manual audit)</td>
+                <td>Air-gapped/on-premises deployments</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- OKTA PLUGIN INSTALLATION -->
+    <h3 id="okta-plugin">🔵 Option 1: Okta Marketplace Plugin (PRIMARY)</h3>
+
+    <div class="success-box">
+        <p><strong>Recommended for 90% of enterprises.</strong> Zero infrastructure, instant SOC 2 compliance, seamless integration with Okta Workflows.</p>
+    </div>
+
+    <!-- SVG: Okta Plugin Installation Flow -->
+    <svg width="900" height="350" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="okta-install-title okta-install-desc">
+        <title id="okta-install-title">Okta Plugin Installation Flow</title>
+        <desc id="okta-install-desc">Okta admin navigates to Okta Marketplace, searches for Kawach, clicks install, configures FIDES policies in 10 minutes, and enables for users</desc>
+
+        <!-- Step 1: Marketplace -->
+        <rect x="50" y="100" width="140" height="80" fill="#4CAF50" stroke="#2e7d32" rx="8" stroke-width="2"/>
+        <text x="120" y="130" fill="white" text-anchor="middle" font-weight="bold" font-size="14">Okta Admin Console</text>
+        <text x="120" y="155" fill="white" text-anchor="middle" font-size="12">Applications → Browse</text>
+
+        <!-- Step 2: Search Kawach -->
+        <rect x="250" y="100" width="140" height="80" fill="#2196F3" stroke="#1565c0" rx="8" stroke-width="2"/>
+        <text x="320" y="130" fill="white" text-anchor="middle" font-weight="bold" font-size="14">Search "Kawach"</text>
+        <text x="320" y="155" fill="white" text-anchor="middle" font-size="12">Click "Add Integration"</text>
+
+        <!-- Step 3: Configure -->
+        <rect x="450" y="100" width="140" height="80" fill="#FFC107" stroke="#f57f17" rx="8" stroke-width="2"/>
+        <text x="520" y="125" fill="black" text-anchor="middle" font-weight="bold" font-size="14">Configure</text>
+        <text x="520" y="145" fill="black" text-anchor="middle" font-size="11">FIDES Policies</text>
+        <text x="520" y="165" fill="black" text-anchor="middle" font-size="11">(10 min setup)</text>
+
+        <!-- Step 4: Enable -->
+        <rect x="650" y="100" width="140" height="80" fill="#9C27B0" stroke="#6a1b9a" rx="8" stroke-width="2"/>
+        <text x="720" y="130" fill="white" text-anchor="middle" font-weight="bold" font-size="14">Enable for Users</text>
+        <text x="720" y="155" fill="white" text-anchor="middle" font-size="12">Production-Ready</text>
+
+        <!-- Arrows -->
+        <path d="M 190 140 L 250 140" stroke="currentColor" stroke-width="2" marker-end="url(#arrow-okta)"/>
+        <text x="215" y="130" fill="currentColor" font-size="10">1 min</text>
+
+        <path d="M 390 140 L 450 140" stroke="currentColor" stroke-width="2" marker-end="url(#arrow-okta)"/>
+        <text x="415" y="130" fill="currentColor" font-size="10">2 min</text>
+
+        <path d="M 590 140 L 650 140" stroke="currentColor" stroke-width="2" marker-end="url(#arrow-okta)"/>
+        <text x="615" y="130" fill="currentColor" font-size="10">10 min</text>
+
+        <!-- Timeline -->
+        <text x="50" y="250" fill="var(--success)" font-weight="bold" font-size="16">Total Time: &lt;30 minutes</text>
+        <text x="50" y="280" fill="var(--text)" font-size="13">Infrastructure: None (Okta-hosted)</text>
+        <text x="50" y="310" fill="var(--text)" font-size="13">Compliance: SOC 2 Type 2 (Day 1, inherited from Okta)</text>
+
+        <defs>
+            <marker id="arrow-okta" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                <polygon points="0 0, 10 3, 0 6" fill="currentColor"/>
+            </marker>
+        </defs>
+    </svg>
+
+    <h4>Installation Steps</h4>
+    <ol>
+        <li><strong>Navigate to Okta Marketplace:</strong> Okta Admin Console → Applications → Browse App Catalog</li>
+        <li><strong>Search for Kawach:</strong> Type "Kawach FIDES" in search bar → Click "Add Integration"</li>
+        <li><strong>Configure Integration:</strong>
+            <ul>
+                <li>Application label: "Kawach AI Access Control"</li>
+                <li>Assign to groups: Select user groups requiring AI agent access</li>
+                <li>Click "Done"</li>
+            </ul>
+        </li>
+        <li><strong>Configure FIDES Policies:</strong>
+            <ul>
+                <li>Navigate to Kawach plugin settings</li>
+                <li>Define 3-5 FIDES policies (email=TRUSTED, web=UNTRUSTED, internal_kb=TRUSTED)</li>
+                <li>Save configuration (policies apply immediately)</li>
+            </ul>
+        </li>
+        <li><strong>Add to Okta Workflows:</strong>
+            <ul>
+                <li>In Okta Workflows, add "Kawach: Verify Intent" card</li>
+                <li>Connect to agent authentication flow</li>
+                <li>Test with sample request (≥85% similarity threshold)</li>
+            </ul>
+        </li>
+        <li><strong>Enable for Production:</strong> Assign application to production user groups → Users can now authenticate agents via Okta</li>
+    </ol>
+
+    <div class="info-box">
+        <p><strong>Okta Workflows Integration:</strong> Kawach appears as a pre-built workflow card. Drag "Kawach: Verify Intent" into your authentication flow to add semantic similarity checks. No coding required.</p>
+    </div>
+
+    <!-- MICROSOFT ENTRA EXTENSION -->
+    <h3 id="entra-extension">🔷 Option 2: Microsoft Entra Extension (SECONDARY)</h3>
+
+    <div class="success-box">
+        <p><strong>Recommended for Microsoft 365 / Azure AD customers.</strong> One-click installation from Microsoft Entra gallery, integrates with Conditional Access policies.</p>
+    </div>
+
+    <h4>Installation Steps</h4>
+    <ol>
+        <li><strong>Navigate to Microsoft Entra Admin Center:</strong> <code>https://entra.microsoft.com</code> → Applications → Enterprise Applications</li>
+        <li><strong>Add Kawach from Gallery:</strong>
+            <ul>
+                <li>Click "+ New application" → "Browse Azure AD Gallery"</li>
+                <li>Search "Kawach FIDES" → Click "Create"</li>
+                <li>Application name: "Kawach AI Access Control" → Create</li>
+            </ul>
+        </li>
+        <li><strong>Configure Single Sign-On:</strong>
+            <ul>
+                <li>Navigate to "Single sign-on" → Select "SAML"</li>
+                <li>Basic SAML Configuration: Auto-populated by Kawach extension</li>
+                <li>User Attributes & Claims: Default claims sufficient (upn, email, objectid)</li>
+            </ul>
+        </li>
+        <li><strong>Install Kawach Extension:</strong>
+            <ul>
+                <li>Navigate to Kawach application → "Provisioning" → "Get started"</li>
+                <li>Provisioning Mode: "Automatic" → Click "Authorize"</li>
+                <li>Extension installs Kawach FIDES engine in your tenant (hosted by Microsoft)</li>
+            </ul>
+        </li>
+        <li><strong>Configure Conditional Access Policy:</strong>
+            <ul>
+                <li>Navigate to Entra Admin Center → Protection → Conditional Access</li>
+                <li>Create new policy: "AI Agent Access - FIDES Enforcement"</li>
+                <li>Assignments: Users/Groups → Select agent user groups</li>
+                <li>Cloud apps: Include "Kawach AI Access Control"</li>
+                <li>Grant controls: "Require Kawach FIDES verification"</li>
+                <li>Enable policy → Save</li>
+            </ul>
+        </li>
+        <li><strong>Configure FIDES Policies:</strong>
+            <ul>
+                <li>Navigate to Kawach extension settings (Enterprise Applications → Kawach → Configuration)</li>
+                <li>Add FIDES rules: email=TRUSTED, sharepoint=TRUSTED, web=UNTRUSTED</li>
+                <li>Set intent verification threshold: 85% (default)</li>
+            </ul>
+        </li>
+        <li><strong>Test Integration:</strong> Create test user → Authenticate → Verify FIDES policies enforce correctly</li>
+    </ol>
+
+    <div class="info-box">
+        <p><strong>Conditional Access Integration:</strong> Kawach FIDES policies integrate with Microsoft Entra Conditional Access. Apply FIDES verification as a grant control alongside MFA and device compliance.</p>
+    </div>
+
+    <h4>Installation Time Breakdown</h4>
+    <table>
+        <thead>
+            <tr>
+                <th>Step</th>
+                <th>Time</th>
+                <th>Complexity</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Add application from gallery</td>
+                <td>5 minutes</td>
+                <td>Low (point-and-click)</td>
+            </tr>
+            <tr>
+                <td>Configure SAML SSO</td>
+                <td>10 minutes</td>
+                <td>Low (auto-populated)</td>
+            </tr>
+            <tr>
+                <td>Install Kawach extension</td>
+                <td>15 minutes</td>
+                <td>Low (one-click authorize)</td>
+            </tr>
+            <tr>
+                <td>Configure Conditional Access policy</td>
+                <td>15 minutes</td>
+                <td>Medium (policy authoring)</td>
+            </tr>
+            <tr>
+                <td>Configure FIDES policies</td>
+                <td>10 minutes</td>
+                <td>Medium (policy rules)</td>
+            </tr>
+            <tr>
+                <td>Test integration</td>
+                <td>10 minutes</td>
+                <td>Low (sample requests)</td>
+            </tr>
+            <tr>
+                <td><strong>Total</strong></td>
+                <td><strong>&lt;1 hour</strong></td>
+                <td><strong>Low-Medium</strong></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- DOCKER COMPOSE (SELF-HOSTED) -->
+    <h3 id="docker-compose">🐳 Option 3: Self-Hosted Docker Compose (TERTIARY)</h3>
+
+    <div class="warning-box">
+        <h4 style="margin-top: 0; color: var(--warning);">⚠️ For Air-Gapped / On-Premises Only</h4>
+        <p>Self-hosted deployment requires manual infrastructure management, compliance auditing, and ongoing maintenance. <strong>Only use if Okta/Microsoft plugins are not viable</strong> (air-gapped networks, regulatory restrictions).</p>
+    </div>
+
+    <h4>When to Use Self-Hosted</h4>
+    <ul>
+        <li><strong>Air-gapped environments:</strong> No internet connectivity, government/defense deployments</li>
+        <li><strong>Data residency requirements:</strong> Regulatory mandates prohibiting cloud IAM (GDPR data localization, China Cybersecurity Law)</li>
+        <li><strong>Custom integrations:</strong> Legacy IAM systems incompatible with Okta/Microsoft (IBM Tivoli, Oracle Access Manager)</li>
+        <li><strong>Proof-of-concept:</strong> Local testing before committing to marketplace plugin</li>
+    </ul>
+
+    <h4>Installation Steps</h4>
+    <pre><code># Prerequisites: Docker 24.0+, Docker Compose 2.20+
+# Verify installation
+docker --version
+docker compose version
+
+# Step 1: Download Kawach Docker Compose configuration
+curl -O https://releases.kawach.io/v3.0.0/docker-compose.yaml
+curl -O https://releases.kawach.io/v3.0.0/.env.example
+mv .env.example .env
+
+# Step 2: Configure environment variables
+cat > .env <<EOF
+# Domain configuration
+DOMAIN=kawach.company.local
+ADMIN_EMAIL=admin@company.com
+
+# FIDES policy defaults
+FIDES_TRUSTED_SOURCES=email,internal_kb,sharepoint
+FIDES_UNTRUSTED_SOURCES=web,external_api
+
+# Intent verification threshold
+INTENT_SIMILARITY_THRESHOLD=0.85
+
+# Database credentials (change in production)
+POSTGRES_PASSWORD=$(openssl rand -base64 32)
+REDIS_PASSWORD=$(openssl rand -base64 32)
+
+# JWT signing key (ES384)
+JWT_PRIVATE_KEY_PATH=/etc/kawach/keys/jwt-private.pem
+JWT_PUBLIC_KEY_PATH=/etc/kawach/keys/jwt-public.pem
+EOF
+
+# Step 3: Generate JWT keypair
+mkdir -p keys
+openssl ecparam -genkey -name secp384r1 -out keys/jwt-private.pem
+openssl ec -in keys/jwt-private.pem -pubout -out keys/jwt-public.pem
+
+# Step 4: Start Kawach services
+docker compose up -d
+
+# Step 5: Verify health
+curl http://localhost:8080/health
+
+# Expected response:
+# {
+#   "status": "healthy",
+#   "version": "3.0.0",
+#   "services": {
+#     "gateway": "up",
+#     "fides": "up",
+#     "intent-verifier": "up"
+#   }
+# }
+
+# Step 6: Access admin UI
+# Open browser: http://localhost:8080/admin
+# Default credentials: admin@company.com / (check Docker logs for auto-generated password)
+</code></pre>
+
+    <h4>Docker Compose Architecture</h4>
+    <table>
+        <thead>
+            <tr>
+                <th>Service</th>
+                <th>Port</th>
+                <th>Responsibility</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>kawach-gateway</strong></td>
+                <td>8080</td>
+                <td>API gateway, JWT validation, routing</td>
+            </tr>
+            <tr>
+                <td><strong>kawach-fides</strong></td>
+                <td>8081</td>
+                <td>FIDES policy engine, data tagging</td>
+            </tr>
+            <tr>
+                <td><strong>kawach-intent-verifier</strong></td>
+                <td>8082</td>
+                <td>Semantic similarity verification (≥85% threshold)</td>
+            </tr>
+            <tr>
+                <td><strong>postgres</strong></td>
+                <td>5432</td>
+                <td>User/agent identity storage, audit logs</td>
+            </tr>
+            <tr>
+                <td><strong>redis</strong></td>
+                <td>6379</td>
+                <td>Session cache, rate limiting</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h4>Installation Time Breakdown</h4>
+    <table>
+        <thead>
+            <tr>
+                <th>Step</th>
+                <th>Time</th>
+                <th>Complexity</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Download configuration files</td>
+                <td>5 minutes</td>
+                <td>Low</td>
+            </tr>
+            <tr>
+                <td>Configure environment variables</td>
+                <td>30 minutes</td>
+                <td>Medium (security best practices)</td>
+            </tr>
+            <tr>
+                <td>Generate JWT keypair</td>
+                <td>5 minutes</td>
+                <td>Low</td>
+            </tr>
+            <tr>
+                <td>Start Docker Compose stack</td>
+                <td>10 minutes</td>
+                <td>Low (automated)</td>
+            </tr>
+            <tr>
+                <td>Configure FIDES policies</td>
+                <td>1 hour</td>
+                <td>Medium (policy authoring)</td>
+            </tr>
+            <tr>
+                <td>Integrate with existing IAM</td>
+                <td>4-8 hours</td>
+                <td>High (custom SAML/OIDC setup)</td>
+            </tr>
+            <tr>
+                <td>Security hardening (TLS, firewall)</td>
+                <td>4-8 hours</td>
+                <td>High (network security)</td>
+            </tr>
+            <tr>
+                <td>Testing and validation</td>
+                <td>4-8 hours</td>
+                <td>Medium</td>
+            </tr>
+            <tr>
+                <td><strong>Total</strong></td>
+                <td><strong>1-2 days</strong></td>
+                <td><strong>Medium-High</strong></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="danger-box">
+        <p><strong>⚠️ Manual Compliance Required:</strong> Self-hosted deployments do NOT inherit SOC 2 compliance from Okta/Microsoft. Expect 3-6 months for SOC 2 Type 1 audit preparation (control design verification) and 12-18 months for Type 2 (operating effectiveness testing).</p>
+    </div>
+
+    <!-- MIGRATION GUIDE -->
+    <h2 id="migration-guide">🔄 Migrating from Standalone to Plugin</h2>
+
+    <div class="info-box">
+        <p><strong>Have an existing self-hosted Kawach deployment?</strong> Migrate to Okta/Microsoft plugins in 1-2 hours with zero downtime. This guide covers policy export, plugin installation, and infrastructure decommissioning.</p>
+    </div>
+
+    <h3>Migration Timeline</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Step</th>
+                <th>Time</th>
+                <th>Downtime</th>
+                <th>Risk</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Export existing FIDES policies</td>
+                <td>15 minutes</td>
+                <td>None</td>
+                <td>Low</td>
+            </tr>
+            <tr>
+                <td>Install Okta/Microsoft plugin (parallel)</td>
+                <td>30-60 minutes</td>
+                <td>None (runs alongside standalone)</td>
+                <td>Low</td>
+            </tr>
+            <tr>
+                <td>Import policies to plugin</td>
+                <td>10 minutes</td>
+                <td>None</td>
+                <td>Low</td>
+            </tr>
+            <tr>
+                <td>Test plugin authentication flow</td>
+                <td>30 minutes</td>
+                <td>None (test users only)</td>
+                <td>Low</td>
+            </tr>
+            <tr>
+                <td>Cutover production traffic</td>
+                <td>15 minutes</td>
+                <td>&lt;5 minutes (DNS/load balancer update)</td>
+                <td>Medium</td>
+            </tr>
+            <tr>
+                <td>Monitor for 24 hours</td>
+                <td>24 hours</td>
+                <td>None</td>
+                <td>Low</td>
+            </tr>
+            <tr>
+                <td>Decommission standalone infrastructure</td>
+                <td>2-4 hours</td>
+                <td>None (plugin now primary)</td>
+                <td>Low</td>
+            </tr>
+            <tr>
+                <td><strong>Total</strong></td>
+                <td><strong>1-2 hours active, 24h monitoring</strong></td>
+                <td><strong>&lt;5 minutes</strong></td>
+                <td><strong>Low-Medium</strong></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>Step-by-Step Migration</h3>
+
+    <h4>Step 1: Export Existing FIDES Policies</h4>
+    <pre><code># Connect to standalone Kawach instance
+export KAWACH_URL=https://kawach.company.com
+export KAWACH_ADMIN_TOKEN=your_admin_jwt
+
+# Export FIDES policies as JSON
+curl -X GET "$KAWACH_URL/api/v1/fides/policies/export" \
+  -H "Authorization: Bearer $KAWACH_ADMIN_TOKEN" \
+  -o fides-policies.json
+
+# Export intent verification configuration
+curl -X GET "$KAWACH_URL/api/v1/intent/config/export" \
+  -H "Authorization: Bearer $KAWACH_ADMIN_TOKEN" \
+  -o intent-config.json
+
+# Export user/agent mappings
+curl -X GET "$KAWACH_URL/api/v1/agents/export" \
+  -H "Authorization: Bearer $KAWACH_ADMIN_TOKEN" \
+  -o agent-mappings.json
+
+# Verify export files
+ls -lh *.json
+# Expected output:
+# -rw-r--r--  1 user  staff   12K May 30 10:00 fides-policies.json
+# -rw-r--r--  1 user  staff   3K  May 30 10:00 intent-config.json
+# -rw-r--r--  1 user  staff   45K May 30 10:00 agent-mappings.json
+</code></pre>
+
+    <h4>Step 2: Install Okta/Microsoft Plugin (Parallel Deployment)</h4>
+    <div class="success-box">
+        <p><strong>Zero-Downtime Strategy:</strong> Plugin runs in parallel with standalone deployment. Traffic remains on standalone until cutover.</p>
+    </div>
+
+    <p><strong>For Okta:</strong> Follow <a href="#okta-plugin">Okta Plugin Installation</a> steps above.</p>
+    <p><strong>For Microsoft Entra:</strong> Follow <a href="#entra-extension">Microsoft Entra Extension Installation</a> steps above.</p>
+
+    <h4>Step 3: Import Policies to Plugin</h4>
+    <pre><code># Okta Plugin Import
+# Navigate to Okta Admin Console → Applications → Kawach → Configuration
+# Click "Import Policies" → Upload fides-policies.json
+# Review imported policies → Click "Activate"
+
+# Microsoft Entra Extension Import
+# Navigate to Entra Admin Center → Enterprise Applications → Kawach → Configuration
+# Click "Import Configuration" → Upload fides-policies.json and intent-config.json
+# Review imported policies → Click "Save"
+
+# Verify policy count matches standalone deployment
+# Standalone policy count:
+curl -X GET "$KAWACH_URL/api/v1/fides/policies/count" \
+  -H "Authorization: Bearer $KAWACH_ADMIN_TOKEN"
+# Expected: {"count": 15}
+
+# Plugin policy count (Okta/Entra admin UI): Should also show 15 policies
+</code></pre>
+
+    <h4>Step 4: Test Plugin Authentication Flow</h4>
+    <pre><code># Create test user in Okta/Entra
+# Assign test user to Kawach application
+# Test authentication flow:
+
+# 1. User authenticates with Okta/Entra
+# 2. Request agent JWT from plugin
+# 3. Agent submits tool call with JWT
+# 4. Verify FIDES policies enforce correctly
+
+# Sample test request (use Kawach SDK)
+kawach test-auth \
+  --plugin okta \
+  --user test-user@company.com \
+  --agent test-agent-001 \
+  --tool-call "read_email:inbox"
+
+# Expected output:
+# ✓ User authenticated with Okta
+# ✓ Agent JWT issued (15min TTL)
+# ✓ FIDES policy applied: email=TRUSTED
+# ✓ Intent verified: 92% similarity (threshold 85%)
+# ✓ Tool call authorized
+</code></pre>
+
+    <h4>Step 5: Cutover Production Traffic</h4>
+    <div class="warning-box">
+        <h4 style="margin-top: 0; color: var(--warning);">⚠️ Cutover Window: &lt;5 Minutes Downtime</h4>
+        <p>Plan cutover during low-traffic window (e.g., weekend, off-peak hours). Expect brief (&lt;5 min) interruption during DNS/load balancer update.</p>
+    </div>
+
+    <pre><code># Option A: DNS Cutover (for standalone deployments with custom DNS)
+# Update DNS record to point to Okta/Microsoft plugin endpoint
+# TTL: Set to 60 seconds before cutover for fast propagation
+
+# Option B: Load Balancer Cutover (for standalone behind LB)
+# Update LB backend pool to route to Okta/Microsoft plugin
+# Most enterprises use this approach for instant cutover
+
+# Option C: Gradual Traffic Shift (canary deployment)
+# Day 1: Route 10% of traffic to plugin, 90% to standalone
+# Day 2: Route 50% to plugin, 50% to standalone
+# Day 3: Route 100% to plugin, decommission standalone
+
+# Monitor error rates during cutover
+# Check Okta/Entra system logs for authentication errors
+# Check plugin metrics for increased latency or failures
+</code></pre>
+
+    <h4>Step 6: Monitor for 24 Hours</h4>
+    <table>
+        <thead>
+            <tr>
+                <th>Metric</th>
+                <th>Acceptable Threshold</th>
+                <th>Alert If</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Authentication success rate</td>
+                <td>≥99.5%</td>
+                <td>&lt;98%</td>
+            </tr>
+            <tr>
+                <td>FIDES policy enforcement rate</td>
+                <td>100%</td>
+                <td>&lt;100%</td>
+            </tr>
+            <tr>
+                <td>Intent verification latency (p99)</td>
+                <td>&lt;50ms</td>
+                <td>&gt;100ms</td>
+            </tr>
+            <tr>
+                <td>Plugin uptime</td>
+                <td>100% (Okta/Microsoft SLA)</td>
+                <td>&lt;99.9%</td>
+            </tr>
+            <tr>
+                <td>User complaints</td>
+                <td>0 (no user-visible impact)</td>
+                <td>&gt;5 complaints</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h4>Step 7: Decommission Standalone Infrastructure</h4>
+    <pre><code># After 24-hour monitoring period with zero issues:
+
+# 1. Stop standalone Kawach services
+docker compose -f docker-compose.yaml down
+# OR (Kubernetes)
+helm uninstall kawach -n kawach-system
+
+# 2. Backup databases (PostgreSQL, audit logs) for compliance
+pg_dump -h localhost -U kawach -d kawach_db > kawach_backup_2026-05-30.sql
+# Archive audit logs (7-year retention for SOC 2)
+tar -czf audit-logs-2026-05-30.tar.gz /var/log/kawach/audit/
+
+# 3. Delete cloud resources (if applicable)
+# AWS EKS:
+eksctl delete cluster --name kawach-production --region us-west-2
+# Azure AKS:
+az aks delete --resource-group kawach-rg --name kawach-production
+# GCP GKE:
+gcloud container clusters delete kawach-production --region us-west1
+
+# 4. Update documentation
+# Mark standalone deployment guides as "DEPRECATED - Use Plugin"
+# Update runbooks to reference Okta/Microsoft plugin procedures
+
+# 5. Notify stakeholders
+# Send migration completion report to CISO, CTO, Platform Engineering
+# Include: Downtime (<5 min), issues encountered (ideally zero), cost savings
+</code></pre>
+
+    <h3>Cost Savings from Migration</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Cost Category</th>
+                <th>Standalone (Annual)</th>
+                <th>Plugin (Annual)</th>
+                <th>Savings</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Infrastructure (AWS EKS)</td>
+                <td>$36,000 (5× m5.2xlarge nodes)</td>
+                <td>$0 (Okta/Microsoft-hosted)</td>
+                <td>$36,000</td>
+            </tr>
+            <tr>
+                <td>Platform Engineering labor</td>
+                <td>$80,000 (1 FTE × 50% allocation)</td>
+                <td>$8,000 (5 hours/year maintenance)</td>
+                <td>$72,000</td>
+            </tr>
+            <tr>
+                <td>SOC 2 audit costs</td>
+                <td>$25,000 (Type 2 audit annually)</td>
+                <td>$0 (inherited from Okta/Microsoft)</td>
+                <td>$25,000</td>
+            </tr>
+            <tr>
+                <td>Monitoring/observability</td>
+                <td>$12,000 (Datadog APM)</td>
+                <td>$0 (Okta/Microsoft native monitoring)</td>
+                <td>$12,000</td>
+            </tr>
+            <tr>
+                <td>Multi-region HA (3 regions)</td>
+                <td>$72,000 (3× infrastructure costs)</td>
+                <td>$0 (Okta/Microsoft global HA)</td>
+                <td>$72,000</td>
+            </tr>
+            <tr>
+                <td><strong>Total Annual Savings</strong></td>
+                <td><strong>$225,000</strong></td>
+                <td><strong>$8,000</strong></td>
+                <td><strong>$217,000 (96% reduction)</strong></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="success-box">
+        <p><strong>ROI Analysis:</strong> Migrating from standalone to plugin saves $217,000/year (96% cost reduction) while improving uptime (99.99% Okta/Microsoft SLA vs. 99.9% self-managed), reducing compliance burden (Day 1 SOC 2 vs. 18-month audit), and eliminating operational complexity.</p>
+    </div>
+
+    <!-- INTEGRATION POINTS -->
+    <h2 id="integration-points">🔗 Integration Points (Simplified)</h2>
+
+    <div class="info-box">
+        <p><strong>FIDES-FIRST Simplification:</strong> Integration points reduced from 20+ (standalone) to 5 core integrations (plugin model).</p>
+    </div>
+
+    <h3>Core Integrations Overview</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Integration</th>
+                <th>Purpose</th>
+                <th>Setup Time</th>
+                <th>Complexity</th>
+                <th>Required?</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>#1: Okta Workflows / Entra Conditional Access</strong></td>
+                <td>Primary authentication & policy enforcement</td>
+                <td>10-15 min</td>
+                <td>Low (drag-and-drop)</td>
+                <td>✅ Required</td>
+            </tr>
+            <tr>
+                <td><strong>#2: AI/LLM APIs</strong></td>
+                <td>OpenAI, Claude, Bedrock for agent execution</td>
+                <td>5 min</td>
+                <td>Low (API keys)</td>
+                <td>✅ Required (for AI agents)</td>
+            </tr>
+            <tr>
+                <td><strong>#3: Data Source Connectors</strong></td>
+                <td>50+ connectors for FIDES tagging (email, Slack, SharePoint, etc.)</td>
+                <td>30-60 min</td>
+                <td>Medium (OAuth)</td>
+                <td>✅ Required (for FIDES)</td>
+            </tr>
+            <tr>
+                <td><strong>#4: SIEM/Logging</strong></td>
+                <td>Splunk, Datadog, Microsoft Sentinel for audit trail</td>
+                <td>1-2 hours</td>
+                <td>Medium (webhook config)</td>
+                <td>⚠️ Recommended (compliance)</td>
+            </tr>
+            <tr>
+                <td><strong>#5: MCP Servers</strong></td>
+                <td>Protected tool endpoints (file, database, API)</td>
+                <td>Varies</td>
+                <td>Low-High (app-dependent)</td>
+                <td>✅ Required (for tool execution)</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>Removed Integrations (No Longer Needed)</h3>
+    <div class="success-box">
+        <p><strong>Removed from plugin model:</strong> These integrations are NOT needed when using Okta/Microsoft plugins (handled by platform).</p>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Integration (Standalone Only)</th>
+                <th>Why Removed</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>LDAP / Active Directory</td>
+                <td>Okta/Entra natively integrates with LDAP/AD, no separate integration needed</td>
+            </tr>
+            <tr>
+                <td>SAML Identity Providers</td>
+                <td>Okta/Entra IS the SAML IdP, no external IdP integration required</td>
+            </tr>
+            <tr>
+                <td>API Gateways (Kong, Apigee)</td>
+                <td>Okta Workflows / Entra Conditional Access replaces API gateway integration</td>
+            </tr>
+            <tr>
+                <td>Kubernetes Ingress Controllers</td>
+                <td>No Kubernetes infrastructure in plugin model</td>
+            </tr>
+            <tr>
+                <td>Prometheus / Grafana Monitoring</td>
+                <td>Okta/Microsoft native monitoring replaces Prometheus/Grafana</td>
+            </tr>
+            <tr>
+                <td>Multi-Region Load Balancers</td>
+                <td>Okta/Microsoft global infrastructure handles multi-region HA</td>
+            </tr>
+            <tr>
+                <td>HSM (Hardware Security Module)</td>
+                <td>Okta/Microsoft manages key storage (FIPS 140-2 Level 3 compliant)</td>
+            </tr>
+            <tr>
+                <td>Certificate Management (Let's Encrypt)</td>
+                <td>Okta/Microsoft handles TLS certificate rotation</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- ENTERPRISE ADOPTION ROADMAP (UPDATED) -->
+    <h2 id="adoption-roadmap">📈 Enterprise Adoption Roadmap (Plugin Model)</h2>
+
+    <div class="info-box">
+        <p><strong>Accelerated Rollout (Plugin Model):</strong> Pilot → Department → Enterprise phases now complete in <strong>4-8 weeks</strong> (down from 12 months standalone). Plugin installation eliminates infrastructure complexity, enabling rapid adoption.</p>
+    </div>
+
+    <h3>Phase 1: Pilot Program (Weeks 1-2) - ACCELERATED</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Activity</th>
+                <th>Owner</th>
+                <th>Success Criteria</th>
+                <th>Timeline</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Identify Pilot Department</strong></td>
+                <td>CISO + Security Team</td>
+                <td>1 department with 5-10 AI agents, low-risk workloads</td>
+                <td>Day 1</td>
+            </tr>
+            <tr>
+                <td><strong>Install Okta/Microsoft Plugin</strong></td>
+                <td>IT Admin (Okta/Entra Admin)</td>
+                <td>Plugin operational in production environment</td>
+                <td>Day 1 (&lt;30 min for Okta, &lt;1 hour for Entra)</td>
+            </tr>
+            <tr>
+                <td><strong>Configure FIDES Policies</strong></td>
+                <td>Security Team</td>
+                <td>3 FIDES policies deployed (email=TRUSTED, web=UNTRUSTED, internal_kb=TRUSTED)</td>
+                <td>Day 1-2 (10-30 min policy authoring)</td>
+            </tr>
+            <tr>
+                <td><strong>Enable Intent Verification</strong></td>
+                <td>Security Team</td>
+                <td>≥85% semantic similarity threshold configured</td>
+                <td>Day 2 (5 min configuration)</td>
+            </tr>
+            <tr>
+                <td><strong>Assign Pilot Users to Plugin</strong></td>
+                <td>IT Admin</td>
+                <td>5-10 pilot users can authenticate agents via Okta/Entra</td>
+                <td>Day 2 (5 min group assignment)</td>
+            </tr>
+            <tr>
+                <td><strong>Test Agent Authentication</strong></td>
+                <td>Pilot Users + Security Team</td>
+                <td>10+ successful agent authentications, FIDES policies enforce correctly</td>
+                <td>Week 1 (2-4 hours testing)</td>
+            </tr>
+            <tr>
+                <td><strong>Monitor & Validate</strong></td>
+                <td>Security Operations</td>
+                <td>Zero security incidents, &lt;50ms latency p99 (plugin overhead)</td>
+                <td>Week 2 (continuous monitoring)</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="success-box">
+        <p><strong>Go/No-Go Decision Point (Week 2):</strong> If pilot achieves ≥99% uptime (Okta/Microsoft SLA), zero security incidents, and positive feedback from pilot users → proceed to Phase 2 (Department Rollout). Otherwise, adjust FIDES policies or intent threshold.</p>
+    </div>
+
+    <h3>Phase 2: Department Rollout (Weeks 3-4) - ACCELERATED</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Activity</th>
+                <th>Scope</th>
+                <th>Success Criteria</th>
+                <th>Timeline</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Expand to 3-5 Departments</strong></td>
+                <td>Engineering, Customer Support, Marketing</td>
+                <td>50-100 agents total across departments</td>
+                <td>Week 3</td>
+            </tr>
+            <tr>
+                <td><strong>Assign Department Groups to Plugin</strong></td>
+                <td>Okta/Entra group assignments</td>
+                <td>100+ users can authenticate agents</td>
+                <td>Week 3 (15 min per department)</td>
+            </tr>
+            <tr>
+                <td><strong>Configure Department-Specific FIDES Policies</strong></td>
+                <td>Custom policies per department (e.g., Engineering: GitHub=TRUSTED, Marketing: web=UNTRUSTED)</td>
+                <td>5-10 FIDES policies per department</td>
+                <td>Week 3 (1-2 hours policy authoring)</td>
+            </tr>
+            <tr>
+                <td><strong>Integrate SIEM/Logging</strong></td>
+                <td>Splunk / Datadog / Microsoft Sentinel</td>
+                <td>Audit logs forwarded to SIEM via webhook, 100% coverage</td>
+                <td>Week 3-4 (1-2 hours webhook setup)</td>
+            </tr>
+            <tr>
+                <td><strong>Train Department Leads</strong></td>
+                <td>5 department leads + 10 developers</td>
+                <td>1-hour training session (plugin usage, policy management)</td>
+                <td>Week 4</td>
+            </tr>
+            <tr>
+                <td><strong>Compliance Verification</strong></td>
+                <td>Verify SOC 2 inheritance from Okta/Microsoft</td>
+                <td>Plugin certificate confirms SOC 2 Type 2 compliance</td>
+                <td>Week 4 (Day 1 compliance, no audit needed)</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="success-box">
+        <p><strong>Go/No-Go Decision Point (Week 4):</strong> If departmental rollout achieves 99.99% uptime (Okta/Microsoft SLA), zero security incidents, and 80%+ user satisfaction → proceed to Phase 3 (Enterprise). Plugin model eliminates infrastructure stability concerns.</p>
+    </div>
+
+    <h3>Phase 3: Enterprise Deployment (Weeks 5-8) - ACCELERATED</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Activity</th>
+                <th>Scope</th>
+                <th>Success Criteria</th>
+                <th>Timeline</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Full Enterprise Rollout</strong></td>
+                <td>All departments, 500+ agents</td>
+                <td>100% of production agents use Kawach plugin auth</td>
+                <td>Week 5-6</td>
+            </tr>
+            <tr>
+                <td><strong>Assign All Users to Plugin</strong></td>
+                <td>Company-wide Okta/Entra group assignment</td>
+                <td>All employees can authenticate AI agents</td>
+                <td>Week 5 (5 min configuration)</td>
+            </tr>
+            <tr>
+                <td><strong>Trust Mesh Deployment</strong></td>
+                <td>Cross-department agent delegation</td>
+                <td>10+ inter-department delegation chains active</td>
+                <td>Week 6 (delegation policies configured in plugin)</td>
+            </tr>
+            <tr>
+                <td><strong>SOC 2 Compliance Verification</strong></td>
+                <td>Verify Okta/Microsoft SOC 2 Type 2 inheritance</td>
+                <td>Plugin certificate confirms full compliance (no separate audit needed)</td>
+                <td>Week 5 (Day 1 compliance, inherited from platform)</td>
+            </tr>
+            <tr>
+                <td><strong>ISO 27001 Compliance Verification</strong></td>
+                <td>Verify Okta/Microsoft ISO 27001 inheritance</td>
+                <td>Plugin certificate confirms ISO 27001:2022 compliance</td>
+                <td>Week 5 (Day 1 compliance, inherited from platform)</td>
+            </tr>
+            <tr>
+                <td><strong>Business Continuity Verification</strong></td>
+                <td>Verify Okta/Microsoft global HA (99.99% SLA)</td>
+                <td>Multi-region failover handled by platform (no drill needed)</td>
+                <td>Week 6 (verify SLA documentation)</td>
+            </tr>
+            <tr>
+                <td><strong>Final User Training</strong></td>
+                <td>Company-wide rollout announcement + training materials</td>
+                <td>90%+ user awareness, &lt;5% support tickets</td>
+                <td>Week 7-8</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="success-box">
+        <p><strong>✅ Rollout Complete (8 Weeks):</strong> Plugin model eliminates infrastructure complexity, compliance audits, and multi-region setup. Executive sponsorship still recommended, but reduced time commitment (weeks vs. months).</p>
+    </div>
+
+    <h3>Timeline Comparison: Plugin vs. Standalone</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Milestone</th>
+                <th>Standalone (Legacy)</th>
+                <th>Plugin (FIDES-FIRST)</th>
+                <th>Time Savings</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Pilot Program</td>
+                <td>3 months</td>
+                <td>2 weeks</td>
+                <td>10 weeks saved</td>
+            </tr>
+            <tr>
+                <td>Department Rollout</td>
+                <td>3 months</td>
+                <td>2 weeks</td>
+                <td>10 weeks saved</td>
+            </tr>
+            <tr>
+                <td>Enterprise Deployment</td>
+                <td>6 months</td>
+                <td>4 weeks</td>
+                <td>20 weeks saved</td>
+            </tr>
+            <tr>
+                <td>SOC 2 Type 2 Audit</td>
+                <td>6-12 months</td>
+                <td>Day 1 (inherited)</td>
+                <td>6-12 months saved</td>
+            </tr>
+            <tr>
+                <td>Infrastructure Setup</td>
+                <td>2-4 weeks (Kubernetes, multi-region)</td>
+                <td>0 (no infrastructure)</td>
+                <td>2-4 weeks saved</td>
+            </tr>
+            <tr>
+                <td><strong>Total Time to Production</strong></td>
+                <td><strong>12+ months</strong></td>
+                <td><strong>8 weeks</strong></td>
+                <td><strong>10+ months saved (83% faster)</strong></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- ENTERPRISE REQUIREMENTS (PLUGIN MODEL) -->
+    <h2 id="enterprise-requirements">🏢 Enterprise Requirements (Simplified)</h2>
+
+    <div class="success-box">
+        <p><strong>Plugin Model Benefits:</strong> Compliance and infrastructure requirements dramatically simplified when using Okta/Microsoft plugins.</p>
+    </div>
+
+    <h3>Compliance Timeline Comparison</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Compliance Framework</th>
+                <th>Standalone (Legacy)</th>
+                <th>Plugin (FIDES-FIRST)</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>SOC 2 Type 2</strong></td>
+                <td>18 months (6-month audit + 12-month operating effectiveness)</td>
+                <td><strong>Day 1</strong> (inherited from Okta/Microsoft)</td>
+            </tr>
+            <tr>
+                <td><strong>ISO 27001</strong></td>
+                <td>12-18 months (gap analysis, implementation, certification)</td>
+                <td><strong>Day 1</strong> (inherited from Okta/Microsoft)</td>
+            </tr>
+            <tr>
+                <td><strong>GDPR</strong></td>
+                <td>6-12 months (DPA, data mapping, RoPA)</td>
+                <td><strong>Day 1</strong> (Okta/Microsoft are GDPR-compliant)</td>
+            </tr>
+            <tr>
+                <td><strong>FedRAMP (US Gov)</strong></td>
+                <td>24-36 months (ATO process, sponsoring agency)</td>
+                <td><strong>Day 1</strong> (Okta GovCloud / Azure Gov are FedRAMP authorized)</td>
+            </tr>
+            <tr>
+                <td><strong>HIPAA (Healthcare)</strong></td>
+                <td>6-12 months (BAA, technical safeguards)</td>
+                <td><strong>Day 1</strong> (Okta/Microsoft sign BAA, HIPAA-compliant)</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="info-box">
+        <p><strong>Key Insight:</strong> Okta Workforce Identity Cloud and Microsoft Entra ID are SOC 2 Type 2, ISO 27001, GDPR, FedRAMP, and HIPAA certified. Kawach plugin inherits these certifications on Day 1, eliminating 18-36 months of audit preparation.</p>
+    </div>
+
+    <h3>Infrastructure Requirements</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Requirement</th>
+                <th>Standalone (Legacy)</th>
+                <th>Plugin (FIDES-FIRST)</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Kubernetes Cluster</strong></td>
+                <td>Required (EKS/AKS/GKE, 5+ nodes)</td>
+                <td><strong>Not needed</strong> (Okta/Microsoft-hosted)</td>
+            </tr>
+            <tr>
+                <td><strong>Load Balancer</strong></td>
+                <td>Required (AWS ALB, Azure App Gateway, GCP LB)</td>
+                <td><strong>Not needed</strong> (platform handles)</td>
+            </tr>
+            <tr>
+                <td><strong>Database (PostgreSQL)</strong></td>
+                <td>Required (RDS, Azure Database, Cloud SQL)</td>
+                <td><strong>Not needed</strong> (platform handles)</td>
+            </tr>
+            <tr>
+                <td><strong>Cache (Redis)</strong></td>
+                <td>Required (ElastiCache, Azure Cache, Memorystore)</td>
+                <td><strong>Not needed</strong> (platform handles)</td>
+            </tr>
+            <tr>
+                <td><strong>Monitoring</strong></td>
+                <td>Required (Prometheus, Grafana, Datadog)</td>
+                <td><strong>Not needed</strong> (Okta/Microsoft native monitoring)</td>
+            </tr>
+            <tr>
+                <td><strong>Multi-Region HA</strong></td>
+                <td>Required (3+ regions, cross-region replication)</td>
+                <td><strong>Not needed</strong> (Okta/Microsoft global infrastructure)</td>
+            </tr>
+            <tr>
+                <td><strong>HSM/Key Management</strong></td>
+                <td>Required (AWS KMS, Azure Key Vault, Cloud KMS)</td>
+                <td><strong>Not needed</strong> (Okta/Microsoft FIPS 140-2 Level 3 HSM)</td>
+            </tr>
+            <tr>
+                <td><strong>Backup/Disaster Recovery</strong></td>
+                <td>Required (S3, Azure Blob, GCS backups)</td>
+                <td><strong>Not needed</strong> (Okta/Microsoft 99.99% SLA, automated DR)</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="success-box">
+        <p><strong>Infrastructure Savings:</strong> Plugin model eliminates ALL infrastructure management (zero Kubernetes, zero databases, zero monitoring setup). Focus shifts from infrastructure operations to policy management and agent onboarding.</p>
+    </div>
+
+    <!-- LEGACY: STANDALONE DEPLOYMENT (PRE-PIVOT) -->
+    <details style="margin-top: 3rem; border: 2px solid var(--warning); border-radius: 8px; padding: 1rem; background: rgba(245, 158, 11, 0.05);">
+        <summary style="cursor: pointer; font-size: 1.3rem; font-weight: bold; color: var(--warning); padding: 1rem;">
+            📦 Legacy Enterprise Integration (Pre-Pivot) - Standalone Deployment
+        </summary>
+
+        <div style="margin-top: 2rem; padding: 1rem; background: var(--card-bg); border-radius: 8px;">
+            <div class="warning-box">
+                <h3 style="margin-top: 0; color: var(--warning);">⚠️ DEPRECATED: Standalone Deployment Model</h3>
+                <p><strong>This section describes the LEGACY standalone deployment model (Kubernetes, Helm charts, multi-region HA).</strong></p>
+                <p><strong>Status:</strong> Deprecated as of v3.0.0 (FIDES-FIRST pivot). Only use standalone deployment for air-gapped/on-premises environments where Okta/Microsoft plugins are not viable.</p>
+                <p><strong>Recommended:</strong> Migrate to <a href="#okta-plugin">Okta Plugin</a> or <a href="#entra-extension">Microsoft Entra Extension</a> to eliminate infrastructure complexity and inherit Day 1 compliance.</p>
+            </div>
+
+    <!-- ENTERPRISE ARCHITECTURE PATTERNS -->
+    <h2 id="architecture-patterns">🏛️ Enterprise Architecture Patterns (Standalone)</h2>
+
+    <div class="info-box">
+        <p><strong>Where Kawach Fits in Enterprise Architecture:</strong> Kawach operates as a <strong>security control layer</strong> within the enterprise IAM framework, not a replacement for Okta/Entra.</p>
+    </div>
+
+    <h3>Sidecar Integration Pattern</h3>
+
+    <!-- SVG Architecture Diagram: Sidecar Pattern -->
+    <svg width="900" height="400" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="sidecar-title sidecar-desc">
+        <title id="sidecar-title">Kawach Sidecar Integration Pattern</title>
+        <desc id="sidecar-desc">User authenticates with Okta/Entra, Kawach Token Exchange issues agent-specific JWT, agent submits JWT for MCP requests with intent verification and FIDES enforcement</desc>
+
+        <!-- User -->
+        <rect x="50" y="150" width="120" height="80" fill="#4CAF50" stroke="#2e7d32" rx="8" stroke-width="2"/>
+        <text x="110" y="185" fill="white" text-anchor="middle" font-weight="bold" font-size="14">User</text>
+        <text x="110" y="205" fill="white" text-anchor="middle" font-size="12">(Human Identity)</text>
+
+        <!-- Okta/Entra -->
+        <rect x="250" y="50" width="160" height="80" fill="#FFC107" stroke="#f57f17" rx="8" stroke-width="2"/>
+        <text x="330" y="85" fill="black" text-anchor="middle" font-weight="bold" font-size="14">Okta / Entra</text>
+        <text x="330" y="105" fill="black" text-anchor="middle" font-size="11">SAML 2.0 / OIDC</text>
+
+        <!-- Kawach Token Exchange -->
+        <rect x="250" y="160" width="160" height="100" fill="#2196F3" stroke="#1565c0" rx="8" stroke-width="2"/>
+        <text x="330" y="190" fill="white" text-anchor="middle" font-weight="bold" font-size="14">Kawach Token</text>
+        <text x="330" y="210" fill="white" text-anchor="middle" font-size="14">Exchange Service</text>
+        <text x="330" y="235" fill="white" text-anchor="middle" font-size="11">OAuth 2.0 RFC 8693</text>
+
+        <!-- AI Agent -->
+        <rect x="500" y="150" width="140" height="80" fill="#9C27B0" stroke="#6a1b9a" rx="8" stroke-width="2"/>
+        <text x="570" y="185" fill="white" text-anchor="middle" font-weight="bold" font-size="14">AI Agent</text>
+        <text x="570" y="205" fill="white" text-anchor="middle" font-size="12">(Agent Identity)</text>
+
+        <!-- MCP Server -->
+        <rect x="720" y="150" width="140" height="80" fill="#607D8B" stroke="#37474f" rx="8" stroke-width="2"/>
+        <text x="790" y="185" fill="white" text-anchor="middle" font-weight="bold" font-size="14">MCP Server</text>
+        <text x="790" y="205" fill="white" text-anchor="middle" font-size="12">(Protected Resource)</text>
+
+        <!-- FIDES/Intent Verification -->
+        <rect x="500" y="280" width="140" height="80" fill="#F44336" stroke="#c62828" rx="8" stroke-width="2"/>
+        <text x="570" y="305" fill="white" text-anchor="middle" font-weight="bold" font-size="13">FIDES +</text>
+        <text x="570" y="325" fill="white" text-anchor="middle" font-weight="bold" font-size="13">Intent Verification</text>
+        <text x="570" y="345" fill="white" text-anchor="middle" font-size="11">Policy Enforcement</text>
+
+        <!-- Arrows with labels -->
+        <!-- User → Okta/Entra -->
+        <path d="M 170 180 L 250 90" stroke="currentColor" stroke-width="2" marker-end="url(#arrowhead)"/>
+        <text x="200" y="125" fill="currentColor" font-size="10">1. Authenticate</text>
+
+        <!-- Okta/Entra → Kawach -->
+        <path d="M 330 130 L 330 160" stroke="currentColor" stroke-width="2" marker-end="url(#arrowhead)"/>
+        <text x="340" y="145" fill="currentColor" font-size="10">2. SAML/OIDC Token</text>
+
+        <!-- User → Kawach -->
+        <path d="M 170 190 L 250 200" stroke="currentColor" stroke-width="2" marker-end="url(#arrowhead)"/>
+        <text x="190" y="185" fill="currentColor" font-size="10">3. Request Agent JWT</text>
+
+        <!-- Kawach → Agent -->
+        <path d="M 410 200 L 500 190" stroke="currentColor" stroke-width="2" marker-end="url(#arrowhead)"/>
+        <text x="430" y="185" fill="currentColor" font-size="10">4. Agent JWT (15min TTL)</text>
+
+        <!-- Agent → FIDES -->
+        <path d="M 570 230 L 570 280" stroke="currentColor" stroke-width="2" marker-end="url(#arrowhead)"/>
+        <text x="580" y="260" fill="currentColor" font-size="10">5. Tool Call</text>
+
+        <!-- FIDES → MCP Server -->
+        <path d="M 640 310 L 720 200" stroke="currentColor" stroke-width="2" marker-end="url(#arrowhead)"/>
+        <text x="660" y="250" fill="currentColor" font-size="10">6. Enforced Request</text>
+
+        <!-- Arrow marker definition -->
+        <defs>
+            <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                <polygon points="0 0, 10 3, 0 6" fill="currentColor"/>
+            </marker>
+        </defs>
+    </svg>
+
+    <h4>Integration Flow:</h4>
+    <ol>
+        <li><strong>User Authentication:</strong> User authenticates with Okta Workforce Identity Cloud or Microsoft Entra ID (SAML 2.0 or OIDC)</li>
+        <li><strong>Human Identity Token:</strong> Okta/Entra issues JWT or SAML assertion for human user</li>
+        <li><strong>Token Exchange Request:</strong> User requests agent-specific JWT from Kawach Token Exchange Service</li>
+        <li><strong>Agent JWT Issuance:</strong> Kawach issues JWT with reduced scope and 15-minute TTL (refreshable)</li>
+        <li><strong>MCP Tool Call:</strong> Agent submits Kawach JWT for MCP JSON-RPC requests</li>
+        <li><strong>Security Enforcement:</strong> FIDES tags content (TRUSTED/UNTRUSTED), Intent Verification checks semantic similarity (≥85% threshold), OPA Rego policies enforce access control before tool execution</li>
+    </ol>
+
+    <div class="warning-box">
+        <p><strong>Key Architectural Decision:</strong> Kawach does NOT replace Okta/Entra. Enterprises preserve existing human IAM investment ($50K-$500K/year) and add AI-specific security controls as a sidecar layer.</p>
+    </div>
+
+    <h3>Enterprise Architecture Framework Placement</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Layer</th>
+                <th>Component</th>
+                <th>Responsibility</th>
+                <th>Kawach Role</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Identity Provider</strong></td>
+                <td>Okta / Entra / Auth0</td>
+                <td>Human identity authentication, SSO federation</td>
+                <td><span class="badge badge-info">Integrates via SAML/OIDC</span></td>
+            </tr>
+            <tr>
+                <td><strong>AI Agent IAM</strong></td>
+                <td>Kawach</td>
+                <td>Agent identity, intent verification, FIDES enforcement</td>
+                <td><span class="badge badge-success">Primary Responsibility</span></td>
+            </tr>
+            <tr>
+                <td><strong>Policy Engine</strong></td>
+                <td>OPA (Open Policy Agent)</td>
+                <td>RBAC/ABAC policy evaluation</td>
+                <td><span class="badge badge-success">Embedded in Kawach</span></td>
+            </tr>
+            <tr>
+                <td><strong>Audit & Compliance</strong></td>
+                <td>Splunk / Datadog / Sentinel</td>
+                <td>SIEM, compliance reporting, forensics</td>
+                <td><span class="badge badge-info">Webhook integration</span></td>
+            </tr>
+            <tr>
+                <td><strong>PAM (Privileged Access)</strong></td>
+                <td>CyberArk / BeyondTrust</td>
+                <td>High-privilege credential management</td>
+                <td><span class="badge badge-info">HSM-backed delegation</span></td>
+            </tr>
+            <tr>
+                <td><strong>MCP Servers</strong></td>
+                <td>Internal MCP servers (file, database, API)</td>
+                <td>Tool execution, resource access</td>
+                <td><span class="badge badge-success">Protected by Kawach</span></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- STAKEHOLDER ALIGNMENT -->
+    <h2 id="stakeholder-alignment">👥 Stakeholder Alignment</h2>
+
+    <div class="info-box">
+        <p><strong>Critical Success Factor:</strong> Kawach deployment requires buy-in from 5 stakeholder groups. Each has distinct concerns and success criteria.</p>
+    </div>
+
+    <h3>Stakeholder Personas & Buy-In Strategy</h3>
+
+    <h4>1. CISO (Chief Information Security Officer)</h4>
+    <div class="success-box">
+        <p><strong>Primary Concern:</strong> Data exfiltration, prompt injection, compliance risk</p>
+        <p><strong>Value Proposition:</strong></p>
+        <ul>
+            <li>FIDES data-layer defense prevents prompt injection at source (not model-layer detection)</li>
+            <li>Intent Verification detects rogue agent behavior (≥85% semantic similarity threshold)</li>
+            <li>SOC 2 Type 2, ISO 27001, FedRAMP compliance controls (7-year audit logs, WORM mode)</li>
+            <li>SIEM integration (Splunk, Datadog, Microsoft Sentinel) for unified security monitoring</li>
+        </ul>
+        <p><strong>Success Metric:</strong> Zero AI-related security incidents in pilot phase (Months 1-3)</p>
+    </div>
+
+    <h4>2. Platform Engineering / DevOps</h4>
+    <div class="success-box">
+        <p><strong>Primary Concern:</strong> Deployment complexity, operational burden, SLA reliability</p>
+        <p><strong>Value Proposition:</strong></p>
+        <ul>
+            <li>Helm chart deployment (single command: <code>helm install kawach</code>)</li>
+            <li>Kubernetes-native (integrates with existing EKS/AKS/GKE clusters)</li>
+            <li>99.9% uptime SLA with multi-region HA (3 regions: us-east-1, eu-west-1, ap-southeast-1)</li>
+            <li>Prometheus/Grafana monitoring (pre-built dashboards for latency, throughput, error rates)</li>
+        </ul>
+        <p><strong>Success Metric:</strong> <10ms p99 latency, zero downtime deployments (blue-green rollout)</p>
+    </div>
+
+    <h4>3. Compliance / Legal</h4>
+    <div class="success-box">
+        <p><strong>Primary Concern:</strong> Regulatory compliance (GDPR, CCPA, EU AI Act), audit trail completeness</p>
+        <p><strong>Value Proposition:</strong></p>
+        <ul>
+            <li>7-year immutable audit logs (Elasticsearch WORM mode per SOC 2 CC7.2)</li>
+            <li>EU AI Act Article 15 compliance (transparency, record-keeping, SHAP explainability)</li>
+            <li>Automated compliance evidence generation (JSON attestation artifacts)</li>
+            <li>Right-to-explanation support (SHAP values for ML-driven risk scores)</li>
+        </ul>
+        <p><strong>Success Metric:</strong> Pass SOC 2 Type 1 audit (control design verification) by Month 6</p>
+    </div>
+
+    <h4>4. Application Developers</h4>
+    <div class="success-box">
+        <p><strong>Primary Concern:</strong> Developer friction, integration complexity, breaking changes</p>
+        <p><strong>Value Proposition:</strong></p>
+        <ul>
+            <li>MCP SDK integration (Python, TypeScript, Go) - 3 lines of code to add Kawach auth</li>
+            <li>Backward compatible (existing MCP servers work with minimal changes)</li>
+            <li>Local dev environment support (Docker Compose for testing)</li>
+            <li>Comprehensive documentation + code examples (15 quickstart guides)</li>
+        </ul>
+        <p><strong>Success Metric:</strong> 90%+ developer satisfaction score (post-training survey)</p>
+    </div>
+
+    <h4>5. Finance / Procurement</h4>
+    <div class="success-box">
+        <p><strong>Primary Concern:</strong> TCO (Total Cost of Ownership), licensing complexity, vendor lock-in</p>
+        <p><strong>Value Proposition:</strong></p>
+        <ul>
+            <li>Transparent pricing ($500/month Starter → $5K/month Enterprise, per-agent model)</li>
+            <li>No rip-and-replace (preserves existing Okta/Entra investment)</li>
+            <li>Cloud-agnostic (runs on AWS, Azure, GCP, on-premises Kubernetes)</li>
+            <li>Open-source MCP SDKs (no vendor lock-in, community-supported)</li>
+        </ul>
+        <p><strong>Success Metric:</strong> Procurement approval within 30 days (no RFP delay)</p>
+    </div>
+
+    <h3>Executive Sponsorship Requirements</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Phase</th>
+                <th>Required Sponsor</th>
+                <th>Commitment Level</th>
+                <th>Time Investment</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Phase 1 (Pilot)</strong></td>
+                <td>CISO + Platform Eng Director</td>
+                <td>Weekly status meetings, resource allocation</td>
+                <td>2-4 hours/week</td>
+            </tr>
+            <tr>
+                <td><strong>Phase 2 (Department)</strong></td>
+                <td>CISO + CTO</td>
+                <td>Bi-weekly steering committee, budget approval</td>
+                <td>4-6 hours/month</td>
+            </tr>
+            <tr>
+                <td><strong>Phase 3 (Enterprise)</strong></td>
+                <td>CISO + CTO + CFO</td>
+                <td>Monthly executive review, compliance signoff</td>
+                <td>6-8 hours/quarter</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- CHANGE MANAGEMENT -->
+    <h2 id="change-management">🔄 Change Management</h2>
+
+    <div class="info-box">
+        <p><strong>Change Management Framework:</strong> Training, communication, support model, and rollout coordination to ensure smooth adoption across the enterprise.</p>
+    </div>
+
+    <h3>Training Program</h3>
+
+    <h4>Role-Based Training Tracks</h4>
+    <table>
+        <thead>
+            <tr>
+                <th>Audience</th>
+                <th>Training Format</th>
+                <th>Duration</th>
+                <th>Content Topics</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Platform Engineers</strong></td>
+                <td>Hands-on workshop (live lab environment)</td>
+                <td>8 hours (2 days × 4 hours)</td>
+                <td>
+                    • Helm deployment<br/>
+                    • Multi-region HA setup<br/>
+                    • Prometheus monitoring<br/>
+                    • Incident response runbooks
+                </td>
+            </tr>
+            <tr>
+                <td><strong>Security Engineers</strong></td>
+                <td>Instructor-led training + certification exam</td>
+                <td>6 hours + 1 hour exam</td>
+                <td>
+                    • FIDES policy authoring (OPA Rego)<br/>
+                    • Intent Verification tuning<br/>
+                    • SIEM integration setup<br/>
+                    • Compliance evidence collection
+                </td>
+            </tr>
+            <tr>
+                <td><strong>Application Developers</strong></td>
+                <td>Video tutorials + code labs</td>
+                <td>2 hours self-paced</td>
+                <td>
+                    • MCP SDK integration (Python/TypeScript/Go)<br/>
+                    • Local dev setup (Docker Compose)<br/>
+                    • JWT authentication flow<br/>
+                    • Troubleshooting common errors
+                </td>
+            </tr>
+            <tr>
+                <td><strong>CISO / Compliance</strong></td>
+                <td>Executive briefing + Q&A</td>
+                <td>2 hours</td>
+                <td>
+                    • Architecture overview<br/>
+                    • Compliance controls (SOC 2, ISO 27001)<br/>
+                    • Audit log review<br/>
+                    • Risk mitigation strategies
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>Rollout Communication Plan</h3>
+
+    <h4>Communication Timeline</h4>
+    <table>
+        <thead>
+            <tr>
+                <th>Milestone</th>
+                <th>Communication</th>
+                <th>Audience</th>
+                <th>Channel</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Pre-Pilot (Week -2)</strong></td>
+                <td>Announcement: "AI Security Initiative Pilot"</td>
+                <td>All engineering + security teams</td>
+                <td>Company-wide email + Slack announcement</td>
+            </tr>
+            <tr>
+                <td><strong>Pilot Launch (Week 1)</strong></td>
+                <td>Pilot kickoff meeting (goals, timeline, success criteria)</td>
+                <td>Pilot department (5-10 users)</td>
+                <td>In-person kickoff meeting + Zoom recording</td>
+            </tr>
+            <tr>
+                <td><strong>Pilot Mid-Point (Week 6)</strong></td>
+                <td>Progress update (early wins, issues, metrics)</td>
+                <td>Executive sponsors + pilot team</td>
+                <td>Executive dashboard + status report</td>
+            </tr>
+            <tr>
+                <td><strong>Pilot Complete (Week 12)</strong></td>
+                <td>Results presentation (go/no-go decision)</td>
+                <td>C-level + department heads</td>
+                <td>Executive steering committee meeting</td>
+            </tr>
+            <tr>
+                <td><strong>Department Rollout (Month 4)</strong></td>
+                <td>Rollout schedule + training invites</td>
+                <td>3-5 departments (50-100 users)</td>
+                <td>Department-specific Slack channels + email</td>
+            </tr>
+            <tr>
+                <td><strong>Enterprise Launch (Month 7)</strong></td>
+                <td>"AI Security Now Required for All Agents" mandate</td>
+                <td>All employees</td>
+                <td>CEO announcement + internal blog post</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>Support Model</h3>
+
+    <h4>Tiered Support Structure</h4>
+    <table>
+        <thead>
+            <tr>
+                <th>Tier</th>
+                <th>Scope</th>
+                <th>Response Time</th>
+                <th>Escalation Path</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Tier 1: Self-Service</strong></td>
+                <td>
+                    • Documentation portal<br/>
+                    • FAQ (50+ common questions)<br/>
+                    • Video tutorials (15 guides)<br/>
+                    • Community Slack channel
+                </td>
+                <td>Instant (24/7 access)</td>
+                <td>Create Tier 2 ticket if unresolved</td>
+            </tr>
+            <tr>
+                <td><strong>Tier 2: Internal Help Desk</strong></td>
+                <td>
+                    • Integration issues<br/>
+                    • Configuration questions<br/>
+                    • Permission troubleshooting<br/>
+                    • Non-critical incidents
+                </td>
+                <td>4 hours (business hours)</td>
+                <td>Escalate to Tier 3 for critical issues</td>
+            </tr>
+            <tr>
+                <td><strong>Tier 3: Platform Engineering</strong></td>
+                <td>
+                    • Production outages<br/>
+                    • Performance degradation<br/>
+                    • Security incidents<br/>
+                    • Multi-region failover
+                </td>
+                <td>15 minutes (24/7 on-call)</td>
+                <td>Escalate to Kawach vendor support</td>
+            </tr>
+            <tr>
+                <td><strong>Tier 4: Kawach Vendor</strong></td>
+                <td>
+                    • Critical bugs<br/>
+                    • HSM integration issues<br/>
+                    • Compliance audit support<br/>
+                    • Emergency patches
+                </td>
+                <td>1 hour (Enterprise SLA)</td>
+                <td>Executive escalation to Kawach C-suite</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- INTEGRATION WITH ENTERPRISE IAM -->
+    <h2 id="integrations">🔗 Integration with Enterprise IAM</h2>
+
+    <h3>1. Integration with Okta</h3>
+
+    <h4>Sidecar Pattern: Okta for Humans, Kawach for Agents</h4>
+    <div class="info-box">
+        <p><strong>Integration Strategy:</strong> Kawach operates alongside Okta Workforce Identity Cloud, not as a replacement. Human authentication flows through Okta, agent authentication flows through Kawach (using Okta tokens as trust anchor).</p>
+    </div>
+
+    <h4>Token Exchange Flow (OAuth 2.0 RFC 8693)</h4>
+    <pre><code># Step 1: User authenticates with Okta (SAML SSO Connector)
+curl -X POST https://company.okta.com/api/v1/authn \
+  -H "Content-Type: application/json" \
+  -d '{
+    "username": "user@company.com",
+    "password": "***",
+    "options": {
+      "multiOptionalFactorEnroll": false,
+      "warnBeforePasswordExpired": false
+    }
+  }'
+
+# Response: Okta session token
+{
+  "sessionToken": "20111DuRTBq4T4zQT0CYkfwoWuWJGqLWD8vZRpGAkpMpHWz_JHq9sg",
+  "expiresAt": "2026-05-30T12:45:00.000Z"
+}
+
+# Step 2: Request agent JWT from Kawach Token Exchange
+curl -X POST https://kawach.company.com/v1/token/exchange \
+  -H "Content-Type: application/json" \
+  -d '{
+    "subject_token": "20111DuRTBq4T4zQT0CYkfwoWuWJGqLWD8vZRpGAkpMpHWz_JHq9sg",
+    "subject_token_type": "urn:ietf:params:oauth:token-type:access_token",
+    "requested_token_type": "urn:ietf:params:oauth:token-type:jwt",
+    "agent_id": "agent-email-processor-prod",
+    "scope": "email:read file:write slack:send"
+  }'
+
+# Response: Agent-specific JWT (15-minute TTL)
+{
+  "access_token": "eyJhbGciOiJFUzM4NCIsInR5cCI6IkpXVCJ9...",
+  "token_type": "Bearer",
+  "expires_in": 900,
+  "refresh_token": "eyJhbGciOiJFUzM4NCIsInR5cCI6IkpXVCJ9...",
+  "scope": "email:read file:write slack:send"
+}</code></pre>
+
+    <h4>Okta Integration Checklist</h4>
+    <table>
+        <thead>
+            <tr>
+                <th>Task</th>
+                <th>Owner</th>
+                <th>Estimated Time</th>
+                <th>Documentation</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Create Okta SAML Application</strong></td>
+                <td>Okta Admin</td>
+                <td>30 minutes</td>
+                <td>Okta Admin Console → Applications → Create App Integration → SAML 2.0</td>
+</code></pre>
+
+    <h2>☁️ Cloud-Specific Deployments</h2>
+
+    <h3>🔧 AWS EKS - Production Deployment</h3>
+
+    <div class="success-box">
+        <h4 style="margin-top: 0; color: var(--success);">✅ AWS EKS: Fully Production-Validated</h4>
+        <p>AWS EKS is the <strong>only platform with full production validation</strong>. All other platforms (Azure AKS, GCP GKE, OpenShift) are integration-tested but require customer acceptance testing.</p>
+    </div>
+
+    <h4>Step 1: Create EKS Cluster</h4>
+    <pre><code># Install eksctl
+brew install eksctl  # macOS
+# OR download from https://github.com/weaveworks/eksctl/releases
+
+# Create EKS cluster with eksctl
+eksctl create cluster \
+  --name kawach-production \
+  --region us-west-2 \
+  --version 1.27 \
+  --nodegroup-name standard-workers \
+  --node-type m5.2xlarge \
+  --nodes 5 \
+  --nodes-min 3 \
+  --nodes-max 10 \
+  --managed \
+  --with-oidc
+
+# Configure kubectl
+aws eks update-kubeconfig --region us-west-2 --name kawach-production
+kubectl get nodes  # Verify cluster access</code></pre>
+
+    <h4>Step 2: Install EKS Add-ons</h4>
+    <pre><code># Install AWS EBS CSI Driver (for persistent volumes)
+eksctl create addon \
+  --name aws-ebs-csi-driver \
+  --cluster kawach-production \
+  --region us-west-2 \
+  --force
+
+# Install AWS Load Balancer Controller
+helm repo add eks https://aws.github.io/eks-charts
+helm repo update
+helm install aws-load-balancer-controller eks/aws-load-balancer-controller \
+  -n kube-system \
+  --set clusterName=kawach-production \
+  --set serviceAccount.create=false \
+  --set serviceAccount.name=aws-load-balancer-controller
+
+# Verify installation
+kubectl get deployment -n kube-system aws-load-balancer-controller</code></pre>
+
+    <h4>Step 3: Configure IAM Roles for Service Accounts (IRSA)</h4>
+    <pre><code># Create IAM policy for S3 backup access
+cat > kawach-s3-policy.json <<EOF
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": [
+        "s3:PutObject",
+        "s3:GetObject",
+        "s3:DeleteObject",
+        "s3:ListBucket"
+      ],
+      "Resource": [
+        "arn:aws:s3:::kawach-backup-postgresql/*",
+        "arn:aws:s3:::kawach-backup-postgresql",
+        "arn:aws:s3:::kawach-audit-logs/*",
+        "arn:aws:s3:::kawach-audit-logs"
+      ]
+    }
+  ]
+}
+EOF
+
+aws iam create-policy \
+  --policy-name KawachS3BackupPolicy \
+  --policy-document file://kawach-s3-policy.json
+
+# Create service account with IAM role
+eksctl create iamserviceaccount \
+  --name kawach-backup \
+  --namespace kawach-system \
+  --cluster kawach-production \
+  --region us-west-2 \
+  --attach-policy-arn arn:aws:iam::ACCOUNT_ID:policy/KawachS3BackupPolicy \
+  --approve</code></pre>
+
+    <h4>Step 4: Install Kawach with AWS-Specific Configuration</h4>
+    <pre><code># Download AWS values file
+curl -o values-aws.yaml https://raw.githubusercontent.com/kawach/helm-charts/main/values-aws.yaml
+
+# Create custom override file
+cat > values-custom.yaml <<EOF
+global:
+  domain: "kawach.company.com"
+  storageClass: "gp3"  # AWS EBS gp3 volumes
+
+databases:
+  postgresql:
+    backup:
+      enabled: true
+      s3Bucket: "kawach-backup-postgresql"
+      serviceAccount: "kawach-backup"  # IRSA service account
+
+enterprise:
+  integration:
+    okta:
+      enabled: true
+      domain: "company.okta.com"
+      clientId: "0oa1234567890abcdef"
+      clientSecret: ""  # Will be populated from K8s secret
+    tokenExchange:
+      enabled: true
+
+ingress:
+  enabled: true
+  className: "alb"  # AWS ALB Ingress Controller
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTPS":443}]'
+    alb.ingress.kubernetes.io/ssl-redirect: '443'
+    alb.ingress.kubernetes.io/certificate-arn: "arn:aws:acm:us-west-2:ACCOUNT_ID:certificate/CERT_ID"
+EOF
+
+# Create Kubernetes secret for Okta credentials
+kubectl create secret generic kawach-okta-credentials \
+  --namespace kawach-system \
+  --from-literal=clientSecret='YOUR_OKTA_CLIENT_SECRET'
+
+# Install Kawach
+helm repo add kawach https://charts.kawach.io
+helm repo update
+helm install kawach kawach/kawach \
+  --namespace kawach-system \
+  --create-namespace \
+  --values values-aws.yaml \
+  --values values-custom.yaml \
+  --version 2.0.0 \
+  --wait \
+  --timeout 15m
+
+# Check installation status
+kubectl get pods -n kawach-system
+helm status kawach -n kawach-system</code></pre>
+
+    <h4>Step 5: Verify Deployment</h4>
+    <pre><code># Get ALB DNS name
+kubectl get ingress kawach-ingress -n kawach-system -o jsonpath='{.status.loadBalancer.ingress[0].hostname}'
+
+# Create Route 53 DNS record pointing to ALB
+# (Manual step or use external-dns)
+
+# Test health endpoint
+curl https://kawach.company.com/health
+
+# Expected response:
+# {
+#   "status": "healthy",
+#   "version": "2.0.0",
+#   "services": {
+#     "gateway": "up",
+#     "identity": "up",
+#     "reputation": "up",
+#     "ml-verifier": "up",
+#     "fides": "up",
+#     "opa": "up"
+#   },
+#   "databases": {
+#     "postgresql": "connected",
+#     "redis": "connected",
+#     "elasticsearch": "connected",
+#     "neo4j": "connected"
+#   }
+# }</code></pre>
+
+    <h3>🔧 Azure AKS - Production Deployment</h3>
+
+    <div class="warning-box">
+        <h4 style="margin-top: 0; color: var(--warning);">⚠️ Azure AKS: Integration-Tested Only</h4>
+        <p>Azure AKS deployment is integration-tested but <strong>NOT production-validated</strong>. Expect 2-4 weeks of acceptance testing for first production deployment.</p>
+    </div>
+
+    <h4>Step 1: Create AKS Cluster</h4>
+    <pre><code># Install Azure CLI
+brew install azure-cli  # macOS
+# OR download from https://aka.ms/InstallAzureCLIDeb
+
+# Login to Azure
+az login
+
+# Create resource group
+az group create --name kawach-rg --location westus2
+
+# Create AKS cluster with managed identity
+az aks create \
+  --resource-group kawach-rg \
+  --name kawach-production \
+  --node-count 5 \
+  --node-vm-size Standard_D8s_v5 \
+  --enable-managed-identity \
+  --enable-addons monitoring \
+  --kubernetes-version 1.27.7 \
+  --generate-ssh-keys
+
+# Get credentials
+az aks get-credentials --resource-group kawach-rg --name kawach-production
+kubectl get nodes  # Verify cluster access</code></pre>
+
+    <h4>Step 2: Install AKS Add-ons</h4>
+    <pre><code># Install Azure Files CSI Driver (for persistent volumes)
+az aks update \
+  --resource-group kawach-rg \
+  --name kawach-production \
+  --enable-disk-driver \
+  --enable-file-driver
+
+# Install Application Gateway Ingress Controller (AGIC) - Optional
+az aks enable-addons \
+  --resource-group kawach-rg \
+  --name kawach-production \
+  --addon ingress-appgw \
+  --appgw-name kawach-appgw \
+  --appgw-subnet-cidr "10.2.0.0/16"</code></pre>
+
+    <h4>Step 3: Configure Azure Managed Identity for Blob Storage</h4>
+    <pre><code># Create Azure Storage Account for backups
+az storage account create \
+  --name kawachbackups \
+  --resource-group kawach-rg \
+  --location westus2 \
+  --sku Standard_GRS
+
+# Create blob container
+az storage container create \
+  --name postgresql-backups \
+  --account-name kawachbackups
+
+# Create managed identity for backup access
+az identity create \
+  --resource-group kawach-rg \
+  --name kawach-backup-identity
+
+# Get identity details
+IDENTITY_CLIENT_ID=$(az identity show --resource-group kawach-rg --name kawach-backup-identity --query clientId -o tsv)
+IDENTITY_ID=$(az identity show --resource-group kawach-rg --name kawach-backup-identity --query id -o tsv)
+
+# Assign Storage Blob Data Contributor role
+STORAGE_ACCOUNT_ID=$(az storage account show --name kawachbackups --resource-group kawach-rg --query id -o tsv)
+az role assignment create \
+  --role "Storage Blob Data Contributor" \
+  --assignee $IDENTITY_CLIENT_ID \
+  --scope $STORAGE_ACCOUNT_ID
+
+# Associate identity with AKS
+az aks update \
+  --resource-group kawach-rg \
+  --name kawach-production \
+  --enable-workload-identity</code></pre>
+
+    <h4>Step 4: Install Kawach with Azure-Specific Configuration</h4>
+    <pre><code># Download Azure values file
+curl -o values-azure.yaml https://raw.githubusercontent.com/kawach/helm-charts/main/values-azure.yaml
+
+# Create custom override file
+cat > values-custom.yaml <<EOF
+global:
+  domain: "kawach.company.com"
+  storageClass: "managed-premium"  # Azure Premium SSD
+
+databases:
+  postgresql:
+    backup:
+      enabled: true
+      azureStorageAccount: "kawachbackups"
+      azureContainer: "postgresql-backups"
+      azureManagedIdentity: "$IDENTITY_CLIENT_ID"
+
+enterprise:
+  integration:
+    entra:
+      enabled: true
+      tenantId: "YOUR_TENANT_ID"
+      clientId: "YOUR_CLIENT_ID"
+      clientSecret: ""  # Will be populated from K8s secret
+    tokenExchange:
+      enabled: true
+
+ingress:
+  enabled: true
+  className: "azure-application-gateway"  # AGIC
+  annotations:
+    appgw.ingress.kubernetes.io/ssl-redirect: "true"
+    appgw.ingress.kubernetes.io/backend-protocol: "https"
+EOF
+
+# Create Kubernetes secret for Entra credentials
+kubectl create secret generic kawach-entra-credentials \
+  --namespace kawach-system \
+  --from-literal=clientSecret='YOUR_ENTRA_CLIENT_SECRET'
+
+# Install Kawach
+helm repo add kawach https://charts.kawach.io
+helm repo update
+helm install kawach kawach/kawach \
+  --namespace kawach-system \
+  --create-namespace \
+  --values values-azure.yaml \
+  --values values-custom.yaml \
+  --version 2.0.0 \
+  --wait \
+  --timeout 15m
+
+# Check installation status
+kubectl get pods -n kawach-system</code></pre>
+
+    <h3>🔧 GCP GKE - Production Deployment</h3>
+
+    <div class="warning-box">
+        <h4 style="margin-top: 0; color: var(--warning);">⚠️ GCP GKE: Integration-Tested Only</h4>
+        <p>GCP GKE deployment is integration-tested but <strong>NOT production-validated</strong>. Expect 2-4 weeks of acceptance testing for first production deployment.</p>
+    </div>
+
+    <h4>Step 1: Create GKE Cluster</h4>
+    <pre><code># Install gcloud CLI
+curl https://sdk.cloud.google.com | bash
+exec -l $SHELL
+gcloud init
+
+# Set project
+gcloud config set project YOUR_PROJECT_ID
+
+# Create GKE cluster with Workload Identity
+gcloud container clusters create kawach-production \
+  --region us-west1 \
+  --num-nodes 5 \
+  --machine-type n2-standard-8 \
+  --enable-ip-alias \
+  --enable-autoscaling \
+  --min-nodes 3 \
+  --max-nodes 10 \
+  --workload-pool=YOUR_PROJECT_ID.svc.id.goog \
+  --addons HorizontalPodAutoscaling,HttpLoadBalancing,GcePersistentDiskCsiDriver
+
+# Get credentials
+gcloud container clusters get-credentials kawach-production --region us-west1
+kubectl get nodes  # Verify cluster access</code></pre>
+
+    <h4>Step 2: Configure Workload Identity for GCS Backups</h4>
+    <pre><code># Create GCS bucket for backups
+gsutil mb -l us-west1 gs://kawach-backup-postgresql
+
+# Create service account
+gcloud iam service-accounts create kawach-backup \
+  --display-name="Kawach Backup Service Account"
+
+# Grant Storage Admin permissions
+gcloud projects add-iam-policy-binding YOUR_PROJECT_ID \
+  --member="serviceAccount:kawach-backup@YOUR_PROJECT_ID.iam.gserviceaccount.com" \
+  --role="roles/storage.admin"
+
+# Allow Kubernetes service account to impersonate GCP service account
+gcloud iam service-accounts add-iam-policy-binding \
+  kawach-backup@YOUR_PROJECT_ID.iam.gserviceaccount.com \
+  --role roles/iam.workloadIdentityUser \
+  --member "serviceAccount:YOUR_PROJECT_ID.svc.id.goog[kawach-system/kawach-backup]"</code></pre>
+
+    <h4>Step 3: Install Kawach with GCP-Specific Configuration</h4>
+    <pre><code># Download GCP values file
+curl -o values-gcp.yaml https://raw.githubusercontent.com/kawach/helm-charts/main/values-gcp.yaml
+
+# Create custom override file
+cat > values-custom.yaml <<EOF
+global:
+  domain: "kawach.company.com"
+  storageClass: "pd-ssd"  # GCP Persistent Disk SSD
+
+databases:
+  postgresql:
+    backup:
+      enabled: true
+      gcsBucket: "kawach-backup-postgresql"
+      gcsServiceAccount: "kawach-backup@YOUR_PROJECT_ID.iam.gserviceaccount.com"
+
+enterprise:
+  integration:
+    okta:
+      enabled: true
+      domain: "company.okta.com"
+      clientId: "0oa1234567890abcdef"
+      clientSecret: ""  # Will be populated from K8s secret
+    tokenExchange:
+      enabled: true
+
+ingress:
+  enabled: true
+  className: "gce"  # GCE Ingress Controller
+  annotations:
+    kubernetes.io/ingress.class: "gce"
+    kubernetes.io/ingress.global-static-ip-name: "kawach-ip"
+    ingress.gcp.kubernetes.io/pre-shared-cert: "kawach-ssl-cert"
+EOF
+
+# Create Kubernetes service account with Workload Identity annotation
+kubectl create serviceaccount kawach-backup -n kawach-system
+kubectl annotate serviceaccount kawach-backup \
+  -n kawach-system \
+  iam.gke.io/gcp-service-account=kawach-backup@YOUR_PROJECT_ID.iam.gserviceaccount.com
+
+# Create Kubernetes secret for Okta credentials
+kubectl create secret generic kawach-okta-credentials \
+  --namespace kawach-system \
+  --from-literal=clientSecret='YOUR_OKTA_CLIENT_SECRET'
+
+# Install Kawach
+helm repo add kawach https://charts.kawach.io
+helm repo update
+helm install kawach kawach/kawach \
+  --namespace kawach-system \
+  --create-namespace \
+  --values values-gcp.yaml \
+  --values values-custom.yaml \
+  --version 2.0.0 \
+  --wait \
+  --timeout 15m
+
+# Check installation status
+kubectl get pods -n kawach-system</code></pre>
+
+    <h2>🔴 Red Hat OpenShift Deployment</h2>
+
+    <div class="info-box">
+        <h4 style="margin-top: 0; color: var(--info);">🚧 OpenShift Operator: In Development</h4>
+        <p>OpenShift Operator is currently in development. For production deployments, use the Helm chart with OpenShift-specific configurations until the Operator reaches GA.</p>
+    </div>
+
+    <h3>Deployment via Helm (Current Recommended Approach)</h3>
+    <pre><code># Login to OpenShift
+oc login --token=YOUR_TOKEN --server=https://api.cluster.openshift.com:6443
+
+# Create project (namespace)
+oc new-project kawach-system
+
+# Add Helm repository
+helm repo add kawach https://charts.kawach.io
+helm repo update
+
+# Download OpenShift values file
+curl -o values-openshift.yaml https://raw.githubusercontent.com/kawach/helm-charts/main/values-openshift.yaml
+
+# Create custom override file
+cat > values-custom.yaml <<EOF
+global:
+  domain: "kawach.apps.cluster.openshift.com"
+  storageClass: "ocs-storagecluster-ceph-rbd"  # OpenShift Data Foundation
+
+# OpenShift-specific security context constraints
+securityContext:
+  runAsNonRoot: true
+  seccompProfile:
+    type: RuntimeDefault
+  allowPrivilegeEscalation: false
+
+enterprise:
+  integration:
+    okta:
+      enabled: true
+      domain: "company.okta.com"
+      clientId: "0oa1234567890abcdef"
+      clientSecret: ""
+
+ingress:
+  enabled: false  # Use OpenShift Routes instead
+
+route:
+  enabled: true
+  host: "kawach.apps.cluster.openshift.com"
+  tls:
+    enabled: true
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
+EOF
+
+# Install Kawach
+helm install kawach kawach/kawach \
+  --namespace kawach-system \
+  --values values-openshift.yaml \
+  --values values-custom.yaml \
+  --version 2.0.0 \
+  --wait \
+  --timeout 15m
+
+# Check installation
+oc get pods -n kawach-system
+oc get route kawach-mcp-gateway -n kawach-system
+
+# Access via OpenShift Route
+# URL: https://kawach.apps.cluster.openshift.com</code></pre>
+
+    <h2>🔌 Existing IAM Integration Patterns</h2>
+
+    <h3>Architecture Overview</h3>
+    <p>Kawach acts as an <strong>AI Security Sidecar</strong> alongside existing enterprise IAM systems, providing agent-specific identity and access management while leveraging existing human authentication infrastructure.</p>
+
+    <svg width="1200" height="400" xmlns="http://www.w3.org/2000/svg">
+        <!-- User -->
+        <rect x="50" y="150" width="120" height="80" fill="#9C27B0" stroke="#6a1b9a" rx="5"/>
+        <text x="110" y="195" text-anchor="middle" fill="white" font-weight="bold">User</text>
+
+        <!-- Okta/Entra -->
+        <rect x="250" y="50" width="150" height="80" fill="#4CAF50" stroke="#2e7d32" rx="5"/>
+        <text x="325" y="85" text-anchor="middle" fill="white" font-weight="bold">Okta/Entra</text>
+        <text x="325" y="105" text-anchor="middle" fill="white" font-size="12">Human Auth</text>
+
+        <!-- Kawach -->
+        <rect x="250" y="200" width="150" height="80" fill="#2196F3" stroke="#1565c0" rx="5"/>
+        <text x="325" y="235" text-anchor="middle" fill="white" font-weight="bold">Kawach</text>
+        <text x="325" y="255" text-anchor="middle" fill="white" font-size="12">Agent Auth</text>
+
+        <!-- AI Agent -->
+        <rect x="500" y="150" width="120" height="80" fill="#FF9800" stroke="#e65100" rx="5"/>
+        <text x="560" y="195" text-anchor="middle" fill="white" font-weight="bold">AI Agent</text>
+
+        <!-- Protected Resource -->
+        <rect x="700" y="150" width="150" height="80" fill="#607D8B" stroke="#37474f" rx="5"/>
+        <text x="775" y="185" text-anchor="middle" fill="white" font-weight="bold">Protected</text>
+        <text x="775" y="205" text-anchor="middle" fill="white" font-weight="bold">Resource</text>
+        <text x="775" y="225" text-anchor="middle" fill="white" font-size="11">(DB, API, Files)</text>
+
+        <!-- Arrow: User to Okta -->
+        <path d="M 170 190 L 250 90" stroke="#999" stroke-width="2" marker-end="url(#arrowhead)"/>
+        <text x="190" y="130" fill="white" font-size="11">1. Authenticate</text>
+
+        <!-- Arrow: User to Kawach -->
+        <path d="M 170 190 L 250 240" stroke="#999" stroke-width="2" marker-end="url(#arrowhead)"/>
+        <text x="190" y="220" fill="white" font-size="11">2. Request</text>
+        <text x="190" y="235" fill="white" font-size="11">Agent Token</text>
+
+        <!-- Arrow: Kawach to Okta -->
+        <path d="M 325 200 L 325 130" stroke="#999" stroke-width="2" marker-end="url(#arrowhead)" stroke-dasharray="5,5"/>
+        <text x="340" y="165" fill="white" font-size="11">3. Validate</text>
+        <text x="340" y="180" fill="white" font-size="11">User Context</text>
+
+        <!-- Arrow: Kawach to Agent -->
+        <path d="M 400 240 L 500 190" stroke="#999" stroke-width="2" marker-end="url(#arrowhead)"/>
+        <text x="430" y="210" fill="white" font-size="11">4. Issue</text>
+        <text x="430" y="225" fill="white" font-size="11">Agent Token</text>
+
+        <!-- Arrow: Agent to Resource -->
+        <path d="M 620 190 L 700 190" stroke="#999" stroke-width="2" marker-end="url(#arrowhead)"/>
+        <text x="630" y="180" fill="white" font-size="11">5. Access with</text>
+        <text x="630" y="195" fill="white" font-size="11">Kawach Token</text>
+
+        <!-- Arrow marker -->
+        <defs>
+            <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                <polygon points="0 0, 10 3, 0 6" fill="#999"/>
+            </marker>
+        </defs>
+
+        <!-- Labels -->
+        <text x="600" y="350" text-anchor="middle" fill="#fbbf24" font-size="14" font-weight="bold">Sidecar Pattern: Kawach enhances existing IAM, doesn't replace it</text>
+    </svg>
+
+    <h3>Integration Methods</h3>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Integration Point</th>
+                <th>Method</th>
+                <th>Purpose</th>
+                <th>Configuration</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>User Authentication</strong></td>
+                <td>SAML 2.0 / OIDC Federation</td>
+                <td>Delegate human auth to Okta/Entra, get user context</td>
+                <td>Configure OIDC provider in <code>enterprise.integration.okta</code></td>
+            </tr>
+            <tr>
+                <td><strong>Group Membership</strong></td>
+                <td>SCIM 2.0 / Graph API</td>
+                <td>Sync user groups for RBAC policies</td>
+                <td>Enable SCIM provisioning in Okta/Entra admin console</td>
+            </tr>
+            <tr>
+                <td><strong>Access Tokens</strong></td>
+                <td>OAuth 2.0 Token Exchange (RFC 8693)</td>
+                <td>Exchange Okta JWT for Kawach agent token</td>
+                <td>Enable <code>tokenExchange</code> in Helm values</td>
+            </tr>
+            <tr>
+                <td><strong>Audit Events</strong></td>
+                <td>Syslog / SIEM Integration</td>
+                <td>Forward agent events to corporate SIEM</td>
+                <td>Configure syslog endpoint in observability settings</td>
+            </tr>
+            <tr>
+                <td><strong>Policy Sync</strong></td>
+                <td>Custom API Connector</td>
+                <td>Import RBAC policies from Okta/Entra</td>
+                <td>Use Kawach Policy API to import existing policies</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>Okta Integration Example</h3>
+
+    <h4>Step 1: Configure Okta Application</h4>
+    <pre><code># In Okta Admin Console:
+# 1. Applications → Create App Integration
+# 2. Sign-in method: OIDC - OpenID Connect
+# 3. Application type: Web Application
+# 4. Grant types: Authorization Code, Refresh Token, Token Exchange (RFC 8693)
+# 5. Sign-in redirect URIs: https://kawach.company.com/v1/auth/callback
+# 6. Controlled access: Limit to specific groups (optional)
+
+# Note the following values:
+# - Client ID: 0oa1234567890abcdef
+# - Client Secret: YOUR_CLIENT_SECRET
+# - Okta Domain: company.okta.com</code></pre>
+
+    <h4>Step 2: Configure Kawach Helm Values</h4>
+    <pre><code># values-custom.yaml
+enterprise:
+  integration:
+    okta:
+      enabled: true
+      domain: "company.okta.com"
+      clientId: "0oa1234567890abcdef"
+      clientSecret: ""  # Populated from K8s secret
+      scopes: ["openid", "profile", "email", "groups"]
+      groupsClaim: "groups"  # Claim name containing user groups
+    tokenExchange:
+      enabled: true
+      validateIssuer: true
+      validateAudience: true
+      allowedIssuers:
+        - "https://company.okta.com"
+      tokenTTL: 3600  # Agent token lifetime (1 hour)</code></pre>
+
+    <h4>Step 3: Create Kubernetes Secret</h4>
+    <pre><code># Store Okta client secret securely
+kubectl create secret generic kawach-okta-credentials \
+  --namespace kawach-system \
+  --from-literal=clientSecret='YOUR_OKTA_CLIENT_SECRET'
+
+# Verify secret creation
+kubectl get secret kawach-okta-credentials -n kawach-system</code></pre>
+
+    <h4>Step 4: Test Token Exchange Flow</h4>
+    <pre><code># Step 1: Authenticate user via Okta
+POST https://company.okta.com/oauth2/v1/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=authorization_code&
+code=AUTHORIZATION_CODE&
+redirect_uri=https://kawach.company.com/v1/auth/callback&
+client_id=0oa1234567890abcdef&
+client_secret=YOUR_CLIENT_SECRET
+
+# Response:
+# {
+#   "access_token": "eyJhbGciOiJSUzI1NiIs...",  # Okta JWT
+#   "id_token": "eyJhbGciOiJSUzI1NiIs...",
+#   "expires_in": 3600,
+#   "token_type": "Bearer"
+# }
+
+# Step 2: Exchange Okta token for Kawach agent token
+POST https://kawach.company.com/v1/token-exchange
+Content-Type: application/json
+
+{
+  "grant_type": "urn:ietf:params:oauth:grant-type:token-exchange",
+  "subject_token": "eyJhbGciOiJSUzI1NiIs...",  # Okta access_token
+  "subject_token_type": "urn:ietf:params:oauth:token-type:access_token",
+  "requested_token_type": "urn:kawach:params:oauth:token-type:agent-token",
+  "scope": "agent:read agent:write",
+  "agent_metadata": {
+    "agent_id": "agent-12345",
+    "agent_name": "customer-support-bot",
+    "agent_purpose": "Customer support automation"
+  }
+}
+
+# Response:
+# {
+#   "access_token": "kawach_v1_eyJhbGciOiJFUzM4NCIs...",  # Kawach agent token
+#   "issued_token_type": "urn:kawach:params:oauth:token-type:agent-token",
+#   "token_type": "Bearer",
+#   "expires_in": 3600,
+#   "scope": "agent:read agent:write",
+#   "agent_did": "did:web:kawach.company.com:agents:12345"
+# }
+
+# Step 3: Use Kawach token for agent operations
+curl -H "Authorization: Bearer kawach_v1_eyJhbGciOiJFUzM4NCIs..." \
+  https://kawach.company.com/v1/mcp/tools/call
+
+# Kawach validates:
+# - Token signature (ECDSA P-384)
+# - Token expiry
+# - User context from Okta (via token claims)
+# - Agent intent matches policy (FIDES engine)
+# - Request is safe (prompt injection detection)</code></pre>
+
+    <h3>Microsoft Entra ID (Azure AD) Integration Example</h3>
+
+    <h4>Step 1: Register Application in Entra</h4>
+    <pre><code># In Azure Portal → Entra ID → App registrations:
+# 1. New registration
+# 2. Name: Kawach AI Security Platform
+# 3. Supported account types: Single tenant
+# 4. Redirect URI: Web - https://kawach.company.com/v1/auth/callback
+
+# After registration:
+# - Application (client) ID: 12345678-1234-1234-1234-123456789abc
+# - Directory (tenant) ID: 87654321-4321-4321-4321-210987654321
+
+# Create client secret:
+# - Certificates & secrets → New client secret
+# - Description: Kawach Integration
+# - Expires: 24 months
+# - Note the secret value: YOUR_ENTRA_CLIENT_SECRET
+
+# Configure API permissions:
+# - Microsoft Graph → Delegated permissions:
+#   - User.Read
+#   - GroupMember.Read.All
+# - Grant admin consent</code></pre>
+
+    <h4>Step 2: Configure Kawach Helm Values</h4>
+    <pre><code># values-custom.yaml
+enterprise:
+  integration:
+    entra:
+      enabled: true
+      tenantId: "87654321-4321-4321-4321-210987654321"
+      clientId: "12345678-1234-1234-1234-123456789abc"
+      clientSecret: ""  # Populated from K8s secret
+      scopes: ["openid", "profile", "email", "User.Read", "GroupMember.Read.All"]
+      groupsClaim: "groups"
+    tokenExchange:
+      enabled: true
+      validateIssuer: true
+      allowedIssuers:
+        - "https://login.microsoftonline.com/87654321-4321-4321-4321-210987654321/v2.0"
+
+# Create Kubernetes secret
+kubectl create secret generic kawach-entra-credentials \
+  --namespace kawach-system \
+  --from-literal=clientSecret='YOUR_ENTRA_CLIENT_SECRET'</code></pre>
+
+    <h3>CyberArk Integration (Secrets Management)</h3>
+
+    <p>For enterprises using CyberArk for secrets management, Kawach can integrate with CyberArk Conjur to retrieve database credentials, API keys, and encryption keys at runtime.</p>
+
+    <h4>Step 1: Configure CyberArk Conjur Access</h4>
+    <pre><code># Install Conjur Kubernetes Authenticator
+kubectl apply -f https://raw.githubusercontent.com/cyberark/conjur-authn-k8s-client/master/deploy/conjur-authenticator.yaml
+
+# Configure Conjur policy
+# conjur-policy.yml:
+- !host
+  id: kawach-system/kawach-gateway
+  annotations:
+    kubernetes: true
+
+- !permit
+  role: !host kawach-system/kawach-gateway
+  privilege: [ read, execute ]
+  resource: !variable db/postgresql/password
+
+- !permit
+  role: !host kawach-system/kawach-gateway
+  privilege: [ read, execute ]
+  resource: !variable api/okta/client_secret</code></pre>
+
+    <h4>Step 2: Configure Kawach to Use Conjur Secrets</h4>
+    <pre><code># values-custom.yaml
+global:
+  secretsProvider: "cyberark-conjur"
+
+secretsProvider:
+  cyberark:
+    enabled: true
+    appliance_url: "https://conjur.company.com"
+    account: "production"
+    authn_login: "host/kawach-system/kawach-gateway"
+
+databases:
+  postgresql:
+    passwordSecretRef:
+      provider: "cyberark"
+      path: "db/postgresql/password"
+
+enterprise:
+  integration:
+    okta:
+      enabled: true
+      domain: "company.okta.com"
+      clientId: "0oa1234567890abcdef"
+      clientSecretRef:
+        provider: "cyberark"
+        path: "api/okta/client_secret"</code></pre>
+
+    <h2>🚀 Migration Strategies</h2>
+
+    <h3>Zero-Downtime Migration Patterns</h3>
+
+    <h4>Pattern 1: Parallel Run (Recommended for Low-Risk Migration)</h4>
+
+    <svg width="1000" height="350" xmlns="http://www.w3.org/2000/svg">
+        <!-- Phase 1: Existing System -->
+        <rect x="50" y="50" width="200" height="80" fill="#607D8B" stroke="#37474f" rx="5"/>
+        <text x="150" y="85" text-anchor="middle" fill="white" font-weight="bold">Existing IAM</text>
+        <text x="150" y="105" text-anchor="middle" fill="white" font-size="12">100% Traffic</text>
+
+        <!-- Phase 2: Parallel Run -->
+        <rect x="350" y="20" width="200" height="80" fill="#607D8B" stroke="#37474f" rx="5"/>
+        <text x="450" y="55" text-anchor="middle" fill="white" font-weight="bold">Existing IAM</text>
+        <text x="450" y="75" text-anchor="middle" fill="white" font-size="12">100% Traffic</text>
+
+        <rect x="350" y="120" width="200" height="80" fill="#2196F3" stroke="#1565c0" rx="5"/>
+        <text x="450" y="155" text-anchor="middle" fill="white" font-weight="bold">Kawach</text>
+        <text x="450" y="175" text-anchor="middle" fill="white" font-size="12">0% Traffic (Shadow)</text>
+
+        <!-- Phase 3: Gradual Cutover -->
+        <rect x="650" y="20" width="200" height="80" fill="#607D8B" stroke="#37474f" rx="5"/>
+        <text x="750" y="55" text-anchor="middle" fill="white" font-weight="bold">Existing IAM</text>
+        <text x="750" y="75" text-anchor="middle" fill="white" font-size="12">20% Traffic</text>
+
+        <rect x="650" y="120" width="200" height="80" fill="#2196F3" stroke="#1565c0" rx="5"/>
+        <text x="750" y="155" text-anchor="middle" fill="white" font-weight="bold">Kawach</text>
+        <text x="750" y="175" text-anchor="middle" fill="white" font-size="12">80% Traffic</text>
+
+        <!-- Arrows -->
+        <path d="M 250 90 L 350 60" stroke="#999" stroke-width="2" marker-end="url(#arrowhead)"/>
+        <path d="M 550 60 L 650 60" stroke="#999" stroke-width="2" marker-end="url(#arrowhead)"/>
+        <path d="M 550 160 L 650 160" stroke="#999" stroke-width="2" marker-end="url(#arrowhead)"/>
+
+        <!-- Labels -->
+        <text x="150" y="160" fill="#fbbf24" font-size="13" font-weight="bold">Week 0</text>
+        <text x="450" y="230" fill="#fbbf24" font-size="13" font-weight="bold">Week 1-4</text>
+        <text x="450" y="250" fill="white" font-size="11">(Shadow mode)</text>
+        <text x="750" y="230" fill="#fbbf24" font-size="13" font-weight="bold">Week 5-8</text>
+        <text x="750" y="250" fill="white" font-size="11">(Gradual rollout)</text>
+
+        <defs>
+            <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                <polygon points="0 0, 10 3, 0 6" fill="#999"/>
+            </marker>
+        </defs>
+    </svg>
+
+    <h4>Migration Steps</h4>
+    <ol>
+        <li><strong>Week 0 - Preparation:</strong>
+            <ul>
+                <li>Deploy Kawach in staging environment</li>
+                <li>Configure Okta/Entra integration</li>
+                <li>Run integration tests (all services healthy)</li>
+                <li>Train operations team on Kawach dashboards</li>
+            </ul>
+        </li>
+        <li><strong>Week 1-2 - Shadow Mode:</strong>
+            <ul>
+                <li>Deploy Kawach to production (0% traffic)</li>
+                <li>Configure token exchange with existing IAM</li>
+                <li>All requests go to existing system, Kawach observes only</li>
+                <li>Compare Kawach decisions vs. existing system (no enforcement)</li>
+                <li>Fix any policy mismatches</li>
+            </ul>
+        </li>
+        <li><strong>Week 3-4 - Validation:</strong>
+            <ul>
+                <li>Enable Kawach for 5% of non-production traffic</li>
+                <li>Monitor error rates, latency, false positives</li>
+                <li>Tune ML models and policies based on real traffic</li>
+                <li>Achieve 99.9% accuracy vs. existing system</li>
+            </ul>
+        </li>
+        <li><strong>Week 5-6 - Gradual Rollout:</strong>
+            <ul>
+                <li>20% production traffic → Kawach</li>
+                <li>Monitor for 7 days, rollback if issues detected</li>
+                <li>50% production traffic → Kawach</li>
+                <li>Monitor for 7 days</li>
+            </ul>
+        </li>
+        <li><strong>Week 7-8 - Full Cutover:</strong>
+            <ul>
+                <li>80% production traffic → Kawach</li>
+                <li>100% production traffic → Kawach</li>
+                <li>Keep existing IAM running for emergency rollback</li>
+                <li>Decommission existing system after 30 days of stable operation</li>
+            </ul>
+        </li>
+    </ol>
+
+    <h4>Pattern 2: Blue-Green Deployment (Recommended for High-Risk Migration)</h4>
+
+    <pre><code># Step 1: Deploy Kawach (Green Environment)
+helm install kawach-green kawach/kawach \
+  --namespace kawach-green \
+  --values values-production.yaml \
+  --set global.domain=kawach-green.company.com
+
+# Step 2: Run smoke tests on Green
+curl https://kawach-green.company.com/health
+kubectl run test-pod --image=curlimages/curl -it --rm -- \
+  curl -X POST https://kawach-green.company.com/v1/token-exchange \
+  -H "Content-Type: application/json" \
+  -d '{...}'
+
+# Step 3: Switch DNS from Blue to Green (zero downtime)
+# Update DNS record:
+# kawach.company.com → kawach-green.company.com (load balancer)
+
+# Step 4: Monitor Green environment for 24 hours
+# If issues detected, switch DNS back to Blue
+
+# Step 5: Decommission Blue environment after 7 days of stable Green
+helm uninstall kawach-blue --namespace kawach-blue
+kubectl delete namespace kawach-blue</code></pre>
+
+    <h3>Rollback Procedures</h3>
+
+    <h4>Helm Rollback (Fastest - &lt;2 minutes)</h4>
+    <pre><code># List Helm releases
+helm history kawach -n kawach-system
+
+# Rollback to previous version
+helm rollback kawach -n kawach-system
+# OR rollback to specific revision
+helm rollback kawach 3 -n kawach-system
+
+# Verify rollback
+kubectl get pods -n kawach-system
+helm status kawach -n kawach-system</code></pre>
+
+    <h4>DNS Rollback (Blue-Green - &lt;5 minutes)</h4>
+    <pre><code># Switch DNS back to old environment
+# Update Route 53 / Azure DNS / Cloud DNS:
+# kawach.company.com → old-iam.company.com
+
+# Wait for DNS propagation (TTL: 60 seconds)
+# Verify with:
+nslookup kawach.company.com
+
+# Monitor old environment for stability
+kubectl get pods -n old-iam-system</code></pre>
+
+    <h4>Database Rollback (If Migration Includes Schema Changes)</h4>
+    <pre><code># Restore PostgreSQL from backup
+# Step 1: Stop Kawach services
+kubectl scale deployment kawach-gateway --replicas=0 -n kawach-system
+
+# Step 2: Restore database from snapshot (15-min RTO)
+aws rds restore-db-instance-from-db-snapshot \
+  --db-instance-identifier kawach-db-restored \
+  --db-snapshot-identifier kawach-db-snapshot-pre-migration
+
+# Step 3: Update Kawach to use restored database
+kubectl set env deployment/kawach-gateway \
+  DATABASE_HOST=kawach-db-restored.abc123.us-west-2.rds.amazonaws.com \
+  -n kawach-system
+
+# Step 4: Restart Kawach services
+kubectl scale deployment kawach-gateway --replicas=3 -n kawach-system
+
+# Verify database connectivity
+kubectl logs deployment/kawach-gateway -n kawach-system | grep "Database connected"</code></pre>
+
+    <h2>✅ Production Checklist</h2>
+
+    <h3>Pre-Deployment (2 weeks before Go-Live)</h3>
+    <ul>
+        <li><input type="checkbox" disabled> Kubernetes cluster provisioned (version 1.24+, 5+ nodes)</li>
+        <li><input type="checkbox" disabled> Storage classes configured (gp3/Premium SSD/pd-ssd)</li>
+        <li><input type="checkbox" disabled> Load balancer and ingress controller installed</li>
+        <li><input type="checkbox" disabled> Cert-manager installed with Let's Encrypt ClusterIssuer</li>
+        <li><input type="checkbox" disabled> DNS records created (A/CNAME pointing to load balancer)</li>
+        <li><input type="checkbox" disabled> Okta/Entra application registered, client credentials obtained</li>
+        <li><input type="checkbox" disabled> Kubernetes secrets created for sensitive data</li>
+        <li><input type="checkbox" disabled> Backup strategy defined (S3/GCS/Azure Blob buckets created)</li>
+        <li><input type="checkbox" disabled> Observability stack configured (Prometheus, Grafana, Jaeger)</li>
+        <li><input type="checkbox" disabled> Runbooks created for common incidents (DB failover, pod restart)</li>
+    </ul>
+
+    <h3>Deployment Day</h3>
+    <ul>
+        <li><input type="checkbox" disabled> Helm values files reviewed and validated</li>
+        <li><input type="checkbox" disabled> <code>helm install</code> executed with <code>--wait --timeout 15m</code></li>
+        <li><input type="checkbox" disabled> All pods running (<code>kubectl get pods -n kawach-system</code>)</li>
+        <li><input type="checkbox" disabled> Health endpoints returning 200 OK</li>
+        <li><input type="checkbox" disabled> Database connectivity verified (PostgreSQL, Redis, Elasticsearch, Neo4j)</li>
+        <li><input type="checkbox" disabled> TLS certificates issued and valid (check via browser)</li>
+        <li><input type="checkbox" disabled> Token exchange flow tested (Okta → Kawach)</li>
+        <li><input type="checkbox" disabled> Integration tests passing (Helm test suite)</li>
+        <li><input type="checkbox" disabled> Monitoring dashboards populated with metrics</li>
+        <li><input type="checkbox" disabled> Alerts configured and tested (PagerDuty/Slack)</li>
+    </ul>
+
+    <h3>Post-Deployment (First 7 days)</h3>
+    <ul>
+        <li><input type="checkbox" disabled> Monitor error rates (&lt;0.1% target)</li>
+        <li><input type="checkbox" disabled> Monitor latency (p95 &lt;200ms, p99 &lt;500ms)</li>
+        <li><input type="checkbox" disabled> Check database replication lag (&lt;5 seconds)</li>
+        <li><input type="checkbox" disabled> Verify automated backups running daily</li>
+        <li><input type="checkbox" disabled> Test disaster recovery procedure (restore from backup)</li>
+        <li><input type="checkbox" disabled> Conduct security audit (network policies, RBAC, secrets encryption)</li>
+        <li><input type="checkbox" disabled> Train support team on incident response procedures</li>
+        <li><input type="checkbox" disabled> Document any deviations from standard deployment</li>
+        <li><input type="checkbox" disabled> Schedule post-mortem review (capture lessons learned)</li>
+    </ul>
+
+    <h3>Security Hardening</h3>
+    <ul>
+        <li><input type="checkbox" disabled> <strong>Network Policies:</strong> Deny all ingress/egress by default, allow only necessary traffic</li>
+        <li><input type="checkbox" disabled> <strong>Pod Security Standards:</strong> Enforce restricted PSS (non-root, no privilege escalation)</li>
+        <li><input type="checkbox" disabled> <strong>Secrets Encryption:</strong> Enable etcd encryption at rest (<code>EncryptionConfiguration</code>)</li>
+        <li><input type="checkbox" disabled> <strong>RBAC Least Privilege:</strong> Service accounts have minimal required permissions</li>
+        <li><input type="checkbox" disabled> <strong>Image Scanning:</strong> All container images scanned for CVEs (Trivy, Snyk)</li>
+        <li><input type="checkbox" disabled> <strong>mTLS:</strong> Internal service-to-service communication uses mutual TLS</li>
+        <li><input type="checkbox" disabled> <strong>Audit Logging:</strong> Kubernetes audit logs forwarded to SIEM (Splunk, Datadog)</li>
+        <li><input type="checkbox" disabled> <strong>HSM Integration:</strong> (Enterprise only) HSM configured for key storage (FIPS 140-2 Level 3)</li>
+    </ul>
+
+    <h3>Disaster Recovery</h3>
+    <ul>
+        <li><input type="checkbox" disabled> <strong>Backup Validation:</strong> Monthly restore tests from backups (RTO &lt;15 min)</li>
+        <li><input type="checkbox" disabled> <strong>Multi-Region:</strong> (Optional) Cross-region replication for PostgreSQL and Elasticsearch</li>
+        <li><input type="checkbox" disabled> <strong>Cluster Snapshots:</strong> Weekly etcd backups stored in S3/GCS</li>
+        <li><input type="checkbox" disabled> <strong>DR Drills:</strong> Quarterly full disaster recovery exercises</li>
+        <li><input type="checkbox" disabled> <strong>Runbook:</strong> Step-by-step DR procedure documented and tested</li>
+    </ul>
+
+    <h3>Operational Readiness</h3>
+    <ul>
+        <li><input type="checkbox" disabled> <strong>On-Call Rotation:</strong> 24/7 on-call schedule defined (PagerDuty integration)</li>
+        <li><input type="checkbox" disabled> <strong>Escalation Path:</strong> L1 → L2 → Kawach Support escalation documented</li>
+        <li><input type="checkbox" disabled> <strong>SLO/SLI Defined:</strong> 99.9% uptime, p95 &lt;200ms latency, &lt;0.1% error rate</li>
+        <li><input type="checkbox" disabled> <strong>Capacity Planning:</strong> Resource utilization monitored (CPU, memory, disk, network)</li>
+        <li><input type="checkbox" disabled> <strong>Upgrade Strategy:</strong> Monthly patching schedule, testing in staging first</li>
+        <li><input type="checkbox" disabled> <strong>Compliance:</strong> SOC 2, ISO 27001, GDPR requirements validated</li>
+    </ul>
+
+    <h2>📊 Day 2 Operations</h2>
+
+    <h3>Ongoing Maintenance Schedule</h3>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Task</th>
+                <th>Frequency</th>
+                <th>Automation Level</th>
+                <th>Procedure</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Security Patches</strong></td>
+                <td>Monthly</td>
+                <td>Semi-automated</td>
+                <td><code>helm upgrade kawach --version X.Y.Z</code> after staging validation</td>
+            </tr>
+            <tr>
+                <td><strong>Certificate Rotation</strong></td>
+                <td>Every 90 days (Let's Encrypt)</td>
+                <td>Fully automated (cert-manager)</td>
+                <td>Monitor cert-manager logs, alerts on renewal failures</td>
+            </tr>
+            <tr>
+                <td><strong>Database Backups</strong></td>
+                <td>Daily</td>
+                <td>Fully automated</td>
+                <td>Verify backup completion in S3/GCS, monthly restore tests</td>
+            </tr>
+            <tr>
+                <td><strong>ML Model Updates</strong></td>
+                <td>Monthly (embeddings), Quarterly (XGBoost)</td>
+                <td>Semi-automated</td>
+                <td>Download new models, update ConfigMap, rolling restart</td>
+            </tr>
+            <tr>
+                <td><strong>Kubernetes Upgrades</strong></td>
+                <td>Every 6 months</td>
+                <td>Manual</td>
+                <td>Blue-green cluster migration, 2-week testing period</td>
+            </tr>
+            <tr>
+                <td><strong>Log Rotation</strong></td>
+                <td>Continuous</td>
+                <td>Fully automated (Elasticsearch ILM)</td>
+                <td>Delete indices >90 days, cold storage after 7 days</td>
+            </tr>
+            <tr>
+                <td><strong>Compliance Audits</strong></td>
+                <td>Quarterly</td>
+                <td>Semi-automated</td>
+                <td>Run compliance test suite, generate audit reports</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>Monitoring & Alerting</h3>
+
+    <h4>Critical Alerts (PagerDuty P1 - Immediate Response)</h4>
+    <ul>
+        <li><strong>Service Down:</strong> Any core service (Gateway, Identity, FIDES) unavailable for >2 minutes</li>
+        <li><strong>Database Failure:</strong> PostgreSQL primary down or replication lag >60 seconds</li>
+        <li><strong>Certificate Expiry:</strong> TLS certificate expires in &lt;7 days</li>
+        <li><strong>High Error Rate:</strong> &gt;1% of requests failing (5xx errors)</li>
+        <li><strong>Security Incident:</strong> Prompt injection detected or anomalous agent behavior flagged</li>
+    </ul>
+
+    <h4>Warning Alerts (Slack/Email - Within 1 hour)</h4>
+    <ul>
+        <li><strong>High CPU/Memory:</strong> Pod CPU &gt;80% or memory &gt;90% for &gt;10 minutes</li>
+        <li><strong>Disk Space:</strong> Persistent volume &gt;85% full</li>
+        <li><strong>Backup Failures:</strong> Database backup job failed</li>
+        <li><strong>ML Model Drift:</strong> Accuracy dropped below 95% (weekly check)</li>
+        <li><strong>HPA Max Replicas:</strong> Autoscaler reached maximum replicas (capacity issue)</li>
+    </ul>
+
+        </div><!-- End legacy standalone deployment content -->
+    </details><!-- End legacy collapsible section -->
+
+    <!-- SUMMARY: PLUGIN-FIRST BENEFITS -->
+    <h2 id="summary">📊 Summary: Plugin-First Strategic Benefits</h2>
+
+    <div class="success-box">
+        <p><strong>FIDES-FIRST Pivot Outcomes:</strong> Transitioning from standalone infrastructure to marketplace plugins delivers transformative benefits across deployment speed, cost, and compliance.</p>
+    </div>
+
+    <h3>Key Metrics: Plugin vs. Standalone</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Metric</th>
+                <th>Standalone (Legacy)</th>
+                <th>Plugin (FIDES-FIRST)</th>
+                <th>Improvement</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Installation Time</strong></td>
+                <td>2-4 weeks (Kubernetes setup)</td>
+                <td>&lt;30 min (Okta) / &lt;1 hour (Entra)</td>
+                <td><strong>97% faster</strong></td>
+            </tr>
+            <tr>
+                <td><strong>Time to Production</strong></td>
+                <td>12+ months (pilot → enterprise)</td>
+                <td>8 weeks (pilot → enterprise)</td>
+                <td><strong>83% faster</strong></td>
+            </tr>
+            <tr>
+                <td><strong>Infrastructure Cost</strong></td>
+                <td>$225,000/year (EKS, RDS, monitoring)</td>
+                <td>$8,000/year (minimal maintenance)</td>
+                <td><strong>96% reduction</strong></td>
+            </tr>
+            <tr>
+                <td><strong>SOC 2 Compliance</strong></td>
+                <td>18 months (6-month audit + 12-month testing)</td>
+                <td>Day 1 (inherited from Okta/Microsoft)</td>
+                <td><strong>18 months saved</strong></td>
+            </tr>
+            <tr>
+                <td><strong>Integration Points</strong></td>
+                <td>20+ (LDAP, SAML, API gateways, K8s, HSM, etc.)</td>
+                <td>5 (Okta Workflows, AI APIs, data sources, SIEM, MCP)</td>
+                <td><strong>75% reduction</strong></td>
+            </tr>
+            <tr>
+                <td><strong>Uptime SLA</strong></td>
+                <td>99.9% (self-managed, single-region)</td>
+                <td>99.99% (Okta/Microsoft global HA)</td>
+                <td><strong>10× higher availability</strong></td>
+            </tr>
+            <tr>
+                <td><strong>Platform Engineering Effort</strong></td>
+                <td>1 FTE × 50% allocation (ongoing operations)</td>
+                <td>5 hours/year (policy updates only)</td>
+                <td><strong>99% reduction</strong></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>Strategic Recommendations</h3>
+
+    <div class="success-box">
+        <h4 style="margin-top: 0; color: var(--success);">✅ Recommended Path: Okta/Microsoft Plugin</h4>
+        <p><strong>For 90% of enterprises:</strong> Deploy Kawach as an Okta Marketplace plugin or Microsoft Entra extension. Inherit Day 1 compliance, eliminate infrastructure management, and achieve production readiness in 8 weeks.</p>
+        <p><strong>Best for:</strong> Enterprises already using Okta Workforce Identity Cloud or Microsoft Entra ID (estimated 85% of Fortune 1000 companies).</p>
+    </div>
+
+    <div class="warning-box">
+        <h4 style="margin-top: 0; color: var(--warning);">⚠️ Fallback Path: Self-Hosted Docker Compose</h4>
+        <p><strong>For 10% of enterprises:</strong> Deploy self-hosted Docker Compose for air-gapped networks, government/defense environments, or regulatory data residency requirements.</p>
+        <p><strong>Best for:</strong> Organizations with NO cloud IAM (rare), strict on-premises mandates (China Cybersecurity Law, EU GDPR data localization), or DoD/intelligence agencies.</p>
+        <p><strong>Trade-offs:</strong> Manual compliance audits (18 months for SOC 2), infrastructure management overhead (1 FTE), higher costs ($225K/year vs. $8K/year).</p>
+    </div>
+
+    <h3>Migration Path for Existing Customers</h3>
+    <div class="info-box">
+        <p><strong>Already deployed standalone Kawach?</strong> Follow the <a href="#migration-guide">Migration Guide</a> to transition to Okta/Microsoft plugin in 1-2 hours with zero downtime. Achieve 96% cost savings, eliminate infrastructure management, and inherit Day 1 compliance.</p>
+    </div>
+
+    <footer style="margin-top: 4rem; padding-top: 2rem; border-top: 2px solid var(--border); text-align: center;">
+        <p><strong>Enterprise Integration Guide Version:</strong> 3.0.0 (FIDES-FIRST PIVOT) | <strong>Last Updated:</strong> 2026-05-30</p>
+        <p><strong>Support:</strong> <a href="mailto:support@kawach.io" style="color: var(--info);">support@kawach.io</a> | <strong>Docs:</strong> <a href="https://docs.kawach.io" style="color: var(--info);">https://docs.kawach.io</a></p>
+        <p style="margin-top: 1rem; color: var(--text); opacity: 0.7;">
+            For plugin installation assistance, contact our integration team at <a href="mailto:integrations@kawach.io" style="color: var(--info);">integrations@kawach.io</a>
+        </p>
+        <p style="margin-top: 1rem; color: var(--success); font-weight: bold;">
+            🚀 FIDES-FIRST: From 12 months to 8 weeks. From $225K/year to $8K/year. From complex to simple.
+        </p>
+    </footer>
+
+</body>
+</html>
