@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kawach Phase 1 MVP - DAG Execution Plan</title>
+    <style>
+        :root {
+            --bg-primary: #0d1117;
+            --bg-secondary: #161b22;
+            --text-primary: #c9d1d9;
+            --text-secondary: #8b949e;
+            --border: #30363d;
+            --critical: #f85149;
+            --high: #ff7b72;
+            --medium: #ffa657;
+            --low: #56d364;
+            --success: #3fb950;
+            --info: #58a6ff;
+        }
+        
+        @media (prefers-color-scheme: dark) {
+            body {
+                background-color: var(--bg-primary);
+                color: var(--text-primary);
+            }
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 2rem;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            color: var(--info);
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 0.5rem;
+        }
+        
+        h2 {
+            color: var(--success);
+            margin-top: 2rem;
+        }
+        
+        .alert {
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 6px;
+            border-left: 4px solid var(--info);
+            background-color: var(--bg-secondary);
+        }
+        
+        .alert-critical {
+            border-left-color: var(--critical);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+            background-color: var(--bg-secondary);
+        }
+        
+        th, td {
+            padding: 0.75rem;
+            text-align: left;
+            border: 1px solid var(--border);
+        }
+        
+        th {
+            background-color: #1c2128;
+            font-weight: 600;
+        }
+        
+        .priority-critical { color: var(--critical); font-weight: bold; }
+        .priority-high { color: var(--high); }
+        .priority-medium { color: var(--medium); }
+        .priority-low { color: var(--low); }
+        
+        .phase {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+        }
+        
+        .phase h3 {
+            margin-top: 0;
+            color: var(--info);
+        }
+        
+        ul {
+            line-height: 1.8;
+        }
+        
+        code {
+            background-color: #1c2128;
+            padding: 0.2rem 0.4rem;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+        
+        .svg-container {
+            background-color: var(--bg-secondary);
+            padding: 2rem;
+            border-radius: 6px;
+            margin: 2rem 0;
+            overflow-x: auto;
+        }
+        
+        svg {
+            max-width: 100%;
+            height: auto;
+        }
+        
+        .legend {
+            display: flex;
+            gap: 2rem;
+            flex-wrap: wrap;
+            margin: 1rem 0;
+            padding: 1rem;
+            background-color: var(--bg-secondary);
+            border-radius: 6px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .legend-box {
+            width: 20px;
+            height: 20px;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 Kawach Phase 1 MVP - DAG Execution Plan</h1>
+        
+        <div class="alert">
+            <p><strong>Project:</strong> Kawach MCP-Native IAM Platform</p>
+            <p><strong>Phase:</strong> Phase 1 MVP Implementation</p>
+            <p><strong>Total Tasks:</strong> 37 tasks across 5 phases</p>
+            <p><strong>Estimated Duration:</strong> 83.5 hours (10-11 working days)</p>
+            <p><strong>Branch:</strong> <code>feature/phase1-mvp-implementation</code></p>
+        </div>
+
+        <h2>📊 Execution Overview</h2>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>Phase</th>
+                    <th>Week</th>
+                    <th>Tasks</th>
+                    <th>Hours</th>
+                    <th>Parallel Groups</th>
+                    <th>Dependencies</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Database Schema</strong></td>
+                    <td>1-2</td>
+                    <td>6</td>
+                    <td>8h</td>
+                    <td>4 + 1 + 1</td>
+                    <td>None → Linear</td>
+                </tr>
+                <tr>
+                    <td><strong>FIDES Policies</strong></td>
+                    <td>2-3</td>
+                    <td>6</td>
+                    <td>12h</td>
+                    <td>1 + 2 + 1 + 1 + 1</td>
+                    <td>Sequential chain</td>
+                </tr>
+                <tr>
+                    <td><strong>MCP Gateway</strong></td>
+                    <td>3-5</td>
+                    <td>12</td>
+                    <td>34h</td>
+                    <td>2 + 3 + 3 + 2 + 2</td>
+                    <td>Complex dependencies</td>
+                </tr>
+                <tr>
+                    <td><strong>Integration & Docker</strong></td>
+                    <td>5-6</td>
+                    <td>8</td>
+                    <td>18.5h</td>
+                    <td>2 + 1 + 3 + 1</td>
+                    <td>Gateway → Integration</td>
+                </tr>
+                <tr>
+                    <td><strong>Documentation</strong></td>
+                    <td>6-7</td>
+                    <td>5</td>
+                    <td>11h</td>
+                    <td>4 + 1</td>
+                    <td>All previous complete</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2>🔄 DAG Visualization - Critical Path</h2>
+
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-box" style="background-color: #f85149;"></div>
+                <span>Critical Path (Blocking)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-box" style="background-color: #58a6ff;"></div>
+                <span>Parallel Execution Possible</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-box" style="background-color: #56d364;"></div>
+                <span>Can Start Immediately</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-box" style="background-color: #ffa657;"></div>
+                <span>Documentation/Polish</span>
+            </div>
+        </div>
+
+        <div class="svg-container">
+            <svg width="1200" height="800" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800">
+                <!-- Define arrow markers -->
+                <defs>
+                    <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                        <polygon points="0 0, 10 3, 0 6" fill="#8b949e"/>
+                    </marker>
+                    <marker id="arrowhead-critical" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                        <polygon points="0 0, 10 3, 0 6" fill="#f85149"/>
+                    </marker>
+                </defs>
+
+                <!-- PHASE 1: Database Schema (Week 1-2) -->
+                <text x="50" y="30" fill="#58a6ff" font-weight="bold" font-size="16">PHASE 1: Database Schema (8h)</text>
+
+                <!-- Batch 1: Independent migrations (Parallel) -->
+                <rect x="50" y="50" width="180" height="60" fill="#56d364" stroke="#2e7d32" rx="5"/>
+                <text x="140" y="75" text-anchor="middle" fill="white" font-weight="bold">DB-001</text>
+                <text x="140" y="95" text-anchor="middle" fill="white" font-size="12">init.sql (2h)</text>
+
+                <rect x="250" y="50" width="180" height="60" fill="#56d364" stroke="#2e7d32" rx="5"/>
+                <text x="340" y="75" text-anchor="middle" fill="white" font-weight="bold">DB-002</text>
+                <text x="340" y="95" text-anchor="middle" fill="white" font-size="12">agents (1h)</text>
+
+                <rect x="450" y="50" width="180" height="60" fill="#56d364" stroke="#2e7d32" rx="5"/>
+                <text x="540" y="75" text-anchor="middle" fill="white" font-weight="bold">DB-003</text>
+                <text x="540" y="95" text-anchor="middle" fill="white" font-size="12">policies (1h)</text>
+
+                <rect x="650" y="50" width="180" height="60" fill="#56d364" stroke="#2e7d32" rx="5"/>
+                <text x="740" y="75" text-anchor="middle" fill="white" font-weight="bold">DB-004</text>
+                <text x="740" y="95" text-anchor="middle" fill="white" font-size="12">audit_log (1h)</text>
+
+                <!-- Batch 2: Seed data (depends on all migrations) -->
+                <rect x="250" y="150" width="180" height="60" fill="#58a6ff" stroke="#1565c0" rx="5"/>
+                <text x="340" y="175" text-anchor="middle" fill="white" font-weight="bold">DB-005</text>
+                <text x="340" y="195" text-anchor="middle" fill="white" font-size="12">seed data (2h)</text>
+
+                <!-- Batch 3: Testing -->
+                <rect x="450" y="150" width="180" height="60" fill="#f85149" stroke="#c62828" rx="5"/>
+                <text x="540" y="175" text-anchor="middle" fill="white" font-weight="bold">DB-006</text>
+                <text x="540" y="195" text-anchor="middle" fill="white" font-size="12">test migrations (1h)</text>
+
+                <!-- Arrows for DB phase -->
+                <path d="M 140 110 L 280 150" stroke="#8b949e" stroke-width="2" marker-end="url(#arrowhead)"/>
+                <path d="M 340 110 L 340 150" stroke="#f85149" stroke-width="3" marker-end="url(#arrowhead-critical)"/>
+                <path d="M 540 110 L 380 150" stroke="#8b949e" stroke-width="2" marker-end="url(#arrowhead)"/>
+                <path d="M 740 110 L 590 150" stroke="#8b949e" stroke-width="2" marker-end="url(#arrowhead)"/>
+                <path d="M 430 180 L 450 180" stroke="#f85149" stroke-width="3" marker-end="url(#arrowhead-critical)"/>
+
+                <!-- PHASE 2: FIDES Policies (Week 2-3) -->
+                <text x="50" y="260" fill="#58a6ff" font-weight="bold" font-size="16">PHASE 2: FIDES Policies (12h)</text>
+
+                <rect x="50" y="280" width="180" height="60" fill="#f85149" stroke="#c62828" rx="5"/>
+                <text x="140" y="305" text-anchor="middle" fill="white" font-weight="bold">OPA-001</text>
+                <text x="140" y="325" text-anchor="middle" fill="white" font-size="12">base.rego (3h)</text>
+
+                <rect x="250" y="280" width="180" height="60" fill="#58a6ff" stroke="#1565c0" rx="5"/>
+                <text x="340" y="305" text-anchor="middle" fill="white" font-weight="bold">OPA-002</text>
+                <text x="340" y="325" text-anchor="middle" fill="white" font-size="12">security_labels (2h)</text>
+
+                <rect x="450" y="280" width="180" height="60" fill="#58a6ff" stroke="#1565c0" rx="5"/>
+                <text x="540" y="305" text-anchor="middle" fill="white" font-weight="bold">OPA-003</text>
+                <text x="540" y="325" text-anchor="middle" fill="white" font-size="12">flow_control (2h)</text>
+
+                <rect x="250" y="380" width="180" height="60" fill="#f85149" stroke="#c62828" rx="5"/>
+                <text x="340" y="405" text-anchor="middle" fill="white" font-weight="bold">OPA-004</text>
+                <text x="340" y="425" text-anchor="middle" fill="white" font-size="12">tests (2h)</text>
+
+                <rect x="450" y="380" width="180" height="60" fill="#f85149" stroke="#c62828" rx="5"/>
+                <text x="540" y="405" text-anchor="middle" fill="white" font-weight="bold">OPA-005</text>
+                <text x="540" y="425" text-anchor="middle" fill="white" font-size="12">HTTP API test (1h)</text>
+
+                <rect x="650" y="380" width="180" height="60" fill="#ffa657" stroke="#f57f17" rx="5"/>
+                <text x="740" y="405" text-anchor="middle" fill="black" font-weight="bold">OPA-006</text>
+                <text x="740" y="425" text-anchor="middle" fill="black" font-size="12">docs (2h)</text>
+
+                <!-- Arrows for OPA phase -->
+                <path d="M 230 310 L 250 310" stroke="#f85149" stroke-width="3" marker-end="url(#arrowhead-critical)"/>
+                <path d="M 230 310 L 240 290 L 450 300" stroke="#f85149" stroke-width="3" marker-end="url(#arrowhead-critical)"/>
+                <path d="M 340 340 L 340 380" stroke="#f85149" stroke-width="3" marker-end="url(#arrowhead-critical)"/>
+                <path d="M 540 340 L 540 380" stroke="#f85149" stroke-width="3" marker-end="url(#arrowhead-critical)"/>
+                <path d="M 430 410 L 450 410" stroke="#f85149" stroke-width="3" marker-end="url(#arrowhead-critical)"/>
+                <path d="M 630 410 L 650 410" stroke="#8b949e" stroke-width="2" marker-end="url(#arrowhead)"/>
+
+                <!-- PHASE 3: MCP Gateway (Week 3-5) - Critical Path -->
+                <text x="50" y="490" fill="#58a6ff" font-weight="bold" font-size="16">PHASE 3: MCP Gateway (34h) - CRITICAL PATH</text>
+
+                <!-- Batch 1: Setup -->
+                <rect x="50" y="510" width="160" height="60" fill="#56d364" stroke="#2e7d32" rx="5"/>
+                <text x="130" y="535" text-anchor="middle" fill="white" font-weight="bold">GW-001</text>
+                <text x="130" y="555" text-anchor="middle" fill="white" font-size="11">go mod init (1h)</text>
+
+                <rect x="230" y="510" width="160" height="60" fill="#f85149" stroke="#c62828" rx="5"/>
+                <text x="310" y="535" text-anchor="middle" fill="white" font-weight="bold">GW-002</text>
+                <text x="310" y="555" text-anchor="middle" fill="white" font-size="11">structure (1h)</text>
+
+                <!-- Batch 2: Core components (parallel after structure) -->
+                <rect x="50" y="600" width="160" height="60" fill="#f85149" stroke="#c62828" rx="5"/>
+                <text x="130" y="625" text-anchor="middle" fill="white" font-weight="bold">GW-003</text>
+                <text x="130" y="645" text-anchor="middle" fill="white" font-size="11">HTTP server (3h)</text>
+
+                <rect x="230" y="600" width="160" height="60" fill="#f85149" stroke="#c62828" rx="5"/>
+                <text x="310" y="625" text-anchor="middle" fill="white" font-weight="bold">GW-004</text>
+                <text x="310" y="645" text-anchor="middle" fill="white" font-size="11">DB conn (2h)</text>
+
+                <rect x="410" y="600" width="160" height="60" fill="#58a6ff" stroke="#1565c0" rx="5"/>
+                <text x="490" y="625" text-anchor="middle" fill="white" font-weight="bold">GW-005</text>
+                <text x="490" y="645" text-anchor="middle" fill="white" font-size="11">Redis (2h)</text>
+
+                <!-- Batch 3: Middleware & clients -->
+                <rect x="50" y="690" width="160" height="60" fill="#f85149" stroke="#c62828" rx="5"/>
+                <text x="130" y="715" text-anchor="middle" fill="white" font-weight="bold">GW-006</text>
+                <text x="130" y="735" text-anchor="middle" fill="white" font-size="11">JWT auth (4h)</text>
+
+                <rect x="230" y="690" width="160" height="60" fill="#f85149" stroke="#c62828" rx="5"/>
+                <text x="310" y="715" text-anchor="middle" fill="white" font-weight="bold">GW-007</text>
+                <text x="310" y="735" text-anchor="middle" fill="white" font-size="11">OPA client (3h)</text>
+
+                <rect x="410" y="690" width="160" height="60" fill="#58a6ff" stroke="#1565c0" rx="5"/>
+                <text x="490" y="715" text-anchor="middle" fill="white" font-weight="bold">GW-008</text>
+                <text x="490" y="735" text-anchor="middle" fill="white" font-size="11">health (1h)</text>
+
+                <!-- Arrows for Gateway Phase 1-3 -->
+                <path d="M 210 540 L 230 540" stroke="#f85149" stroke-width="3" marker-end="url(#arrowhead-critical)"/>
+                <path d="M 310 570 L 130 600" stroke="#f85149" stroke-width="3" marker-end="url(#arrowhead-critical)"/>
+                <path d="M 310 570 L 310 600" stroke="#f85149" stroke-width="3" marker-end="url(#arrowhead-critical)"/>
+                <path d="M 310 570 L 490 600" stroke="#8b949e" stroke-width="2" marker-end="url(#arrowhead)"/>
+                <path d="M 130 660 L 130 690" stroke="#f85149" stroke-width="3" marker-end="url(#arrowhead-critical)"/>
+                <path d="M 310 660 L 310 690" stroke="#f85149" stroke-width="3" marker-end="url(#arrowhead-critical)"/>
+                <path d="M 210 630 L 410 710" stroke="#8b949e" stroke-width="2" marker-end="url(#arrowhead)"/>
+
+            </svg>
+        </div>
+
+        <h2>⚡ Critical Path Analysis</h2>
+
+        <div class="alert alert-critical">
+            <h3>🔴 CRITICAL PATH (Sequential Dependencies - 51h total)</h3>
+            <p>These tasks MUST be completed in order and cannot be parallelized:</p>
+            <ol>
+                <li><strong>DB-001 → DB-006:</strong> Database schema creation and validation (8h)</li>
+                <li><strong>OPA-001 → OPA-005:</strong> FIDES policy development and testing (10h)</li>
+                <li><strong>GW-001 → GW-002 → GW-003 → GW-004 → GW-006 → GW-007 → GW-009:</strong> Gateway core implementation (20h)</li>
+                <li><strong>GW-011 → GW-012:</strong> Testing to 80% coverage (10h)</li>
+                <li><strong>INT-001 → INT-004 → INT-008:</strong> Integration validation (3h)</li>
+            </ol>
+            <p><strong>Total Critical Path Duration:</strong> ~51 hours (6-7 working days if sequential)</p>
+        </div>
+
+        <div class="phase">
+            <h3>✅ Parallelization Opportunities (32.5h can be parallelized)</h3>
+
+            <h4>Batch 1: Database Migrations (4 tasks in parallel - 2h)</h4>
+            <ul>
+                <li>DB-001, DB-002, DB-003, DB-004 can all run simultaneously</li>
+                <li>All are independent schema definitions</li>
+                <li><strong>Time saved:</strong> 3 hours (5h → 2h)</li>
+            </ul>
+
+            <h4>Batch 2: OPA Policies (2 tasks in parallel - 2h)</h4>
+            <ul>
+                <li>OPA-002 and OPA-003 can run after OPA-001 completes</li>
+                <li>Both extend base.rego independently</li>
+                <li><strong>Time saved:</strong> 2 hours (4h → 2h)</li>
+            </ul>
+
+            <h4>Batch 3: Gateway Connections (3 tasks in parallel - 3h)</h4>
+            <ul>
+                <li>GW-003, GW-004, GW-005 can run after GW-002</li>
+                <li>HTTP server, DB, and Redis connections are independent</li>
+                <li><strong>Time saved:</strong> 4 hours (7h → 3h)</li>
+            </ul>
+
+            <h4>Batch 4: Gateway Middleware (2 tasks in parallel - 4h)</h4>
+            <ul>
+                <li>GW-007 (OPA client) and GW-008 (health) after dependencies</li>
+                <li>Can develop simultaneously</li>
+                <li><strong>Time saved:</strong> 1 hour (4h → 4h with overlap)</li>
+            </ul>
+
+            <h4>Batch 5: Integration Tests (3 tasks in parallel - 4h)</h4>
+            <ul>
+                <li>INT-005, INT-006, INT-007 can run simultaneously after INT-004</li>
+                <li>Different test suites</li>
+                <li><strong>Time saved:</strong> 7 hours (11h → 4h)</li>
+            </ul>
+
+            <h4>Batch 6: Documentation (4 tasks in parallel - 3h)</h4>
+            <ul>
+                <li>DOC-001, DOC-002, DOC-003, DOC-004 are independent</li>
+                <li>Can be written simultaneously</li>
+                <li><strong>Time saved:</strong> 5 hours (8h → 3h)</li>
+            </ul>
+
+            <p><strong>Total parallelization savings:</strong> ~22 hours</p>
+            <p><strong>Optimized timeline:</strong> 83.5h → ~61.5h (7-8 working days with 2-3 developers)</p>
+        </div>
+
+        <h2>📋 Detailed Task Breakdown by Phase</h2>
+
+        <div class="phase">
+            <h3>Phase 1: Database Schema (8h - Week 1-2)</h3>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Task ID</th>
+                        <th>Description</th>
+                        <th>Priority</th>
+                        <th>Time</th>
+                        <th>Dependencies</th>
+                        <th>Parallel Group</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>DB-001</code></td>
+                        <td>Create infrastructure/database/init.sql</td>
+                        <td class="priority-high">🔴 High</td>
+                        <td>2h</td>
+                        <td>None</td>
+                        <td>Batch 1</td>
+                    </tr>
+                    <tr>
+                        <td><code>DB-002</code></td>
+                        <td>Create migration 001_create_agents.sql</td>
+                        <td class="priority-high">🔴 High</td>
+                        <td>1h</td>
+                        <td>None</td>
+                        <td>Batch 1</td>
+                    </tr>
+                    <tr>
+                        <td><code>DB-003</code></td>
+                        <td>Create migration 002_create_policies.sql</td>
+                        <td class="priority-high">🔴 High</td>
+                        <td>1h</td>
+                        <td>None</td>
+                        <td>Batch 1</td>
+                    </tr>
+                    <tr>
+                        <td><code>DB-004</code></td>
+                        <td>Create migration 003_create_audit_log.sql</td>
+                        <td class="priority-high">🔴 High</td>
+                        <td>1h</td>
+                        <td>None</td>
+                        <td>Batch 1</td>
+                    </tr>
+                    <tr>
+                        <td><code>DB-005</code></td>
+                        <td>Create seed data script for development</td>
+                        <td class="priority-medium">🟡 Medium</td>
+                        <td>2h</td>
+                        <td>DB-001-004</td>
+                        <td>Batch 2</td>
+                    </tr>
+                    <tr>
+                        <td><code>DB-006</code></td>
+                        <td>Test migrations with Docker PostgreSQL</td>
+                        <td class="priority-critical">⚡ Critical</td>
+                        <td>1h</td>
+                        <td>DB-001-005</td>
+                        <td>Batch 3</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <p><strong>Execution Strategy:</strong></p>
+            <ul>
+                <li><strong>Day 1:</strong> Run DB-001, DB-002, DB-003, DB-004 in parallel (2h)</li>
+                <li><strong>Day 1:</strong> Then run DB-005 (2h)</li>
+                <li><strong>Day 2:</strong> Run DB-006 to validate (1h)</li>
+                <li><strong>Total wall time:</strong> 5 hours (vs 8h sequential)</li>
+            </ul>
+        </div>
+
+        <div class="phase">
+            <h3>Phase 2: FIDES Policy Engine (12h - Week 2-3)</h3>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Task ID</th>
+                        <th>Description</th>
+                        <th>Priority</th>
+                        <th>Time</th>
+                        <th>Dependencies</th>
+                        <th>Parallel Group</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>OPA-001</code></td>
+                        <td>Create policies/fides/base.rego (core logic)</td>
+                        <td class="priority-critical">⚡ Critical</td>
+                        <td>3h</td>
+                        <td>None</td>
+                        <td>Batch 1</td>
+                    </tr>
+                    <tr>
+                        <td><code>OPA-002</code></td>
+                        <td>Create security_labels.rego</td>
+                        <td class="priority-high">🔴 High</td>
+                        <td>2h</td>
+                        <td>OPA-001</td>
+                        <td>Batch 2</td>
+                    </tr>
+                    <tr>
+                        <td><code>OPA-003</code></td>
+                        <td>Create flow_control.rego</td>
+                        <td class="priority-high">🔴 High</td>
+                        <td>2h</td>
+                        <td>OPA-001</td>
+                        <td>Batch 2</td>
+                    </tr>
+                    <tr>
+                        <td><code>OPA-004</code></td>
+                        <td>Write OPA policy tests (base_test.rego)</td>
+                        <td class="priority-critical">⚡ Critical</td>
+                        <td>2h</td>
+                        <td>OPA-001-003</td>
+                        <td>Batch 3</td>
+                    </tr>
+                    <tr>
+                        <td><code>OPA-005</code></td>
+                        <td>Test policy evaluation via HTTP API</td>
+                        <td class="priority-critical">⚡ Critical</td>
+                        <td>1h</td>
+                        <td>OPA-001-004</td>
+                        <td>Batch 4</td>
+                    </tr>
+                    <tr>
+                        <td><code>OPA-006</code></td>
+                        <td>Document policy usage and examples</td>
+                        <td class="priority-medium">🟡 Medium</td>
+                        <td>2h</td>
+                        <td>OPA-001-005</td>
+                        <td>Batch 5</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <p><strong>Execution Strategy:</strong></p>
+            <ul>
+                <li><strong>Day 3:</strong> OPA-001 base policy (3h)</li>
+                <li><strong>Day 4:</strong> OPA-002 and OPA-003 in parallel (2h)</li>
+                <li><strong>Day 4:</strong> OPA-004 tests (2h)</li>
+                <li><strong>Day 5:</strong> OPA-005 HTTP API test (1h)</li>
+                <li><strong>Day 5:</strong> OPA-006 documentation (2h) - can overlap with gateway work</li>
+                <li><strong>Total wall time:</strong> 10 hours (vs 12h sequential)</li>
+            </ul>
+        </div>
+
+        <div class="phase">
+            <h3>Phase 3: MCP Gateway (34h - Week 3-5) - CRITICAL PATH</h3>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Task ID</th>
+                        <th>Description</th>
+                        <th>Priority</th>
+                        <th>Time</th>
+                        <th>Dependencies</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>GW-001</code></td>
+                        <td>Initialize Go module and dependencies</td>
+                        <td class="priority-high">🔴 High</td>
+                        <td>1h</td>
+                        <td>None</td>
+                    </tr>
+                    <tr>
+                        <td><code>GW-002</code></td>
+                        <td>Create project structure (cmd, internal, pkg)</td>
+                        <td class="priority-critical">⚡ Critical</td>
+                        <td>1h</td>
+                        <td>GW-001</td>
+                    </tr>
+                    <tr>
+                        <td><code>GW-003</code></td>
+                        <td>Implement cmd/server/main.go (HTTP server)</td>
+                        <td class="priority-critical">⚡ Critical</td>
+                        <td>3h</td>
+                        <td>GW-002</td>
+                    </tr>
+                    <tr>
+                        <td><code>GW-004</code></td>
+                        <td>Implement database connection (internal/database/db.go)</td>
+                        <td class="priority-critical">⚡ Critical</td>
+                        <td>2h</td>
+                        <td>GW-002, DB-006</td>
+                    </tr>
+                    <tr>
+                        <td><code>GW-005</code></td>
+                        <td>Implement Redis connection (internal/cache/redis.go)</td>
+                        <td class="priority-high">🔴 High</td>
+                        <td>2h</td>
+                        <td>GW-002</td>
+                    </tr>
+                    <tr>
+                        <td><code>GW-006</code></td>
+                        <td>Implement JWT auth middleware</td>
+                        <td class="priority-critical">⚡ Critical</td>
+                        <td>4h</td>
+                        <td>GW-002, GW-004</td>
+                    </tr>
+                    <tr>
+                        <td><code>GW-007</code></td>
+                        <td>Implement OPA client (internal/client/opa_client.go)</td>
+                        <td class="priority-critical">⚡ Critical</td>
+                        <td>3h</td>
+                        <td>GW-002, OPA-005</td>
+                    </tr>
+                    <tr>
+                        <td><code>GW-008</code></td>
+                        <td>Implement health check handler</td>
+                        <td class="priority-high">🔴 High</td>
+                        <td>1h</td>
+                        <td>GW-003</td>
+                    </tr>
+                    <tr>
+                        <td><code>GW-009</code></td>
+                        <td>Implement MCP request handler (core logic)</td>
+                        <td class="priority-critical">⚡ Critical</td>
+                        <td>5h</td>
+                        <td>GW-006, GW-007</td>
+                    </tr>
+                    <tr>
+                        <td><code>GW-010</code></td>
+                        <td>Add Prometheus metrics endpoint</td>
+                        <td class="priority-medium">🟡 Medium</td>
+                        <td>2h</td>
+                        <td>GW-003</td>
+                    </tr>
+                    <tr>
+                        <td><code>GW-011</code></td>
+                        <td>Write unit tests for all components</td>
+                        <td class="priority-critical">⚡ Critical</td>
+                        <td>6h</td>
+                        <td>GW-003-010</td>
+                    </tr>
+                    <tr>
+                        <td><code>GW-012</code></td>
+                        <td>Achieve 80%+ test coverage</td>
+                        <td class="priority-critical">⚡ Critical</td>
+                        <td>4h</td>
+                        <td>GW-011</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <p><strong>Execution Strategy (3-week sprint):</strong></p>
+            <ul>
+                <li><strong>Week 3 Day 1:</strong> GW-001, GW-002 setup (2h)</li>
+                <li><strong>Week 3 Day 2-3:</strong> GW-003, GW-004, GW-005 in parallel (3h wall time)</li>
+                <li><strong>Week 4 Day 1-2:</strong> GW-006 auth middleware (4h)</li>
+                <li><strong>Week 4 Day 3:</strong> GW-007 OPA client + GW-008 health (4h)</li>
+                <li><strong>Week 4 Day 4-5:</strong> GW-009 MCP handler (5h)</li>
+                <li><strong>Week 5 Day 1:</strong> GW-010 metrics (2h)</li>
+                <li><strong>Week 5 Day 2-4:</strong> GW-011 + GW-012 testing (10h)</li>
+                <li><strong>Total wall time:</strong> ~30 hours with parallelization</li>
+            </ul>
+        </div>
+
+        <div class="phase">
+            <h3>Phase 4: Integration & Docker (18.5h - Week 5-6)</h3>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Task ID</th>
+                        <th>Description</th>
+                        <th>Priority</th>
+                        <th>Time</th>
+                        <th>Dependencies</th>
+                        <th>Parallel Group</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>INT-001</code></td>
+                        <td>Create infrastructure/docker/gateway.Dockerfile</td>
+                        <td class="priority-high">🔴 High</td>
+                        <td>2h</td>
+                        <td>GW-012</td>
+                        <td>Batch 1</td>
+                    </tr>
+                    <tr>
+                        <td><code>INT-002</code></td>
+                        <td>Create .dockerignore</td>
+                        <td class="priority-medium">🟡 Medium</td>
+                        <td>0.5h</td>
+                        <td>None</td>
+                        <td>Batch 1</td>
+                    </tr>
+                    <tr>
+                        <td><code>INT-003</code></td>
+                        <td>Update docker-compose.yml with Gateway service</td>
+                        <td class="priority-high">🔴 High</td>
+                        <td>1h</td>
+                        <td>INT-001</td>
+                        <td>Batch 2</td>
+                    </tr>
+                    <tr>
+                        <td><code>INT-004</code></td>
+                        <td>Test local Docker Compose environment</td>
+                        <td class="priority-critical">⚡ Critical</td>
+                        <td>2h</td>
+                        <td>INT-001-003</td>
+                        <td>Batch 2</td>
+                    </tr>
+                    <tr>
+                        <td><code>INT-005</code></td>
+                        <td>Create tests/integration/gateway_policy_test.go</td>
+                        <td class="priority-critical">⚡ Critical</td>
+                        <td>4h</td>
+                        <td>INT-004</td>
+                        <td>Batch 3</td>
+                    </tr>
+                    <tr>
+                        <td><code>INT-006</code></td>
+                        <td>Create tests/integration/auth_flow_test.go</td>
+                        <td class="priority-high">🔴 High</td>
+                        <td>3h</td>
+                        <td>INT-004</td>
+                        <td>Batch 3</td>
+                    </tr>
+                    <tr>
+                        <td><code>INT-007</code></td>
+                        <td>Create tests/integration/fides_enforcement_test.go</td>
+                        <td class="priority-critical">⚡ Critical</td>
+                        <td>4h</td>
+                        <td>INT-004, OPA-006</td>
+                        <td>Batch 3</td>
+                    </tr>
+                    <tr>
+                        <td><code>INT-008</code></td>
+                        <td>Verify all integration test scenarios pass</td>
+                        <td class="priority-critical">⚡ Critical</td>
+                        <td>2h</td>
+                        <td>INT-005-007</td>
+                        <td>Batch 4</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <p><strong>Execution Strategy:</strong></p>
+            <ul>
+                <li><strong>Week 5 Day 5:</strong> INT-001 and INT-002 in parallel (2h)</li>
+                <li><strong>Week 6 Day 1:</strong> INT-003 docker-compose update (1h)</li>
+                <li><strong>Week 6 Day 1:</strong> INT-004 test Docker environment (2h)</li>
+                <li><strong>Week 6 Day 2-3:</strong> INT-005, INT-006, INT-007 in parallel (4h wall time)</li>
+                <li><strong>Week 6 Day 4:</strong> INT-008 validate all tests (2h)</li>
+                <li><strong>Total wall time:</strong> 11 hours (vs 18.5h sequential)</li>
+            </ul>
+        </div>
+
+        <div class="phase">
+            <h3>Phase 5: Documentation & Demo (11h - Week 6-7)</h3>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Task ID</th>
+                        <th>Description</th>
+                        <th>Priority</th>
+                        <th>Time</th>
+                        <th>Dependencies</th>
+                        <th>Parallel Group</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>DOC-001</code></td>
+                        <td>Update README.md with Phase 1 status</td>
+                        <td class="priority-medium">🟡 Medium</td>
+                        <td>1h</td>
+                        <td>INT-008</td>
+                        <td>Batch 1</td>
+                    </tr>
+                    <tr>
+                        <td><code>DOC-002</code></td>
+                        <td>Create docs/api/GATEWAY_API.md</td>
+                        <td class="priority-medium">🟡 Medium</td>
+                        <td>3h</td>
+                        <td>GW-012</td>
+                        <td>Batch 1</td>
+                    </tr>
+                    <tr>
+                        <td><code>DOC-003</code></td>
+                        <td>Create deployment guide</td>
+                        <td class="priority-medium">🟡 Medium</td>
+                        <td>2h</td>
+                        <td>INT-004</td>
+                        <td>Batch 1</td>
+                    </tr>
+                    <tr>
+                        <td><code>DOC-004</code></td>
+                        <td>Create demo scripts (examples/demo_requests.sh)</td>
+                        <td class="priority-medium">🟡 Medium</td>
+                        <td>2h</td>
+                        <td>INT-008</td>
+                        <td>Batch 1</td>
+                    </tr>
+                    <tr>
+                        <td><code>DOC-005</code></td>
+                        <td>Prepare demo materials (screenshots/video)</td>
+                        <td class="priority-low">🟢 Low</td>
+                        <td>3h</td>
+                        <td>DOC-004</td>
+                        <td>Batch 2</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <p><strong>Execution Strategy:</strong></p>
+            <ul>
+                <li><strong>Week 7 Day 1:</strong> DOC-001, DOC-002, DOC-003, DOC-004 in parallel (3h wall time)</li>
+                <li><strong>Week 7 Day 2:</strong> DOC-005 demo materials (3h)</li>
+                <li><strong>Total wall time:</strong> 6 hours (vs 11h sequential)</li>
+            </ul>
+        </div>
+
+        <h2>🚀 Recommended Execution Plan</h2>
+
+        <div class="alert">
+            <h3>Option 1: Single Developer (Sequential) - 83.5 hours</h3>
+            <p><strong>Timeline:</strong> 10-11 working days (2-3 weeks)</p>
+            <p><strong>Best for:</strong> Solo development, learning the full stack</p>
+            <p><strong>Follow task order:</strong> DB-001 → DB-002 → ... → DOC-005</p>
+        </div>
+
+        <div class="alert alert-critical">
+            <h3>Option 2: Two Developers (Parallelized) - ~61.5 hours wall time</h3>
+            <p><strong>Timeline:</strong> 7-8 working days</p>
+            <p><strong>Best for:</strong> Team development, faster delivery</p>
+
+            <h4>Developer A (Backend Focus):</h4>
+            <ul>
+                <li><strong>Week 1:</strong> DB-001, DB-002, GW-001, GW-002, GW-003, GW-004</li>
+                <li><strong>Week 2:</strong> GW-006, GW-009, GW-011</li>
+                <li><strong>Week 3:</strong> INT-001, INT-005, INT-007</li>
+            </ul>
+
+            <h4>Developer B (Policy + Integration Focus):</h4>
+            <ul>
+                <li><strong>Week 1:</strong> DB-003, DB-004, OPA-001, OPA-002, OPA-003</li>
+                <li><strong>Week 2:</strong> OPA-004, OPA-005, GW-005, GW-007, GW-008</li>
+                <li><strong>Week 3:</strong> INT-004, INT-006, DOC-001-004</li>
+            </ul>
+
+            <p><strong>Speedup:</strong> 1.36× faster (83.5h → 61.5h wall time)</p>
+        </div>
+
+        <div class="alert">
+            <h3>Option 3: Three Developers (Maximum Parallelization) - ~50 hours wall time</h3>
+            <p><strong>Timeline:</strong> 6-7 working days</p>
+            <p><strong>Best for:</strong> Urgent delivery, full team</p>
+
+            <h4>Developer A (Database + Backend Core):</h4>
+            <ul>
+                <li>DB-001, GW-001, GW-002, GW-003, GW-004, GW-006, GW-009</li>
+            </ul>
+
+            <h4>Developer B (FIDES Policies + OPA Integration):</h4>
+            <ul>
+                <li>DB-002, DB-003, OPA-001, OPA-002, OPA-003, OPA-004, OPA-005, GW-007</li>
+            </ul>
+
+            <h4>Developer C (Infrastructure + Testing):</h4>
+            <ul>
+                <li>DB-004, GW-005, GW-008, GW-010, GW-011, GW-012, INT-001-008, DOC-001-005</li>
+            </ul>
+
+            <p><strong>Speedup:</strong> 1.67× faster (83.5h → 50h wall time)</p>
+        </div>
+
+        <h2>📊 Success Metrics & Validation</h2>
+
+        <div class="phase">
+            <h3>✅ Phase 1 MVP Completion Criteria</h3>
+
+            <h4>Functional Requirements</h4>
+            <ul>
+                <li>✓ <strong>FIDES Enforcement Working:</strong>
+                    <ul>
+                        <li>UNTRUSTED content → CONFIDENTIAL tool = DENY</li>
+                        <li>UNTRUSTED content → PUBLIC tool = ALLOW</li>
+                        <li>TRUSTED content → CONFIDENTIAL tool = ALLOW</li>
+                    </ul>
+                </li>
+                <li>✓ <strong>Authentication:</strong> JWT validation working for all requests</li>
+                <li>✓ <strong>Database:</strong> All migrations apply cleanly, seed data loads</li>
+                <li>✓ <strong>Docker:</strong> <code>docker-compose up</code> starts all services successfully</li>
+            </ul>
+
+            <h4>Performance Requirements</h4>
+            <ul>
+                <li>✓ Policy evaluation: &lt; 10ms p99 latency</li>
+                <li>✓ Gateway latency: &lt; 50ms p99 (end-to-end)</li>
+                <li>✓ Health checks respond in &lt; 100ms</li>
+            </ul>
+
+            <h4>Quality Requirements</h4>
+            <ul>
+                <li>✓ Test coverage: ≥ 80% (GW-012 validates)</li>
+                <li>✓ All integration tests pass (INT-008 validates)</li>
+                <li>✓ No lint errors: <code>golangci-lint run</code> passes</li>
+                <li>✓ All services start without errors</li>
+            </ul>
+
+            <h4>Documentation Requirements</h4>
+            <ul>
+                <li>✓ README.md updated with Phase 1 status</li>
+                <li>✓ API documentation complete</li>
+                <li>✓ Deployment guide written</li>
+                <li>✓ Demo scripts functional</li>
+            </ul>
+        </div>
+
+        <h2>🎯 Next Actions</h2>
+
+        <div class="alert alert-critical">
+            <h3>🚀 START HERE (Right Now!)</h3>
+
+            <h4>Step 1: Verify Branch</h4>
+            <pre><code>cd /Users/abhishekpandey/Desktop/DSA/IAM_MCP/kawach
+git checkout feature/phase1-mvp-implementation</code></pre>
+
+            <h4>Step 2: Choose Your Execution Strategy</h4>
+            <ul>
+                <li><strong>Solo Developer:</strong> Start with DB-001</li>
+                <li><strong>Team of 2:</strong> Assign Developer A and B tracks above</li>
+                <li><strong>Team of 3:</strong> Assign Developer A, B, C tracks above</li>
+            </ul>
+
+            <h4>Step 3: Create First Tasks</h4>
+            <pre><code># Database schema (can start immediately)
+touch infrastructure/database/init.sql
+touch infrastructure/database/migrations/001_create_agents.sql
+
+# OR FIDES policies (can start in parallel)
+touch policies/fides/base.rego
+touch policies/fides/security_labels.rego</code></pre>
+
+            <h4>Step 4: Track Progress</h4>
+            <ul>
+                <li>Update <code>TASKS.md</code> as you complete each task</li>
+                <li>Mark tasks as <code>🟡 In Progress</code> or <code>🟢 Complete</code></li>
+                <li>Use this DAG to identify next available tasks</li>
+            </ul>
+        </div>
+
+        <hr style="margin: 3rem 0; border-color: var(--border);">
+
+        <p style="text-align: center; color: var(--text-secondary); margin: 2rem 0;">
+            <strong>Generated:</strong> 2026-05-31 |
+            <strong>Project:</strong> Kawach Phase 1 MVP |
+            <strong>Total Tasks:</strong> 37 |
+            <strong>Estimated Duration:</strong> 83.5h
+        </p>
+
+    </div>
+</body>
+</html>

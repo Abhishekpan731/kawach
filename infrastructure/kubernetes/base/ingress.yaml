@@ -1,0 +1,150 @@
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: kawach-ingress
+  namespace: kawach
+  annotations:
+    # TLS certificate management
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    
+    # SSL/TLS configuration
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    
+    # Rate limiting
+    nginx.ingress.kubernetes.io/rate-limit: "100"
+    
+    # Additional security headers
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "X-Content-Type-Options: nosniff";
+      more_set_headers "X-Frame-Options: DENY";
+      more_set_headers "X-XSS-Protection: 1; mode=block";
+      more_set_headers "Strict-Transport-Security: max-age=31536000; includeSubDomains";
+    
+    # Connection and timeout settings
+    nginx.ingress.kubernetes.io/proxy-connect-timeout: "30"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "60"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "60"
+    nginx.ingress.kubernetes.io/proxy-body-size: "10m"
+    
+  labels:
+    app: kawach
+    component: ingress
+    managed-by: kubectl
+
+spec:
+  ingressClassName: nginx
+  
+  tls:
+    - hosts:
+        - kawach.example.com
+      secretName: kawach-tls-cert
+  
+  rules:
+    - host: kawach.example.com
+      http:
+        paths:
+          # MCP Gateway API endpoints
+          - path: /api/v1/mcp
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-gateway
+                port:
+                  number: 8080
+          
+          # Health check endpoint
+          - path: /health
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-gateway
+                port:
+                  number: 8080
+          
+          # Prometheus metrics endpoint
+          - path: /metrics
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-gateway
+                port:
+                  number: 2112
+
+---
+# ConfigMap for environment-specific configuration
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kawach-ingress-config
+  namespace: kawach
+  labels:
+    app: kawach
+    component: ingress-config
+data:
+  # Hostname configuration (can be overridden per environment)
+  INGRESS_HOST: "kawach.example.com"
+  
+  # TLS secret name
+  TLS_SECRET_NAME: "kawach-tls-cert"
+  
+  # Rate limit configuration
+  RATE_LIMIT: "100"
+  
+  # Environment (dev, staging, prod)
+  ENVIRONMENT: "production"
+
+---
+# Example: Development environment overlay
+# Use with kustomize or kubectl apply -f ingress-dev.yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: kawach-ingress-dev
+  namespace: kawach-dev
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-staging
+    nginx.ingress.kubernetes.io/ssl-redirect: "false"
+    nginx.ingress.kubernetes.io/rate-limit: "1000"
+  labels:
+    app: kawach
+    component: ingress
+    environment: development
+
+spec:
+  ingressClassName: nginx
+  
+  # Development doesn't require TLS (optional)
+  # tls:
+  #   - hosts:
+  #       - kawach-dev.example.com
+  #     secretName: kawach-tls-cert-dev
+  
+  rules:
+    - host: kawach-dev.example.com
+      http:
+        paths:
+          - path: /api/v1/mcp
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-gateway
+                port:
+                  number: 8080
+          
+          - path: /health
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-gateway
+                port:
+                  number: 8080
+          
+          - path: /metrics
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-gateway
+                port:
+                  number: 2112

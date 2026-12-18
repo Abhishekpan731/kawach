@@ -1,0 +1,19 @@
+{{- if .Values.intentVerifier.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: intent-verifier
+  namespace: {{ .Values.global.namespace }}
+  labels:
+    app: intent-verifier
+    component: ml-service
+spec:
+  type: {{ .Values.intentVerifier.service.type }}
+  ports:
+  - name: http
+    port: {{ .Values.intentVerifier.service.port }}
+    targetPort: http
+    protocol: TCP
+  selector:
+    app: intent-verifier
+{{- end }}

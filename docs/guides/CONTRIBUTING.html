@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Contributing Guide for Kawach IAM - Identity & Access Management System">
+    <title>Contributing to Kawach IAM</title>
+    <style>
+        :root {
+            --text-color: #333;
+            --bg-color: #ffffff;
+            --section-bg: #f5f5f5;
+            --border-color: #e0e0e0;
+            --code-bg: #f4f4f4;
+            --link-color: #2196F3;
+            --success-color: #4CAF50;
+            --warning-color: #FFC107;
+            --error-color: #F44336;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --text-color: #e0e0e0;
+                --bg-color: #1e1e1e;
+                --section-bg: #2d2d2d;
+                --border-color: #404040;
+                --code-bg: #2d2d2d;
+                --link-color: #64B5F6;
+                --success-color: #66BB6A;
+                --warning-color: #FFD54F;
+                --error-color: #EF5350;
+            }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: var(--text-color);
+            background: var(--bg-color);
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            border-bottom: 3px solid var(--success-color);
+            padding-bottom: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            color: var(--success-color);
+            margin-bottom: 0.5rem;
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            color: var(--link-color);
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        h3 {
+            font-size: 1.3rem;
+            color: var(--text-color);
+            margin-top: 1.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        p {
+            margin-bottom: 1rem;
+        }
+
+        a {
+            color: var(--link-color);
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        ul, ol {
+            margin-left: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        li {
+            margin-bottom: 0.5rem;
+        }
+
+        code {
+            background: var(--code-bg);
+            padding: 0.2rem 0.4rem;
+            border-radius: 3px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.9em;
+        }
+
+        pre {
+            background: var(--code-bg);
+            padding: 1rem;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin-bottom: 1rem;
+            border-left: 4px solid var(--success-color);
+        }
+
+        pre code {
+            background: none;
+            padding: 0;
+        }
+
+        .section {
+            background: var(--section-bg);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            border-left: 4px solid var(--success-color);
+        }
+
+        .warning {
+            background: rgba(255, 193, 7, 0.1);
+            border-left: 4px solid var(--warning-color);
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 4px;
+        }
+
+        .important {
+            background: rgba(244, 67, 54, 0.1);
+            border-left: 4px solid var(--error-color);
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 4px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 1rem;
+        }
+
+        th, td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background: var(--section-bg);
+            font-weight: bold;
+        }
+
+        svg {
+            max-width: 100%;
+            height: auto;
+            margin: 1rem 0;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Contributing to Kawach IAM</h1>
+        <p>Thank you for your interest in contributing to Kawach - a modern Identity & Access Management system!</p>
+    </header>
+
+    <main>
+        <section id="welcome">
+            <h2>1. Welcome</h2>
+            <div class="section">
+                <p><strong>Mission:</strong> Kawach provides enterprise-grade identity and access management with fine-grained authorization using Open Policy Agent (OPA), JWT-based authentication, and multi-language SDK support.</p>
+                <h3>Contribution Types</h3>
+                <ul>
+                    <li><strong>Bug Fixes:</strong> Resolve issues, improve stability</li>
+                    <li><strong>Features:</strong> New capabilities, enhancements</li>
+                    <li><strong>Documentation:</strong> HTML guides, API docs, inline SVG diagrams</li>
+                    <li><strong>Tests:</strong> Unit tests, integration tests, coverage improvements</li>
+                    <li><strong>Security:</strong> Vulnerability fixes, hardening</li>
+                    <li><strong>Performance:</strong> Optimization, profiling</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="getting-started">
+            <h2>2. Getting Started</h2>
+            <div class="section">
+                <h3>Fork and Clone</h3>
+                <pre><code># Fork the repository on GitHub
+# Clone your fork
+git clone https://github.com/YOUR_USERNAME/kawach.git
+cd kawach
+
+# Add upstream remote
+git remote add upstream https://github.com/kawach/kawach.git
+
+# Fetch latest changes
+git fetch upstream
+git checkout main
+git merge upstream/main</code></pre>
+
+                <h3>Setup Development Environment</h3>
+                <pre><code># Install dependencies
+make install
+
+# Run tests to verify setup
+make test
+
+# Start development environment
+docker-compose up -d</code></pre>
+            </div>
+        </section>
+
+        <section id="development-environment">
+            <h2>3. Development Environment</h2>
+            <div class="section">
+                <h3>Required Tools</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Tool</th>
+                            <th>Version</th>
+                            <th>Purpose</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Docker Desktop</td>
+                            <td>Latest</td>
+                            <td>Containerization, local testing</td>
+                        </tr>
+                        <tr>
+                            <td>Go</td>
+                            <td>1.22+</td>
+                            <td>Backend services (auth, policy)</td>
+                        </tr>
+                        <tr>
+                            <td>Python</td>
+                            <td>3.11+</td>
+                            <td>SDK, scripts, tools</td>
+                        </tr>
+                        <tr>
+                            <td>OPA</td>
+                            <td>0.60+</td>
+                            <td>Policy engine</td>
+                        </tr>
+                        <tr>
+                            <td>PostgreSQL</td>
+                            <td>15+</td>
+                            <td>Database</td>
+                        </tr>
+                        <tr>
+                            <td>Redis</td>
+                            <td>7+</td>
+                            <td>Caching, sessions</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>IDE Setup</h3>
+                <p>Recommended extensions:</p>
+                <ul>
+                    <li><strong>Go:</strong> gopls, golangci-lint</li>
+                    <li><strong>Python:</strong> Pylance, black, mypy</li>
+                    <li><strong>OPA:</strong> Rego language support</li>
+                    <li><strong>Docker:</strong> Docker extension</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="code-standards">
+            <h2>4. Code Standards</h2>
+            <div class="section">
+                <h3>Go (Backend Services)</h3>
+                <div class="important">
+                    <strong>MANDATORY:</strong> Run <code>gofmt</code> before every commit
+                </div>
+                <pre><code># Format code
+gofmt -w .
+
+# Run linter
+golangci-lint run
+
+# Check errors
+go vet ./...</code></pre>
+
+                <p><strong>Standards:</strong></p>
+                <ul>
+                    <li>Explicit error handling (never ignore errors with <code>_</code>)</li>
+                    <li>Use <code>%w</code> for error wrapping</li>
+                    <li>Accept interfaces, return concrete types</li>
+                    <li>Keep interfaces small (1-3 methods)</li>
+                    <li>Composition over inheritance</li>
+                </ul>
+
+                <h3>Python (SDK, Scripts)</h3>
+                <div class="important">
+                    <strong>MANDATORY:</strong> Run <code>black</code> formatter and <code>mypy</code> type checker
+                </div>
+                <pre><code># Format code
+black .
+
+# Type check
+mypy .
+
+# Run linter
+ruff check .</code></pre>
+
+                <p><strong>Standards:</strong></p>
+                <ul>
+                    <li>PEP 8 compliance (enforced by black)</li>
+                    <li>Type hints on all functions</li>
+                    <li>Docstrings (Google style)</li>
+                    <li>Maximum 79 characters per line</li>
+                    <li>Virtual environment required</li>
+                </ul>
+
+                <h3>OPA (Policy Engine)</h3>
+                <pre><code># Format Rego policies
+opa fmt -w policies/
+
+# Test policies
+opa test policies/ -v</code></pre>
+
+                <p><strong>Standards:</strong></p>
+                <ul>
+                    <li>Use <code>opa fmt</code> for formatting</li>
+                    <li>Write unit tests for all policies</li>
+                    <li>Document policy decisions</li>
+                    <li>Use descriptive rule names</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="testing">
+            <h2>5. Testing</h2>
+            <div class="section">
+                <h3>Unit Tests</h3>
+                <pre><code># Go unit tests
+go test ./... -v
+
+# Python unit tests
+pytest tests/unit/ -v
+
+# OPA policy tests
+opa test policies/ -v</code></pre>
+
+                <h3>Integration Tests</h3>
+                <pre><code># Run integration tests
+make test-integration
+
+# Specific service
+make test-integration-auth</code></pre>
+
+                <h3>Coverage Requirements</h3>
+                <div class="warning">
+                    <strong>MINIMUM COVERAGE:</strong> 80% line coverage for production code
+                </div>
+                <pre><code># Go coverage
+go test ./... -coverprofile=coverage.out
+go tool cover -html=coverage.out
+
+# Python coverage
+pytest --cov=kawach_sdk --cov-report=html tests/</code></pre>
+
+                <p><strong>Test Standards:</strong></p>
+                <ul>
+                    <li>Follow AAA pattern (Arrange-Act-Assert)</li>
+                    <li>Test naming: <code>should[Behavior]_When[State]</code></li>
+                    <li>Test edge cases (null, empty, boundary)</li>
+                    <li>Each test must be independent</li>
+                    <li>No shared mutable state</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="documentation">
+            <h2>6. Documentation</h2>
+            <div class="section">
+                <div class="important">
+                    <strong>HTML-ONLY REQUIREMENT:</strong> All project documentation MUST be <code>.html</code> format. Creating <code>.md</code> or <code>.txt</code> files is STRICTLY PROHIBITED.
+                </div>
+
+                <h3>Documentation Standards</h3>
+                <ul>
+                    <li>Valid HTML5 structure (DOCTYPE, html, head, body)</li>
+                    <li>Dark-mode compatible CSS</li>
+                    <li>Inline SVG diagrams (NO Mermaid, NO external images)</li>
+                    <li>Material Design color palette</li>
+                    <li>Responsive layouts (viewport meta tag)</li>
+                    <li>WCAG 2.2 accessibility compliance</li>
+                </ul>
+
+                <h3>Diagram Requirements</h3>
+                <p>All architectural diagrams, flowcharts, and sequence diagrams MUST use inline SVG:</p>
+                <pre><code>&lt;svg width="600" height="300" xmlns="http://www.w3.org/2000/svg"
+     role="img" aria-labelledby="diagram-title"&gt;
+    &lt;title id="diagram-title"&gt;Architecture Diagram&lt;/title&gt;
+    &lt;!-- SVG content with Material Design colors --&gt;
+&lt;/svg&gt;</code></pre>
+
+                <p><strong>Material Design Palette (MANDATORY):</strong></p>
+                <ul>
+                    <li>Success/Start: <code>fill="#4CAF50" stroke="#2e7d32"</code></li>
+                    <li>Process/Info: <code>fill="#2196F3" stroke="#1565c0"</code></li>
+                    <li>Decision/Warning: <code>fill="#FFC107" stroke="#f57f17"</code></li>
+                    <li>Error/Critical: <code>fill="#F44336" stroke="#c62828"</code></li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="pull-request-process">
+            <h2>7. Pull Request Process</h2>
+            <div class="section">
+                <h3>Git Workflow</h3>
+                <div class="diagram-container">
+                    <svg width="900" height="300" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="git-workflow-title git-workflow-desc">
+                        <title id="git-workflow-title">Git Workflow</title>
+                        <desc id="git-workflow-desc">Fork repository, create branch, make changes, submit PR, review, merge</desc>
+
+                        <!-- Fork -->
+                        <rect x="20" y="120" width="120" height="60" fill="#4CAF50" stroke="#2e7d32" stroke-width="2" rx="5"/>
+                        <text x="80" y="155" text-anchor="middle" fill="white" font-weight="bold" font-size="14">Fork Repo</text>
+
+                        <!-- Arrow -->
+                        <path d="M 140 150 L 180 150" stroke="#666" stroke-width="2" marker-end="url(#arrowhead)"/>
+
+                        <!-- Branch -->
+                        <rect x="180" y="120" width="120" height="60" fill="#2196F3" stroke="#1565c0" stroke-width="2" rx="5"/>
+                        <text x="240" y="145" text-anchor="middle" fill="white" font-weight="bold" font-size="13">Create</text>
+                        <text x="240" y="165" text-anchor="middle" fill="white" font-weight="bold" font-size="13">Branch</text>
+
+                        <!-- Arrow -->
+                        <path d="M 300 150 L 340 150" stroke="#666" stroke-width="2" marker-end="url(#arrowhead)"/>
+
+                        <!-- Commit -->
+                        <rect x="340" y="120" width="120" height="60" fill="#2196F3" stroke="#1565c0" stroke-width="2" rx="5"/>
+                        <text x="400" y="145" text-anchor="middle" fill="white" font-weight="bold" font-size="13">Make</text>
+                        <text x="400" y="165" text-anchor="middle" fill="white" font-weight="bold" font-size="13">Changes</text>
+
+                        <!-- Arrow -->
+                        <path d="M 460 150 L 500 150" stroke="#666" stroke-width="2" marker-end="url(#arrowhead)"/>
+
+                        <!-- PR -->
+                        <rect x="500" y="120" width="120" height="60" fill="#FFC107" stroke="#f57f17" stroke-width="2" rx="5"/>
+                        <text x="560" y="145" text-anchor="middle" fill="black" font-weight="bold" font-size="13">Submit</text>
+                        <text x="560" y="165" text-anchor="middle" fill="black" font-weight="bold" font-size="13">PR</text>
+
+                        <!-- Arrow -->
+                        <path d="M 620 150 L 660 150" stroke="#666" stroke-width="2" marker-end="url(#arrowhead)"/>
+
+                        <!-- Review -->
+                        <rect x="660" y="120" width="120" height="60" fill="#9C27B0" stroke="#6a1b9a" stroke-width="2" rx="5"/>
+                        <text x="720" y="145" text-anchor="middle" fill="white" font-weight="bold" font-size="13">Code</text>
+                        <text x="720" y="165" text-anchor="middle" fill="white" font-weight="bold" font-size="13">Review</text>
+
+                        <!-- Arrow -->
+                        <path d="M 720 120 Q 720 60 400 60 Q 80 60 80 120" stroke="#666" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+                        <text x="400" y="45" text-anchor="middle" fill="#666" font-size="12">Changes Requested</text>
+
+                        <!-- Arrow down to merge -->
+                        <path d="M 720 180 L 720 220" stroke="#666" stroke-width="2" marker-end="url(#arrowhead)"/>
+
+                        <!-- Merge -->
+                        <rect x="660" y="220" width="120" height="60" fill="#4CAF50" stroke="#2e7d32" stroke-width="2" rx="5"/>
+                        <text x="720" y="255" text-anchor="middle" fill="white" font-weight="bold" font-size="14">Merge</text>
+
+                        <!-- Arrow marker -->
+                        <defs>
+                            <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                                <polygon points="0 0, 10 3, 0 6" fill="#666"/>
+                            </marker>
+                        </defs>
+                    </svg>
+                </div>
+
+                <h3>Branch Naming Convention</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Type</th>
+                            <th>Format</th>
+                            <th>Example</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Feature</td>
+                            <td><code>feature/&lt;description&gt;</code></td>
+                            <td><code>feature/rbac-policies</code></td>
+                        </tr>
+                        <tr>
+                            <td>Bug Fix</td>
+                            <td><code>fix/&lt;description&gt;</code></td>
+                            <td><code>fix/jwt-validation</code></td>
+                        </tr>
+                        <tr>
+                            <td>Documentation</td>
+                            <td><code>docs/&lt;description&gt;</code></td>
+                            <td><code>docs/api-guide</code></td>
+                        </tr>
+                        <tr>
+                            <td>Performance</td>
+                            <td><code>perf/&lt;description&gt;</code></td>
+                            <td><code>perf/cache-optimization</code></td>
+                        </tr>
+                        <tr>
+                            <td>Security</td>
+                            <td><code>security/&lt;description&gt;</code></td>
+                            <td><code>security/rate-limiting</code></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>Conventional Commits</h3>
+                <pre><code># Format: &lt;type&gt;(&lt;scope&gt;): &lt;subject&gt;
+
+# Examples:
+feat(auth): add JWT refresh token support
+fix(policy): resolve RBAC evaluation bug
+docs(api): update authentication guide
+test(sdk): add integration tests for Python SDK
+perf(cache): optimize Redis connection pooling
+security(auth): implement rate limiting</code></pre>
+
+                <h3>PR Template Example</h3>
+                <pre><code>## Description
+Brief description of changes
+
+## Type of Change
+- [ ] Bug fix
+- [ ] New feature
+- [ ] Documentation update
+- [ ] Performance improvement
+- [ ] Security enhancement
+
+## Testing
+- [ ] Unit tests pass
+- [ ] Integration tests pass
+- [ ] Coverage ≥ 80%
+
+## Checklist
+- [ ] Code follows standards (gofmt/black)
+- [ ] Tests added/updated
+- [ ] Documentation updated (HTML only)
+- [ ] No .md or .txt files created
+- [ ] Linting passes
+- [ ] Commits follow conventional format</code></pre>
+            </div>
+        </section>
+
+        <section id="code-review">
+            <h2>8. Code Review</h2>
+            <div class="section">
+                <h3>PR Review Process</h3>
+                <div class="diagram-container">
+                    <svg width="700" height="400" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="review-process-title review-process-desc">
+                        <title id="review-process-title">PR Review Process</title>
+                        <desc id="review-process-desc">Automated checks, manual review, approval, merge workflow</desc>
+
+                        <!-- PR Submitted -->
+                        <rect x="270" y="20" width="160" height="60" fill="#2196F3" stroke="#1565c0" stroke-width="2" rx="5"/>
+                        <text x="350" y="55" text-anchor="middle" fill="white" font-weight="bold" font-size="14">PR Submitted</text>
+
+                        <!-- Arrow down -->
+                        <path d="M 350 80 L 350 120" stroke="#666" stroke-width="2" marker-end="url(#arrowhead2)"/>
+
+                        <!-- Automated Checks -->
+                        <rect x="270" y="120" width="160" height="60" fill="#9C27B0" stroke="#6a1b9a" stroke-width="2" rx="5"/>
+                        <text x="350" y="145" text-anchor="middle" fill="white" font-weight="bold" font-size="13">Automated</text>
+                        <text x="350" y="165" text-anchor="middle" fill="white" font-weight="bold" font-size="13">Checks</text>
+
+                        <!-- Decision diamond -->
+                        <path d="M 350 180 L 420 240 L 350 300 L 280 240 Z" fill="#FFC107" stroke="#f57f17" stroke-width="2"/>
+                        <text x="350" y="245" text-anchor="middle" fill="black" font-weight="bold" font-size="13">Pass?</text>
+
+                        <!-- Fail path -->
+                        <path d="M 280 240 L 80 240" stroke="#666" stroke-width="2" marker-end="url(#arrowhead2)"/>
+                        <text x="180" y="230" text-anchor="middle" fill="#666" font-size="12">No</text>
+
+                        <rect x="20" y="210" width="120" height="60" fill="#F44336" stroke="#c62828" stroke-width="2" rx="5"/>
+                        <text x="80" y="235" text-anchor="middle" fill="white" font-weight="bold" font-size="13">Fix</text>
+                        <text x="80" y="255" text-anchor="middle" fill="white" font-weight="bold" font-size="13">Issues</text>
+
+                        <!-- Loop back -->
+                        <path d="M 80 210 L 80 50 L 270 50" stroke="#666" stroke-width="2" marker-end="url(#arrowhead2)"/>
+
+                        <!-- Pass path -->
+                        <path d="M 420 240 L 520 240" stroke="#666" stroke-width="2" marker-end="url(#arrowhead2)"/>
+                        <text x="470" y="230" text-anchor="middle" fill="#666" font-size="12">Yes</text>
+
+                        <!-- Manual Review -->
+                        <rect x="520" y="210" width="140" height="60" fill="#9C27B0" stroke="#6a1b9a" stroke-width="2" rx="5"/>
+                        <text x="590" y="235" text-anchor="middle" fill="white" font-weight="bold" font-size="13">Manual</text>
+                        <text x="590" y="255" text-anchor="middle" fill="white" font-weight="bold" font-size="13">Review</text>
+
+                        <!-- Arrow down -->
+                        <path d="M 590 270 L 590 310" stroke="#666" stroke-width="2" marker-end="url(#arrowhead2)"/>
+
+                        <!-- Approved -->
+                        <rect x="520" y="310" width="140" height="60" fill="#4CAF50" stroke="#2e7d32" stroke-width="2" rx="5"/>
+                        <text x="590" y="345" text-anchor="middle" fill="white" font-weight="bold" font-size="14">Approved &</text>
+                        <text x="590" y="365" text-anchor="middle" fill="white" font-weight="bold" font-size="14">Merged</text>
+
+                        <!-- Arrow marker -->
+                        <defs>
+                            <marker id="arrowhead2" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                                <polygon points="0 0, 10 3, 0 6" fill="#666"/>
+                            </marker>
+                        </defs>
+                    </svg>
+                </div>
+
+                <h3>Review Checklist</h3>
+                <ul>
+                    <li><input type="checkbox" disabled> Code follows language standards (gofmt/black/opa fmt)</li>
+                    <li><input type="checkbox" disabled> Tests added/updated (coverage ≥ 80%)</li>
+                    <li><input type="checkbox" disabled> All tests pass</li>
+                    <li><input type="checkbox" disabled> Documentation updated (HTML only, NO .md files)</li>
+                    <li><input type="checkbox" disabled> Linting passes (golangci-lint, ruff)</li>
+                    <li><input type="checkbox" disabled> No security vulnerabilities</li>
+                    <li><input type="checkbox" disabled> Commits follow conventional format</li>
+                    <li><input type="checkbox" disabled> Branch name follows convention</li>
+                    <li><input type="checkbox" disabled> No merge conflicts</li>
+                    <li><input type="checkbox" disabled> CI/CD pipeline passes</li>
+                </ul>
+
+                <h3>Automated Checks</h3>
+                <ul>
+                    <li><strong>Linting:</strong> golangci-lint, ruff, opa fmt</li>
+                    <li><strong>Tests:</strong> Unit tests, integration tests</li>
+                    <li><strong>Coverage:</strong> Minimum 80% line coverage</li>
+                    <li><strong>Security:</strong> Trivy vulnerability scan</li>
+                    <li><strong>File Format:</strong> No .md or .txt documentation files</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="security">
+            <h2>9. Security</h2>
+            <div class="section">
+                <div class="important">
+                    <strong>IMPORTANT:</strong> Do NOT publicly disclose security vulnerabilities
+                </div>
+
+                <h3>Vulnerability Reporting</h3>
+                <p>If you discover a security vulnerability, please email:</p>
+                <p><strong>Email:</strong> <a href="mailto:security@kawach.dev">security@kawach.dev</a></p>
+
+                <h3>Responsible Disclosure</h3>
+                <ol>
+                    <li>Email detailed vulnerability report to <code>security@kawach.dev</code></li>
+                    <li>Include:
+                        <ul>
+                            <li>Description of vulnerability</li>
+                            <li>Steps to reproduce</li>
+                            <li>Potential impact</li>
+                            <li>Suggested fix (if available)</li>
+                        </ul>
+                    </li>
+                    <li>Wait for acknowledgment (within 48 hours)</li>
+                    <li>Do NOT publicly disclose until patch is released</li>
+                    <li>Coordinate disclosure timeline with maintainers</li>
+                </ol>
+
+                <h3>Security Best Practices</h3>
+                <ul>
+                    <li>Never commit secrets, API keys, or credentials</li>
+                    <li>Use environment variables for configuration</li>
+                    <li>Validate all user inputs</li>
+                    <li>Use parameterized queries (prevent SQL injection)</li>
+                    <li>Implement rate limiting on APIs</li>
+                    <li>Follow OWASP Top 10 guidelines</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="community">
+            <h2>10. Community</h2>
+            <div class="section">
+                <h3>Code of Conduct</h3>
+                <p>We are committed to providing a welcoming and inclusive environment. All contributors must adhere to our Code of Conduct:</p>
+                <ul>
+                    <li>Be respectful and inclusive</li>
+                    <li>Welcome newcomers</li>
+                    <li>Accept constructive criticism</li>
+                    <li>Focus on what's best for the community</li>
+                    <li>Show empathy towards others</li>
+                </ul>
+
+                <h3>Communication Channels</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Channel</th>
+                            <th>Purpose</th>
+                            <th>Link</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>GitHub Issues</td>
+                            <td>Bug reports, feature requests</td>
+                            <td><a href="https://github.com/kawach/kawach/issues">Issues</a></td>
+                        </tr>
+                        <tr>
+                            <td>GitHub Discussions</td>
+                            <td>Q&A, general discussions</td>
+                            <td><a href="https://github.com/kawach/kawach/discussions">Discussions</a></td>
+                        </tr>
+                        <tr>
+                            <td>Slack</td>
+                            <td>Real-time chat, community support</td>
+                            <td><a href="https://kawach-community.slack.com">Slack</a></td>
+                        </tr>
+                        <tr>
+                            <td>Discord</td>
+                            <td>Developer community, voice chat</td>
+                            <td><a href="https://discord.gg/kawach">Discord</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>Issue Templates</h3>
+                <p><strong>Bug Report Template:</strong></p>
+                <pre><code>**Description:**
+Brief description of the bug
+
+**Steps to Reproduce:**
+1. Step one
+2. Step two
+3. Step three
+
+**Expected Behavior:**
+What should happen
+
+**Actual Behavior:**
+What actually happens
+
+**Environment:**
+- OS: [e.g., Ubuntu 22.04]
+- Go Version: [e.g., 1.22.0]
+- Kawach Version: [e.g., 1.0.0]
+
+**Additional Context:**
+Any other relevant information</code></pre>
+
+                <p><strong>Feature Request Template:</strong></p>
+                <pre><code>**Feature Description:**
+Clear description of the feature
+
+**Use Case:**
+Why is this feature needed?
+
+**Proposed Solution:**
+How should this work?
+
+**Alternatives Considered:**
+Other approaches you've thought about
+
+**Additional Context:**
+Any other relevant information</code></pre>
+            </div>
+        </section>
+    </main>
+
+    <footer style="margin-top: 3rem; padding-top: 2rem; border-top: 2px solid var(--border-color); text-align: center; color: var(--text-secondary);">
+        <p><strong>Last Updated:</strong> <time datetime="2026-05-30">May 30, 2026</time></p>
+        <p>Thank you for contributing to Kawach! 🚀</p>
+        <p><a href="README.html">Back to README</a> | <a href="ARCHITECTURE.html">Architecture Guide</a> | <a href="api/index.html">API Documentation</a></p>
+    </footer>
+</body>
+</html>

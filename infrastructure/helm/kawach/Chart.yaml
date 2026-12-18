@@ -1,0 +1,19 @@
+apiVersion: v2
+name: kawach
+description: Production-ready Helm chart for Kawach IAM Platform (MCP-Native)
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+keywords:
+  - iam
+  - mcp
+  - security
+  - policy-engine
+  - intent-verification
+maintainers:
+  - name: Kawach Team
+    email: team@kawach.dev
+home: https://github.com/kawach/kawach
+sources:
+  - https://github.com/kawach/kawach
+icon: https://kawach.dev/logo.png

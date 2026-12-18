@@ -1,4 +1,4 @@
-.PHONY: help setup build test clean docker-up docker-down lint fmt proto run-gateway run-verifier run-policy
+.PHONY: help setup setup-verifier build test clean docker-up docker-down lint fmt proto run-gateway run-verifier run-policy
 
 # Default target
 help:
@@ -6,6 +6,7 @@ help:
 	@echo ""
 	@echo "Available targets:"
 	@echo "  setup              - Install all dependencies"
+	@echo "  setup-verifier     - Setup Intent Verifier Python 3.11 venv"
 	@echo "  build              - Build all services"
 	@echo "  test               - Run all tests"
 	@echo "  test-unit          - Run unit tests only"
@@ -28,6 +29,12 @@ setup:
 	cd services/mcp-gateway && go mod download
 	cd services/intent-verifier && pip install -r requirements.txt
 	@echo "Setup complete!"
+
+# Setup Intent Verifier Python 3.11 virtual environment
+setup-verifier:
+	@echo "Setting up Intent Verifier Python 3.11 virtual environment..."
+	cd services/intent-verifier && python3 scripts/setup_and_verify.py
+	@echo "Intent Verifier setup complete!"
 
 # Build all services
 build:

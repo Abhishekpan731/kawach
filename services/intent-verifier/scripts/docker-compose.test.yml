@@ -1,0 +1,61 @@
+version: '3.8'
+
+services:
+  # Redis for testing
+  redis-test:
+    image: redis:7-alpine
+    container_name: kawach-redis-test
+    ports:
+      - "6380:6379"  # Use different port to avoid conflicts
+    environment:
+      - REDIS_PASSWORD=kawach_redis_dev
+    command: redis-server --requirepass kawach_redis_dev
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "kawach_redis_dev", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - kawach-test-network
+
+  # Intent Verifier Service for testing
+  intent-verifier-test:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: kawach-intent-verifier-test
+    ports:
+      - "8082:8000"  # Use different port to avoid conflicts
+    environment:
+      # Redis Configuration
+      - REDIS_HOST=redis-test
+      - REDIS_PORT=6379
+      - REDIS_PASSWORD=kawach_redis_dev
+      - REDIS_DB=0
+      - REDIS_ENABLED=true
+      
+      # Model Configuration
+      - INTENT_VERIFIER_MODEL=sentence-transformers/all-MiniLM-L6-v2
+      
+      # Thresholds
+      - SIMILARITY_THRESHOLD=0.85
+      - DRIFT_THRESHOLD=0.15
+      
+      # Monitoring
+      - LOG_LEVEL=INFO
+      - PROMETHEUS_ENABLED=true
+    depends_on:
+      redis-test:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health').read()"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s  # Allow time for model loading
+    networks:
+      - kawach-test-network
+
+networks:
+  kawach-test-network:
+    driver: bridge

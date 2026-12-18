@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="API Reference - Kawach Agentic IAM">
+    <title>API Reference - Kawach</title>
+    <style>
+        :root {
+            --text-color: #000;
+            --bg-color: #fff;
+            --code-bg: #f5f5f5;
+            --border-color: #ddd;
+            --link-color: #0052cc;
+            --success-bg: #E8F5E9;
+            --success-border: #4CAF50;
+        }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --text-color: #fff;
+                --bg-color: #1e1e1e;
+                --code-bg: #2d2d2d;
+                --border-color: #444;
+                --link-color: #58a6ff;
+                --success-bg: #1B5E20;
+            }
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            color: var(--text-color);
+            background: var(--bg-color);
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        h1 { font-size: 2.5rem; color: #4CAF50; }
+        h2 { font-size: 2rem; margin-top: 2rem; border-left: 4px solid #4CAF50; padding-left: 1rem; }
+        h3 { font-size: 1.5rem; margin-top: 1.5rem; }
+        code {
+            background: var(--code-bg);
+            padding: 0.2rem 0.4rem;
+            border-radius: 3px;
+            font-family: Monaco, monospace;
+        }
+        pre {
+            background: var(--code-bg);
+            padding: 1rem;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin: 1rem 0;
+            border-left: 3px solid #4CAF50;
+        }
+        ul, ol { margin-left: 2rem; margin-bottom: 1rem; }
+        table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+        th, td { border: 1px solid var(--border-color); padding: 0.75rem; }
+        th { background: var(--success-bg); font-weight: bold; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>API Reference</h1>
+        <p><strong>Complete API documentation for Kawach services</strong></p>
+    </header>
+    <main>
+
+        <section>
+            <h2>Intent Verifier API</h2>
+            <p>The Intent Verifier Service provides endpoints for semantic drift detection and baseline management.</p>
+            
+            <h3>Base URL</h3>
+            <code>http://localhost:8081</code>
+            
+            <h3>Endpoints</h3>
+            
+            <h4>1. Health Check</h4>
+            <p><strong>GET</strong> <code>/health</code></p>
+            <pre><code>curl http://localhost:8081/health</code></pre>
+            
+            <h4>2. Verify Intent</h4>
+            <p><strong>POST</strong> <code>/verify</code></p>
+            <p>Verify agent intent against baseline using semantic similarity.</p>
+            
+            <h4>3. Establish Baseline</h4>
+            <p><strong>POST</strong> <code>/establish-baseline</code></p>
+            <p>Create or update an agent's intent baseline with embeddings.</p>
+        </section>
+        
+        <section>
+            <h2>Redis Cache Implementation</h2>
+            <p>The Intent Verifier uses Redis to cache agent baselines for fast verification.</p>
+            
+            <h3>Key Features</h3>
+            <ul>
+                <li>Connection pooling (max 10 connections)</li>
+                <li>Graceful fallback when Redis unavailable</li>
+                <li>TTL management (default: 7 days)</li>
+                <li>384-dimensional embeddings storage</li>
+            </ul>
+            
+            <h3>Redis Key Format</h3>
+            <code>agent:{agent_id}:baseline</code>
+        </section>
+        
+        <section>
+            <h2>MCP Gateway Internal APIs</h2>
+            
+            <h3>Audit System</h3>
+            <p>PostgreSQL and S3-based audit logging for compliance.</p>
+            
+            <h4>S3 Integration</h4>
+            <p>Environment variables:</p>
+            <ul>
+                <li><code>USE_AWS=true</code> - Enable S3 audit logging</li>
+                <li><code>AWS_ENDPOINT</code> - LocalStack endpoint for dev</li>
+                <li><code>AUDIT_BUCKET</code> - S3 bucket name</li>
+            </ul>
+            
+            <h3>Configuration Management</h3>
+            <p>Environment-based configuration with validation and defaults.</p>
+        </section>
+
+    </main>
+    <footer style="margin-top: 4rem; padding-top: 2rem; border-top: 2px solid var(--border-color); text-align: center;">
+        <p><strong>Last Updated</strong>: 2026-07-13</p>
+        <p>🛡️ <strong>Kawach</strong> - Agentic IAM Documentation</p>
+        <p>
+            <a href="../index.html">Home</a> | 
+            <a href="KAWACH_GUIDE.html">Guide</a> | 
+            <a href="API_REFERENCE.html">API Reference</a> | 
+            <a href="DEPLOYMENT_GUIDE.html">Deployment</a> | 
+            <a href="DEVELOPMENT.html">Development</a>
+        </p>
+    </footer>
+</body>
+</html>

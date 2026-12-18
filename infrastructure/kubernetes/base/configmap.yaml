@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: gateway-config
+  namespace: default
+  labels:
+    app: mcp-gateway
+    component: configuration
+    version: v1
+data:
+  # Application Configuration
+  PORT: "8080"
+  LOG_LEVEL: "info"
+  GIN_MODE: "release"
+  
+  # Database Configuration
+  MAX_DB_CONNECTIONS: "25"
+  
+  # Rate Limiting Configuration
+  RATE_LIMIT_WINDOW: "60s"
+  RATE_LIMIT_MAX: "100"
+  
+  # Service URLs
+  OPA_URL: "http://opa:8181"
+  REDIS_URL: "redis://redis:6379/0"

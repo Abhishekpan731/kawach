@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Kawach MCP Gateway - Go-based Model Context Protocol handler with authentication and policy enforcement">
+    <title>Kawach MCP Gateway Service</title>
+    <style>
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f5f5f5;
+            --text-primary: #000000;
+            --text-secondary: #555555;
+            --border-color: #e0e0e0;
+            --code-bg: #f4f4f4;
+            --link-color: #2196F3;
+            --success-color: #4CAF50;
+            --warning-color: #FFC107;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg-primary: #1e1e1e;
+                --bg-secondary: #2d2d2d;
+                --text-primary: #ffffff;
+                --text-secondary: #cccccc;
+                --border-color: #444444;
+                --code-bg: #2d2d2d;
+                --link-color: #64B5F6;
+                --success-color: #66BB6A;
+                --warning-color: #FFCA28;
+            }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            line-height: 1.6;
+            color: var(--text-primary);
+            background-color: var(--bg-primary);
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--border-color);
+            color: var(--text-primary);
+        }
+
+        h3 {
+            font-size: 1.3rem;
+            margin-top: 1.5rem;
+            margin-bottom: 0.75rem;
+            color: var(--text-primary);
+        }
+
+        p, li {
+            margin-bottom: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        ul, ol {
+            margin-left: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        a {
+            color: var(--link-color);
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        code {
+            background-color: var(--code-bg);
+            padding: 0.2rem 0.4rem;
+            border-radius: 3px;
+            font-family: 'Monaco', 'Menlo', 'Consolas', monospace;
+            font-size: 0.9em;
+        }
+
+        pre {
+            background-color: var(--code-bg);
+            padding: 1rem;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin: 1rem 0;
+        }
+
+        pre code {
+            background-color: transparent;
+            padding: 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+        }
+
+        th, td {
+            padding: 0.75rem;
+            text-align: left;
+            border: 1px solid var(--border-color);
+        }
+
+        th {
+            background-color: var(--bg-secondary);
+            font-weight: 600;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 3px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-left: 0.5rem;
+        }
+
+        .badge-warning {
+            background-color: var(--warning-color);
+            color: #000;
+        }
+
+        .badge-success {
+            background-color: var(--success-color);
+            color: #fff;
+        }
+
+        .endpoint-card {
+            background-color: var(--bg-secondary);
+            border-left: 4px solid var(--link-color);
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 4px;
+        }
+
+        .svg-container {
+            margin: 2rem 0;
+            text-align: center;
+        }
+
+        svg {
+            max-width: 100%;
+            height: auto;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>MCP Gateway Service</h1>
+        <p><span class="badge badge-warning">Status: 🔨 In Development (Phase 1 MVP)</span></p>
+    </header>
+
+    <main>
+        <section id="overview">
+            <h2>Overview</h2>
+            <p>
+                The <strong>Kawach MCP Gateway</strong> is a high-performance Go-based service that serves as the entry point
+                for all Model Context Protocol (MCP) communication in the Kawach ecosystem. It handles authentication,
+                policy enforcement via FIDES/OPA, rate limiting, and routing to downstream services.
+            </p>
+            <p><strong>Key Features:</strong></p>
+            <ul>
+                <li><strong>MCP Protocol Support:</strong> Native implementation of Model Context Protocol for agent communication</li>
+                <li><strong>JWT Authentication:</strong> Secure token-based authentication with support for multiple identity providers</li>
+                <li><strong>FIDES Policy Engine:</strong> Integration with Open Policy Agent (OPA) for fine-grained access control</li>
+                <li><strong>Rate Limiting:</strong> Redis-backed rate limiting per agent to prevent abuse</li>
+                <li><strong>Observability:</strong> Prometheus metrics, structured logging (JSON), and health checks</li>
+                <li><strong>Graceful Shutdown:</strong> Proper connection draining and resource cleanup</li>
+            </ul>
+        </section>
+
+
+        <section id="architecture">
+            <h2>Architecture</h2>
+            <p>
+                The MCP Gateway follows a middleware pipeline architecture, processing requests through multiple stages:
+            </p>
+
+            <div class="svg-container">
+                <svg width="800" height="500" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="arch-title arch-desc">
+                    <title id="arch-title">MCP Gateway Architecture</title>
+                    <desc id="arch-desc">Request flow through MCP Gateway components</desc>
+
+                    <!-- Client -->
+                    <rect x="50" y="30" width="140" height="60" fill="#2196F3" stroke="#1565c0" stroke-width="2" rx="5"/>
+                    <text x="120" y="65" text-anchor="middle" fill="white" font-weight="bold" font-size="14">Client</text>
+                    <text x="120" y="82" text-anchor="middle" fill="white" font-size="11">(MCP Protocol)</text>
+
+                    <!-- Gateway Box -->
+                    <rect x="30" y="130" width="740" height="330" fill="none" stroke="#607D8B" stroke-width="2" stroke-dasharray="5,5" rx="8"/>
+                    <text x="400" y="155" text-anchor="middle" fill="#607D8B" font-weight="bold" font-size="16">MCP Gateway (Go/Gin)</text>
+
+                    <!-- JWT Auth Middleware -->
+                    <rect x="270" y="180" width="260" height="50" fill="#4CAF50" stroke="#2e7d32" stroke-width="2" rx="5"/>
+                    <text x="400" y="210" text-anchor="middle" fill="white" font-weight="bold" font-size="13">JWT Authentication</text>
+
+                    <!-- Rate Limiting -->
+                    <rect x="270" y="250" width="260" height="50" fill="#FFC107" stroke="#f57f17" stroke-width="2" rx="5"/>
+                    <text x="400" y="280" text-anchor="middle" fill="black" font-weight="bold" font-size="13">Rate Limiting (Redis)</text>
+
+                    <!-- OPA Policy Check -->
+                    <rect x="270" y="320" width="260" height="50" fill="#9C27B0" stroke="#6a1b9a" stroke-width="2" rx="5"/>
+                    <text x="400" y="350" text-anchor="middle" fill="white" font-weight="bold" font-size="13">FIDES Policy Check (OPA)</text>
+
+                    <!-- Tool Execution -->
+                    <rect x="270" y="390" width="260" height="50" fill="#4CAF50" stroke="#2e7d32" stroke-width="2" rx="5"/>
+                    <text x="400" y="420" text-anchor="middle" fill="white" font-weight="bold" font-size="13">Tool Execution + Audit</text>
+
+                    <!-- External Services -->
+                    <rect x="610" y="180" width="140" height="60" fill="#607D8B" stroke="#37474f" stroke-width="2" rx="5"/>
+                    <text x="680" y="205" text-anchor="middle" fill="white" font-weight="bold" font-size="12">PostgreSQL</text>
+                    <text x="680" y="222" text-anchor="middle" fill="white" font-size="10">(Agent DB)</text>
+
+                    <rect x="610" y="260" width="140" height="60" fill="#607D8B" stroke="#37474f" stroke-width="2" rx="5"/>
+                    <text x="680" y="285" text-anchor="middle" fill="white" font-weight="bold" font-size="12">Redis</text>
+                    <text x="680" y="302" text-anchor="middle" fill="white" font-size="10">(Cache/Limits)</text>
+
+                    <rect x="610" y="340" width="140" height="60" fill="#607D8B" stroke="#37474f" stroke-width="2" rx="5"/>
+                    <text x="680" y="365" text-anchor="middle" fill="white" font-weight="bold" font-size="12">OPA</text>
+                    <text x="680" y="382" text-anchor="middle" fill="white" font-size="10">(Policy Engine)</text>
+
+                    <!-- Arrows -->
+                    <defs>
+                        <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                            <polygon points="0 0, 10 3, 0 6" fill="#666"/>
+                        </marker>
+                    </defs>
+
+                    <!-- Client to Gateway -->
+                    <path d="M 120 90 L 120 180" stroke="#666" stroke-width="2" marker-end="url(#arrowhead)"/>
+
+                    <!-- Pipeline flow -->
+                    <path d="M 400 230 L 400 250" stroke="#666" stroke-width="2" marker-end="url(#arrowhead)"/>
+                    <path d="M 400 300 L 400 320" stroke="#666" stroke-width="2" marker-end="url(#arrowhead)"/>
+                    <path d="M 400 370 L 400 390" stroke="#666" stroke-width="2" marker-end="url(#arrowhead)"/>
+
+                    <!-- External service connections -->
+                    <path d="M 530 205 L 610 205" stroke="#666" stroke-width="2" stroke-dasharray="3,3" marker-end="url(#arrowhead)"/>
+                    <path d="M 530 275 L 610 285" stroke="#666" stroke-width="2" stroke-dasharray="3,3" marker-end="url(#arrowhead)"/>
+                    <path d="M 530 345 L 610 365" stroke="#666" stroke-width="2" stroke-dasharray="3,3" marker-end="url(#arrowhead)"/>
+
+                    <!-- Response path -->
+                    <path d="M 400 440 L 120 440 L 120 90" stroke="#4CAF50" stroke-width="2" stroke-dasharray="5,5" marker-end="url(#arrowhead)"/>
+                    <text x="240" y="460" text-anchor="middle" fill="#4CAF50" font-size="11">Response + Audit Log</text>
+                </svg>
+            </div>
+
+            <h3>Component Overview</h3>
+            <ul>
+                <li><strong>JWT Authentication:</strong> Validates bearer tokens and loads agent context from PostgreSQL</li>
+                <li><strong>Rate Limiting:</strong> Enforces per-agent request quotas using Redis token bucket algorithm</li>
+                <li><strong>FIDES Policy Check:</strong> Evaluates access policies via OPA based on agent trust level and resource sensitivity</li>
+                <li><strong>Tool Execution:</strong> Executes approved MCP tools and logs all actions to audit trail</li>
+            </ul>
+        </section>
+
+
+        <section id="prerequisites">
+            <h2>Prerequisites</h2>
+            <p>Before running the MCP Gateway, ensure the following dependencies are installed:</p>
+            <ul>
+                <li><strong>Go 1.25+</strong> - Required for building and running the service</li>
+                <li><strong>PostgreSQL 16+</strong> - Agent registry and audit log storage</li>
+                <li><strong>Redis 7+</strong> - Session management and rate limiting</li>
+                <li><strong>Open Policy Agent (OPA)</strong> - Policy evaluation engine</li>
+            </ul>
+
+            <h3>Optional Tools</h3>
+            <ul>
+                <li><strong>Docker</strong> - For containerized deployment</li>
+                <li><strong>Kubernetes</strong> - For production orchestration</li>
+                <li><strong>Make</strong> - For build automation</li>
+            </ul>
+        </section>
+
+        <section id="installation">
+            <h2>Installation</h2>
+
+            <h3>Step 1: Clone the Repository</h3>
+            <pre><code>git clone https://github.com/kawach/kawach.git
+cd kawach/services/mcp-gateway</code></pre>
+
+            <h3>Step 2: Install Dependencies</h3>
+            <pre><code>go mod download</code></pre>
+
+            <h3>Step 3: Set Up Database</h3>
+            <pre><code># Start PostgreSQL (using Docker)
+docker run -d --name kawach-postgres \
+  -e POSTGRES_USER=kawach \
+  -e POSTGRES_PASSWORD=kawach_dev_password \
+  -e POSTGRES_DB=kawach \
+  -p 5432:5432 \
+  postgres:16-alpine
+
+# Run database migrations
+psql -h localhost -U kawach -d kawach -f ../../infrastructure/database/init.sql</code></pre>
+
+            <h3>Step 4: Set Up Redis</h3>
+            <pre><code># Start Redis (using Docker)
+docker run -d --name kawach-redis \
+  -p 6379:6379 \
+  redis:7-alpine</code></pre>
+
+            <h3>Step 5: Set Up OPA</h3>
+            <pre><code># Start OPA (using Docker)
+docker run -d --name kawach-opa \
+  -p 8181:8181 \
+  openpolicyagent/opa:latest \
+  run --server --addr :8181</code></pre>
+        </section>
+
+        <section id="configuration">
+            <h2>Configuration</h2>
+            <p>The MCP Gateway is configured via environment variables. Create a <code>.env</code> file in the service root:</p>
+
+            <h3>Environment Variables</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Variable</th>
+                        <th>Description</th>
+                        <th>Default</th>
+                        <th>Required</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>PORT</code></td>
+                        <td>HTTP server port</td>
+                        <td>8080</td>
+                        <td>No</td>
+                    </tr>
+                    <tr>
+                        <td><code>GRPC_PORT</code></td>
+                        <td>gRPC server port</td>
+                        <td>9090</td>
+                        <td>No</td>
+                    </tr>
+                    <tr>
+                        <td><code>POSTGRES_HOST</code></td>
+                        <td>PostgreSQL hostname</td>
+                        <td>localhost</td>
+                        <td>Yes</td>
+                    </tr>
+                    <tr>
+                        <td><code>POSTGRES_PORT</code></td>
+                        <td>PostgreSQL port</td>
+                        <td>5432</td>
+                        <td>No</td>
+                    </tr>
+                    <tr>
+                        <td><code>POSTGRES_USER</code></td>
+                        <td>Database username</td>
+                        <td>kawach</td>
+                        <td>Yes</td>
+                    </tr>
+                    <tr>
+                        <td><code>POSTGRES_PASSWORD</code></td>
+                        <td>Database password</td>
+                        <td>-</td>
+                        <td>Yes</td>
+                    </tr>
+                    <tr>
+                        <td><code>POSTGRES_DB</code></td>
+                        <td>Database name</td>
+                        <td>kawach</td>
+                        <td>Yes</td>
+                    </tr>
+                    <tr>
+                        <td><code>REDIS_HOST</code></td>
+                        <td>Redis hostname</td>
+                        <td>localhost</td>
+                        <td>Yes</td>
+                    </tr>
+                    <tr>
+                        <td><code>REDIS_PORT</code></td>
+                        <td>Redis port</td>
+                        <td>6379</td>
+                        <td>No</td>
+                    </tr>
+                    <tr>
+                        <td><code>OPA_URL</code></td>
+                        <td>OPA base URL</td>
+                        <td>http://localhost:8181</td>
+                        <td>Yes</td>
+                    </tr>
+                    <tr>
+                        <td><code>JWT_SECRET</code></td>
+                        <td>JWT signing secret</td>
+                        <td>-</td>
+                        <td>Yes</td>
+                    </tr>
+                    <tr>
+                        <td><code>LOG_LEVEL</code></td>
+                        <td>Logging level</td>
+                        <td>info</td>
+                        <td>No</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>Example .env File</h3>
+            <pre><code>ENV=development
+PORT=8080
+GRPC_PORT=9090
+POSTGRES_HOST=localhost
+POSTGRES_PORT=5432
+POSTGRES_USER=kawach
+POSTGRES_PASSWORD=kawach_dev_password
+POSTGRES_DB=kawach
+POSTGRES_SSL_MODE=disable
+REDIS_HOST=localhost
+REDIS_PORT=6379
+OPA_URL=http://localhost:8181
+JWT_SECRET=your-secret-key-here-change-in-production
+LOG_LEVEL=debug</code></pre>
+        </section>
+
+
+        <section id="running">
+            <h2>Running the Service</h2>
+
+            <h3>Development Mode</h3>
+            <pre><code># Run directly with Go
+go run cmd/server/main.go
+
+# Or use air for hot reload (install: go install github.com/cosmtrek/air@latest)
+air</code></pre>
+
+            <h3>Production Mode</h3>
+            <pre><code># Build binary
+go build -o bin/gateway ./cmd/server
+
+# Run binary
+./bin/gateway</code></pre>
+
+            <h3>Using Docker Compose</h3>
+            <pre><code># From repository root
+cd kawach
+docker-compose up -d gateway
+
+# View logs
+docker-compose logs -f gateway</code></pre>
+
+            <h3>Verify Service is Running</h3>
+            <pre><code># Health check
+curl http://localhost:8080/health
+
+# Response:
+# {"status":"ok"}
+
+# Status endpoint
+curl http://localhost:8080/api/v1/status
+
+# Response:
+# {"service":"mcp-gateway","version":"0.1.0","uptime":"5m32s"}</code></pre>
+        </section>
+
+        <section id="localstack">
+            <h2>AWS Simulation with LocalStack</h2>
+
+            <h3>Overview</h3>
+            <p>
+                LocalStack provides a fully functional local AWS cloud stack for development and testing.
+                The MCP Gateway uses LocalStack to simulate AWS services without requiring actual AWS infrastructure,
+                reducing development costs and enabling offline development.
+            </p>
+
+            <p><strong>Why LocalStack?</strong></p>
+            <ul>
+                <li><strong>Cost Savings:</strong> No AWS charges during development and testing</li>
+                <li><strong>Offline Development:</strong> Work without internet connectivity</li>
+                <li><strong>Fast Iteration:</strong> Instant resource provisioning without cloud delays</li>
+                <li><strong>Reproducible Environments:</strong> Consistent local AWS simulation across team</li>
+                <li><strong>Safe Testing:</strong> Test AWS integrations without affecting production resources</li>
+            </ul>
+
+            <div class="svg-container">
+                <svg width="800" height="400" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="localstack-title localstack-desc">
+                    <title id="localstack-title">LocalStack Architecture</title>
+                    <desc id="localstack-desc">MCP Gateway integration with LocalStack AWS services</desc>
+
+                    <!-- MCP Gateway -->
+                    <rect x="50" y="50" width="180" height="80" fill="#2196F3" stroke="#1565c0" stroke-width="2" rx="5"/>
+                    <text x="140" y="85" text-anchor="middle" fill="white" font-weight="bold" font-size="14">MCP Gateway</text>
+                    <text x="140" y="105" text-anchor="middle" fill="white" font-size="11">(Go Service)</text>
+
+                    <!-- LocalStack Container -->
+                    <rect x="320" y="20" width="450" height="360" fill="none" stroke="#FFC107" stroke-width="3" stroke-dasharray="5,5" rx="8"/>
+                    <text x="545" y="50" text-anchor="middle" fill="#FFC107" font-weight="bold" font-size="16">LocalStack (Port 4566)</text>
+
+                    <!-- S3 Service -->
+                    <rect x="360" y="80" width="160" height="70" fill="#9C27B0" stroke="#6a1b9a" stroke-width="2" rx="5"/>
+                    <text x="440" y="110" text-anchor="middle" fill="white" font-weight="bold" font-size="13">S3</text>
+                    <text x="440" y="128" text-anchor="middle" fill="white" font-size="10">Audit Log Storage</text>
+                    <text x="440" y="142" text-anchor="middle" fill="white" font-size="9">Bucket: audit-logs</text>
+
+                    <!-- Secrets Manager -->
+                    <rect x="360" y="170" width="160" height="70" fill="#4CAF50" stroke="#2e7d32" stroke-width="2" rx="5"/>
+                    <text x="440" y="200" text-anchor="middle" fill="white" font-weight="bold" font-size="13">Secrets Manager</text>
+                    <text x="440" y="218" text-anchor="middle" fill="white" font-size="10">JWT Secrets</text>
+                    <text x="440" y="232" text-anchor="middle" fill="white" font-size="9">API Keys</text>
+
+                    <!-- CloudWatch Logs -->
+                    <rect x="360" y="260" width="160" height="70" fill="#F44336" stroke="#c62828" stroke-width="2" rx="5"/>
+                    <text x="440" y="290" text-anchor="middle" fill="white" font-weight="bold" font-size="13">CloudWatch Logs</text>
+                    <text x="440" y="308" text-anchor="middle" fill="white" font-size="10">Application Logs</text>
+                    <text x="440" y="322" text-anchor="middle" fill="white" font-size="9">Group: /mcp-gateway</text>
+
+                    <!-- Docker Desktop -->
+                    <rect x="580" y="80" width="160" height="250" fill="#607D8B" stroke="#37474f" stroke-width="2" rx="5"/>
+                    <text x="660" y="110" text-anchor="middle" fill="white" font-weight="bold" font-size="13">Docker Desktop</text>
+                    <text x="660" y="200" text-anchor="middle" fill="white" font-size="11">Container Runtime</text>
+
+                    <!-- Arrows -->
+                    <defs>
+                        <marker id="arrowhead-ls" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                            <polygon points="0 0, 10 3, 0 6" fill="#666"/>
+                        </marker>
+                    </defs>
+
+                    <!-- Gateway to S3 -->
+                    <path d="M 230 90 L 360 115" stroke="#9C27B0" stroke-width="2" marker-end="url(#arrowhead-ls)"/>
+                    <text x="280" y="95" fill="#9C27B0" font-size="10">Upload Logs</text>
+
+                    <!-- Gateway to Secrets -->
+                    <path d="M 230 90 L 360 205" stroke="#4CAF50" stroke-width="2" marker-end="url(#arrowhead-ls)"/>
+                    <text x="270" y="140" fill="#4CAF50" font-size="10">Get Secrets</text>
+
+                    <!-- Gateway to CloudWatch -->
+                    <path d="M 230 110 L 360 295" stroke="#F44336" stroke-width="2" marker-end="url(#arrowhead-ls)"/>
+                    <text x="265" y="195" fill="#F44336" font-size="10">Send Logs</text>
+
+                    <!-- LocalStack to Docker -->
+                    <path d="M 520 115 L 580 115" stroke="#666" stroke-width="2" stroke-dasharray="3,3"/>
+                    <path d="M 520 205 L 580 205" stroke="#666" stroke-width="2" stroke-dasharray="3,3"/>
+                    <path d="M 520 295 L 580 295" stroke="#666" stroke-width="2" stroke-dasharray="3,3"/>
+                </svg>
+            </div>
+
+            <h3>Prerequisites</h3>
+            <ul>
+                <li><strong>Docker Desktop:</strong> Must be running (Docker daemon active)</li>
+                <li><strong>Docker Compose:</strong> Version 2.0+ (included with Docker Desktop)</li>
+                <li><strong>AWS CLI:</strong> Optional, for testing LocalStack services from command line</li>
+                <li><strong>Minimum Resources:</strong> 2GB RAM allocated to Docker, 10GB disk space</li>
+            </ul>
+
+            <p><strong>Verify Docker is Running:</strong></p>
+            <pre><code># Check Docker daemon status
+docker info
+
+# Should show: Server Version: XX.X.X (not connection error)</code></pre>
+
+            <h3>Quick Start</h3>
+            <p>Start the MCP Gateway with LocalStack using Docker Compose:</p>
+
+            <pre><code># From repository root (kawach/)
+docker-compose -f infrastructure/docker/docker-compose.yml -f infrastructure/docker/docker-compose.localstack.yml up
+
+# Or run in detached mode (background)
+docker-compose -f infrastructure/docker/docker-compose.yml -f infrastructure/docker/docker-compose.localstack.yml up -d
+
+# View logs
+docker-compose logs -f localstack
+docker-compose logs -f gateway</code></pre>
+
+            <p><strong>What This Command Does:</strong></p>
+            <ol>
+                <li>Starts LocalStack container with S3, Secrets Manager, and CloudWatch</li>
+                <li>Exposes LocalStack on <code>localhost:4566</code></li>
+                <li>Initializes S3 bucket <code>audit-logs</code> for storing MCP audit logs</li>
+                <li>Configures MCP Gateway to use LocalStack endpoints instead of real AWS</li>
+                <li>Sets up CloudWatch log group <code>/mcp-gateway</code></li>
+            </ol>
+
+            <h3>Services Enabled</h3>
+            <p>The LocalStack configuration enables the following AWS services:</p>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Service</th>
+                        <th>Purpose</th>
+                        <th>Gateway Usage</th>
+                        <th>Resource Name</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>S3</strong></td>
+                        <td>Object storage</td>
+                        <td>Store audit logs as JSON files</td>
+                        <td>Bucket: <code>audit-logs</code></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Secrets Manager</strong></td>
+                        <td>Secret storage</td>
+                        <td>Store JWT secrets, API keys, database credentials</td>
+                        <td>Secret: <code>mcp-gateway/jwt-secret</code></td>
+                    </tr>
+                    <tr>
+                        <td><strong>CloudWatch Logs</strong></td>
+                        <td>Log aggregation</td>
+                        <td>Stream application logs for monitoring</td>
+                        <td>Log Group: <code>/mcp-gateway</code></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>Accessing LocalStack Services</h3>
+            <p>LocalStack exposes all AWS services on a single endpoint:</p>
+
+            <pre><code># Base endpoint for all services
+export AWS_ENDPOINT_URL=http://localhost:4566
+
+# Configure AWS CLI to use LocalStack
+export AWS_ACCESS_KEY_ID=test
+export AWS_SECRET_ACCESS_KEY=test
+export AWS_DEFAULT_REGION=us-east-1
+
+# Verify connectivity
+curl http://localhost:4566/_localstack/health</code></pre>
+
+            <p><strong>Expected Health Response:</strong></p>
+            <pre><code>{
+  "services": {
+    "s3": "running",
+    "secretsmanager": "running",
+    "logs": "running"
+  },
+  "version": "3.0.0"
+}</code></pre>
+
+            <h3>Testing S3 Audit Logs</h3>
+            <p>The MCP Gateway automatically uploads audit logs to the <code>audit-logs</code> S3 bucket in LocalStack:</p>
+
+            <h4>List Audit Log Files</h4>
+            <pre><code># Using AWS CLI with LocalStack
+aws --endpoint-url=http://localhost:4566 s3 ls s3://audit-logs/
+
+# Expected output:
+# 2026-05-30 10:15:30    1234 audit-2026-05-30-agent-001.json
+# 2026-05-30 11:20:45    2345 audit-2026-05-30-agent-002.json</code></pre>
+
+            <h4>Download Audit Log File</h4>
+            <pre><code># Download specific audit log
+aws --endpoint-url=http://localhost:4566 s3 cp \
+  s3://audit-logs/audit-2026-05-30-agent-001.json \
+  ./audit-log.json
+
+# View contents
+cat ./audit-log.json
+
+# Example audit log content:
+{
+  "timestamp": "2026-05-30T10:15:30Z",
+  "agent_id": "00000000-0000-0000-0000-000000000001",
+  "action": "READ",
+  "resource": "/etc/hosts",
+  "decision": "ALLOW",
+  "violations": []
+}</code></pre>
+
+            <h4>Test S3 Upload from Gateway</h4>
+            <pre><code># Make MCP request to trigger audit log upload
+curl -X POST http://localhost:8080/api/v1/mcp/request \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "agent_id": "test-agent-001",
+    "tool": "file_read",
+    "resource": "/tmp/test.txt",
+    "action": "READ"
+  }'
+
+# Verify audit log was uploaded to S3
+aws --endpoint-url=http://localhost:4566 s3 ls s3://audit-logs/ | grep test-agent-001</code></pre>
+
+            <h3>Viewing CloudWatch Logs</h3>
+            <p>Application logs are streamed to CloudWatch Logs in LocalStack:</p>
+
+            <h4>List Log Streams</h4>
+            <pre><code># View log streams in /mcp-gateway log group
+aws --endpoint-url=http://localhost:4566 logs describe-log-streams \
+  --log-group-name /mcp-gateway \
+  --order-by LastEventTime \
+  --descending
+
+# Expected output:
+{
+  "logStreams": [
+    {
+      "logStreamName": "gateway-instance-001",
+      "creationTime": 1735574400000,
+      "lastEventTime": 1735578000000
+    }
+  ]
+}</code></pre>
+
+            <h4>Fetch Recent Logs</h4>
+            <pre><code># Get latest log events from stream
+aws --endpoint-url=http://localhost:4566 logs get-log-events \
+  --log-group-name /mcp-gateway \
+  --log-stream-name gateway-instance-001 \
+  --limit 10
+
+# Expected output:
+{
+  "events": [
+    {
+      "timestamp": 1735574460000,
+      "message": "{\"level\":\"info\",\"msg\":\"Processing MCP request\",\"agent_id\":\"001\"}"
+    }
+  ]
+}</code></pre>
+
+            <h4>Tail Live Logs</h4>
+            <pre><code># Stream logs in real-time (requires awslogs CLI tool)
+aws --endpoint-url=http://localhost:4566 logs tail /mcp-gateway --follow</code></pre>
+
+            <h3>Testing Secrets Manager</h3>
+            <p>Store and retrieve secrets used by the MCP Gateway:</p>
+
+            <h4>Create Secret</h4>
+            <pre><code># Store JWT secret in LocalStack
+aws --endpoint-url=http://localhost:4566 secretsmanager create-secret \
+  --name mcp-gateway/jwt-secret \
+  --secret-string '{"secret":"your-256-bit-secret-key-here"}'
+
+# Response:
+{
+  "ARN": "arn:aws:secretsmanager:us-east-1:000000000000:secret:mcp-gateway/jwt-secret-xxxxx",
+  "Name": "mcp-gateway/jwt-secret",
+  "VersionId": "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+}</code></pre>
+
+            <h4>Retrieve Secret</h4>
+            <pre><code># Get secret value
+aws --endpoint-url=http://localhost:4566 secretsmanager get-secret-value \
+  --secret-id mcp-gateway/jwt-secret
+
+# Response includes:
+{
+  "SecretString": "{\"secret\":\"your-256-bit-secret-key-here\"}",
+  "Name": "mcp-gateway/jwt-secret"
+}</code></pre>
+
+            <h4>Gateway Configuration for LocalStack Secrets</h4>
+            <p>Configure the MCP Gateway to retrieve JWT secret from LocalStack:</p>
+            <pre><code># In .env or docker-compose.localstack.yml
+AWS_ENDPOINT_URL=http://localstack:4566
+AWS_SECRET_NAME=mcp-gateway/jwt-secret
+AWS_REGION=us-east-1
+USE_SECRETS_MANAGER=true
+
+# Gateway will fetch JWT_SECRET from Secrets Manager on startup</code></pre>
+
+            <h3>Stopping LocalStack</h3>
+            <pre><code># Stop all services
+docker-compose -f infrastructure/docker/docker-compose.yml -f infrastructure/docker/docker-compose.localstack.yml down
+
+# Stop and remove volumes (clears all LocalStack data)
+docker-compose -f infrastructure/docker/docker-compose.yml -f infrastructure/docker/docker-compose.localstack.yml down -v</code></pre>
+
+            <h3>Troubleshooting</h3>
+
+            <h4>LocalStack Not Starting</h4>
+            <pre><code># Check Docker is running
+docker info
+
+# Check LocalStack container logs
+docker-compose logs localstack
+
+# Verify port 4566 is not in use
+lsof -i :4566
+
+# Restart LocalStack container
+docker-compose restart localstack</code></pre>
+
+            <h4>Gateway Cannot Connect to LocalStack</h4>
+            <pre><code># Check network connectivity
+docker-compose exec gateway ping localstack
+
+# Verify AWS_ENDPOINT_URL is set correctly
+docker-compose exec gateway env | grep AWS_ENDPOINT_URL
+
+# Should show: AWS_ENDPOINT_URL=http://localstack:4566</code></pre>
+
+            <h4>S3 Bucket Not Found</h4>
+            <pre><code># Manually create audit-logs bucket
+aws --endpoint-url=http://localhost:4566 s3 mb s3://audit-logs
+
+# Verify bucket exists
+aws --endpoint-url=http://localhost:4566 s3 ls</code></pre>
+
+            <h3>Production vs LocalStack</h3>
+            <p>The MCP Gateway automatically detects whether to use real AWS or LocalStack based on configuration:</p>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Environment</th>
+                        <th>AWS Endpoint</th>
+                        <th>Configuration</th>
+                        <th>Use Case</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Development</strong></td>
+                        <td><code>http://localhost:4566</code></td>
+                        <td><code>AWS_ENDPOINT_URL</code> set</td>
+                        <td>Local testing, offline development</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Production</strong></td>
+                        <td>Default AWS endpoints</td>
+                        <td><code>AWS_ENDPOINT_URL</code> not set</td>
+                        <td>Real AWS services, production workloads</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <pre><code># Development (.env.development)
+AWS_ENDPOINT_URL=http://localstack:4566
+AWS_ACCESS_KEY_ID=test
+AWS_SECRET_ACCESS_KEY=test
+
+# Production (.env.production)
+# AWS_ENDPOINT_URL not set (uses real AWS)
+# AWS credentials from IAM roles or environment</code></pre>
+
+            <h3>Next Steps</h3>
+            <ul>
+                <li>✅ Start LocalStack with <code>docker-compose -f infrastructure/docker/docker-compose.yml -f infrastructure/docker/docker-compose.localstack.yml up</code></li>
+                <li>✅ Verify health endpoint: <code>curl http://localhost:4566/_localstack/health</code></li>
+                <li>✅ Make MCP request to trigger audit log upload to S3</li>
+                <li>✅ Check audit logs in S3: <code>aws --endpoint-url=http://localhost:4566 s3 ls s3://audit-logs/</code></li>
+                <li>✅ View CloudWatch logs: <code>aws --endpoint-url=http://localhost:4566 logs tail /mcp-gateway</code></li>
+                <li>✅ Store secrets: Create JWT secret in Secrets Manager</li>
+            </ul>
+        </section>
+
+        <section id="api-endpoints">
+            <h2>API Endpoints</h2>
+
+            <div class="endpoint-card">
+                <h3>GET /health</h3>
+                <p><strong>Description:</strong> Health check endpoint for load balancers and Kubernetes probes</p>
+                <p><strong>Authentication:</strong> None</p>
+                <p><strong>Response:</strong></p>
+                <pre><code>{
+  "status": "ok"
+}</code></pre>
+            </div>
+
+            <div class="endpoint-card">
+                <h3>GET /api/v1/status</h3>
+                <p><strong>Description:</strong> Service status and version information</p>
+                <p><strong>Authentication:</strong> None</p>
+                <p><strong>Response:</strong></p>
+                <pre><code>{
+  "service": "mcp-gateway",
+  "version": "0.1.0",
+  "uptime": "5m32s"
+}</code></pre>
+            </div>
+
+            <div class="endpoint-card">
+                <h3>POST /api/v1/mcp/request</h3>
+                <p><strong>Description:</strong> Main MCP request handler with policy enforcement</p>
+                <p><strong>Authentication:</strong> Bearer token (JWT) required</p>
+                <p><strong>Request Body:</strong></p>
+                <pre><code>{
+  "agent_id": "00000000-0000-0000-0000-000000000001",
+  "tool": "file_read",
+  "resource": "/etc/hosts",
+  "action": "READ",
+  "parameters": {
+    "path": "/etc/hosts"
+  }
+}</code></pre>
+                <p><strong>Response (Success):</strong></p>
+                <pre><code>{
+  "result": {
+    "content": "127.0.0.1 localhost..."
+  },
+  "decision": "ALLOW",
+  "violations": []
+}</code></pre>
+                <p><strong>Response (Policy Violation):</strong></p>
+                <pre><code>{
+  "result": null,
+  "decision": "DENY",
+  "violations": [
+    "Agent trust level too low for resource",
+    "Resource requires PRIVILEGED access"
+  ]
+}</code></pre>
+            </div>
+
+            <div class="endpoint-card">
+                <h3>GET /metrics</h3>
+                <p><strong>Description:</strong> Prometheus metrics endpoint</p>
+                <p><strong>Authentication:</strong> None (should be restricted in production)</p>
+                <p><strong>Metrics Include:</strong></p>
+                <ul>
+                    <li><code>http_requests_total</code> - Total HTTP requests by method and path</li>
+                    <li><code>http_request_duration_seconds</code> - Request duration histogram</li>
+                    <li><code>opa_decisions_total</code> - OPA policy decisions (ALLOW/DENY)</li>
+                    <li><code>active_agents</code> - Number of authenticated agents</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="testing">
+            <h2>Testing</h2>
+
+            <h3>Run All Tests</h3>
+            <pre><code>go test ./...</code></pre>
+
+            <h3>Run Tests with Coverage</h3>
+            <pre><code>go test ./... -coverprofile=coverage.out
+go tool cover -html=coverage.out</code></pre>
+
+            <h3>Run Specific Package Tests</h3>
+            <pre><code># Test handlers
+go test ./internal/handlers -v
+
+# Test middleware
+go test ./internal/middleware -v
+
+# Test OPA client
+go test ./internal/opa -v</code></pre>
+
+            <h3>Integration Tests</h3>
+            <pre><code># Requires running PostgreSQL, Redis, and OPA
+export INTEGRATION_TESTS=true
+go test ./internal/handlers -v -tags=integration</code></pre>
+
+            <h3>Example: Testing MCP Request</h3>
+            <pre><code># First, generate a JWT token (requires JWT_SECRET)
+export JWT_SECRET="your-secret-key-here"
+
+# Create test agent in database
+psql -h localhost -U kawach -d kawach -c "
+INSERT INTO agents (id, name, owner_id, trust_level, description)
+VALUES ('test-agent-001', 'Test Agent', 'user-001', 'BASIC', 'Test agent for API testing');
+"
+
+# Make authenticated request
+curl -X POST http://localhost:8080/api/v1/mcp/request \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN_HERE" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "agent_id": "test-agent-001",
+    "tool": "file_read",
+    "resource": "/tmp/test.txt",
+    "action": "READ",
+    "parameters": {"path": "/tmp/test.txt"}
+  }'</code></pre>
+        </section>
+
+
+        <section id="deployment">
+            <h2>Deployment</h2>
+
+            <h3>Docker Deployment</h3>
+            <pre><code># Build Docker image
+docker build -f ../../infrastructure/docker/gateway.Dockerfile -t kawach-gateway:latest .
+
+# Run container
+docker run -d \
+  --name kawach-gateway \
+  -p 8080:8080 \
+  -p 9090:9090 \
+  -p 2112:2112 \
+  -e POSTGRES_HOST=host.docker.internal \
+  -e POSTGRES_PASSWORD=secure_password \
+  -e REDIS_HOST=host.docker.internal \
+  -e OPA_URL=http://host.docker.internal:8181 \
+  -e JWT_SECRET=production-secret-key \
+  kawach-gateway:latest</code></pre>
+
+            <h3>Kubernetes Deployment</h3>
+            <p>Example Kubernetes manifest for production deployment:</p>
+            <pre><code>apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-gateway
+  namespace: kawach
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: mcp-gateway
+  template:
+    metadata:
+      labels:
+        app: mcp-gateway
+    spec:
+      containers:
+      - name: gateway
+        image: kawach-gateway:v1.0.0
+        ports:
+        - containerPort: 8080
+          name: http
+        - containerPort: 9090
+          name: grpc
+        - containerPort: 2112
+          name: metrics
+        env:
+        - name: POSTGRES_HOST
+          value: "postgres-service"
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: postgres-secret
+              key: password
+        - name: REDIS_HOST
+          value: "redis-service"
+        - name: OPA_URL
+          value: "http://opa-service:8181"
+        - name: JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: jwt-secret
+              key: secret
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "500m"
+          limits:
+            memory: "1Gi"
+            cpu: "1000m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 10
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 5
+          periodSeconds: 5
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcp-gateway-service
+  namespace: kawach
+spec:
+  selector:
+    app: mcp-gateway
+  ports:
+  - name: http
+    port: 80
+    targetPort: 8080
+  - name: grpc
+    port: 9090
+    targetPort: 9090
+  - name: metrics
+    port: 2112
+    targetPort: 2112
+  type: LoadBalancer</code></pre>
+
+            <h3>Deploy to Kubernetes</h3>
+            <pre><code># Create namespace
+kubectl create namespace kawach
+
+# Create secrets
+kubectl create secret generic postgres-secret \
+  --from-literal=password=your-postgres-password \
+  -n kawach
+
+kubectl create secret generic jwt-secret \
+  --from-literal=secret=your-jwt-secret \
+  -n kawach
+
+# Apply deployment
+kubectl apply -f kubernetes/mcp-gateway-deployment.yaml
+
+# Check status
+kubectl get pods -n kawach
+kubectl logs -f deployment/mcp-gateway -n kawach</code></pre>
+        </section>
+
+        <section id="monitoring">
+            <h2>Monitoring</h2>
+
+            <h3>Prometheus Metrics</h3>
+            <p>The gateway exposes Prometheus metrics on port <code>2112</code> at the <code>/metrics</code> endpoint.</p>
+
+            <h4>Key Metrics</h4>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Metric</th>
+                        <th>Type</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>http_requests_total</code></td>
+                        <td>Counter</td>
+                        <td>Total number of HTTP requests (by method, path, status)</td>
+                    </tr>
+                    <tr>
+                        <td><code>http_request_duration_seconds</code></td>
+                        <td>Histogram</td>
+                        <td>HTTP request latency distribution</td>
+                    </tr>
+                    <tr>
+                        <td><code>opa_decisions_total</code></td>
+                        <td>Counter</td>
+                        <td>OPA policy decisions (ALLOW/DENY)</td>
+                    </tr>
+                    <tr>
+                        <td><code>active_agents</code></td>
+                        <td>Gauge</td>
+                        <td>Number of currently authenticated agents</td>
+                    </tr>
+                    <tr>
+                        <td><code>db_connections_active</code></td>
+                        <td>Gauge</td>
+                        <td>Active PostgreSQL connections</td>
+                    </tr>
+                    <tr>
+                        <td><code>redis_operations_total</code></td>
+                        <td>Counter</td>
+                        <td>Total Redis operations (by operation type)</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>Health Checks</h3>
+            <p>The gateway provides health check endpoints for orchestration:</p>
+            <ul>
+                <li><code>GET /health</code> - Liveness probe (returns 200 if service is running)</li>
+                <li><code>GET /api/v1/status</code> - Readiness check with detailed status</li>
+            </ul>
+
+            <h3>Logging</h3>
+            <p>Structured JSON logs are written to <code>stdout</code> with configurable log levels:</p>
+            <pre><code>{
+  "level": "info",
+  "msg": "Processing MCP request",
+  "agent_id": "00000000-0000-0000-0000-000000000001",
+  "tool": "file_read",
+  "resource": "/etc/hosts",
+  "action": "READ",
+  "timestamp": "2026-05-30T10:15:30Z"
+}</code></pre>
+
+            <h3>Grafana Dashboard</h3>
+            <p>Import the provided Grafana dashboard for visualization:</p>
+            <pre><code># Dashboard JSON available at:
+# kawach/infrastructure/monitoring/grafana-gateway-dashboard.json</code></pre>
+        </section>
+
+        <section id="security">
+            <h2>Security</h2>
+
+            <h3>JWT Authentication</h3>
+            <p>All MCP requests require a valid JWT token in the <code>Authorization</code> header:</p>
+            <pre><code>Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...</code></pre>
+
+            <h4>JWT Claims Structure</h4>
+            <pre><code>{
+  "agent_id": "00000000-0000-0000-0000-000000000001",
+  "iss": "kawach-auth",
+  "sub": "agent-00000000-0000-0000-0000-000000000001",
+  "exp": 1735574400,
+  "iat": 1735570800
+}</code></pre>
+
+            <h3>FIDES Policy Enforcement</h3>
+            <p>Every MCP request is evaluated against FIDES policies stored in OPA:</p>
+            <ul>
+                <li><strong>Agent Trust Level:</strong> BASIC, STANDARD, ELEVATED, PRIVILEGED</li>
+                <li><strong>Resource Sensitivity:</strong> PUBLIC, INTERNAL, CONFIDENTIAL, RESTRICTED</li>
+                <li><strong>Action Permissions:</strong> READ, WRITE, EXECUTE, DELETE</li>
+            </ul>
+
+            <h4>Policy Evaluation Flow</h4>
+            <ol>
+                <li>Extract agent context from JWT (agent ID, trust level)</li>
+                <li>Load agent-specific policies from PostgreSQL</li>
+                <li>Send policy evaluation request to OPA with agent, resource, and action</li>
+                <li>OPA returns decision (ALLOW/DENY) and any violations</li>
+                <li>If ALLOW, execute tool and log to audit trail</li>
+                <li>If DENY, return violations to client and log denial</li>
+            </ol>
+
+            <h3>Rate Limiting</h3>
+            <p>Redis-backed token bucket algorithm limits requests per agent:</p>
+            <ul>
+                <li><strong>Default Limit:</strong> 100 requests per minute per agent</li>
+                <li><strong>Burst Allowance:</strong> 20 requests</li>
+                <li><strong>Rate Limit Headers:</strong> <code>X-RateLimit-Limit</code>, <code>X-RateLimit-Remaining</code>, <code>X-RateLimit-Reset</code></li>
+            </ul>
+
+            <h3>Audit Logging</h3>
+            <p>All MCP requests are logged to the <code>audit_logs</code> table in PostgreSQL:</p>
+            <ul>
+                <li>Agent ID</li>
+                <li>Action and resource</li>
+                <li>Decision (ALLOW/DENY)</li>
+                <li>Request parameters</li>
+                <li>Timestamp</li>
+            </ul>
+
+            <h3>Production Security Checklist</h3>
+            <ul>
+                <li>✅ Use strong JWT secrets (256-bit minimum)</li>
+                <li>✅ Rotate JWT secrets regularly</li>
+                <li>✅ Enable PostgreSQL SSL/TLS (<code>POSTGRES_SSL_MODE=require</code>)</li>
+                <li>✅ Use Redis AUTH and TLS in production</li>
+                <li>✅ Restrict <code>/metrics</code> endpoint to internal network</li>
+                <li>✅ Enable rate limiting on all public endpoints</li>
+                <li>✅ Monitor OPA policy changes and audit logs</li>
+                <li>✅ Use secrets management (Vault, AWS Secrets Manager, etc.)</li>
+            </ul>
+        </section>
+
+        <section id="tech-stack">
+            <h2>Tech Stack</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Component</th>
+                        <th>Technology</th>
+                        <th>Version</th>
+                        <th>Purpose</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Language</td>
+                        <td>Go</td>
+                        <td>1.25+</td>
+                        <td>Service implementation</td>
+                    </tr>
+                    <tr>
+                        <td>Web Framework</td>
+                        <td>Gin</td>
+                        <td>1.9.1</td>
+                        <td>HTTP server and routing</td>
+                    </tr>
+                    <tr>
+                        <td>Database</td>
+                        <td>PostgreSQL</td>
+                        <td>16+</td>
+                        <td>Agent registry, policies, audit logs</td>
+                    </tr>
+                    <tr>
+                        <td>Cache</td>
+                        <td>Redis</td>
+                        <td>7+</td>
+                        <td>Session storage, rate limiting</td>
+                    </tr>
+                    <tr>
+                        <td>Policy Engine</td>
+                        <td>Open Policy Agent</td>
+                        <td>Latest</td>
+                        <td>FIDES policy evaluation</td>
+                    </tr>
+                    <tr>
+                        <td>Metrics</td>
+                        <td>Prometheus</td>
+                        <td>-</td>
+                        <td>Metrics collection and monitoring</td>
+                    </tr>
+                    <tr>
+                        <td>Authentication</td>
+                        <td>JWT (golang-jwt/jwt)</td>
+                        <td>v5.3.1</td>
+                        <td>Token-based authentication</td>
+                    </tr>
+                    <tr>
+                        <td>Logging</td>
+                        <td>Logrus</td>
+                        <td>1.9.4</td>
+                        <td>Structured JSON logging</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section id="project-structure">
+            <h2>Project Structure</h2>
+            <pre><code>mcp-gateway/
+├── cmd/
+│   └── server/          # Main application entry point
+│       └── main.go
+├── internal/            # Private application code
+│   ├── auth/            # JWT authentication
+│   ├── db/              # PostgreSQL connection pool
+│   ├── redis/           # Redis client
+│   ├── opa/             # OPA policy client
+│   ├── models/          # Data structures
+│   ├── handlers/        # HTTP request handlers
+│   └── middleware/      # Gin middleware (auth, metrics, logging)
+├── pkg/                 # Public libraries
+│   └── mcp/             # MCP protocol types
+├── configs/             # Configuration files
+├── bin/                 # Compiled binaries
+└── go.mod               # Go module dependencies</code></pre>
+        </section>
+
+        <section id="contributing">
+            <h2>Contributing</h2>
+            <p>See the main <a href="../../CONTRIBUTING.html">CONTRIBUTING.html</a> guide for development guidelines.</p>
+
+            <h3>Development Workflow</h3>
+            <ol>
+                <li>Fork the repository</li>
+                <li>Create a feature branch (<code>git checkout -b feature/amazing-feature</code>)</li>
+                <li>Make your changes</li>
+                <li>Run tests (<code>go test ./...</code>)</li>
+                <li>Run linter (<code>golangci-lint run</code>)</li>
+                <li>Commit changes (<code>git commit -m 'Add amazing feature'</code>)</li>
+                <li>Push to branch (<code>git push origin feature/amazing-feature</code>)</li>
+                <li>Open a Pull Request</li>
+            </ol>
+        </section>
+
+        <section id="license">
+            <h2>License</h2>
+            <p>This project is part of the Kawach ecosystem. See <a href="../../LICENSE">LICENSE</a> for details.</p>
+        </section>
+
+        <section id="support">
+            <h2>Support</h2>
+            <p>For issues, questions, or contributions:</p>
+            <ul>
+                <li><strong>Issues:</strong> <a href="https://github.com/kawach/kawach/issues">GitHub Issues</a></li>
+                <li><strong>Discussions:</strong> <a href="https://github.com/kawach/kawach/discussions">GitHub Discussions</a></li>
+                <li><strong>Documentation:</strong> <a href="../../docs/architecture/08-architecture-overview.html">Architecture Overview</a></li>
+            </ul>
+        </section>
+    </main>
+
+    <footer style="margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--border-color); text-align: center; color: var(--text-secondary);">
+        <p><strong>Kawach MCP Gateway</strong> | Version 0.1.0 | Last Updated: 2026-05-30</p>
+        <p>Part of the <a href="../../README.html">Kawach AI Agent Authorization Platform</a></p>
+    </footer>
+</body>
+</html>

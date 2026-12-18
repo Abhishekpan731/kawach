@@ -1,0 +1,65 @@
+version: '3.8'
+
+services:
+  # PostgreSQL for integration tests
+  postgres-test:
+    image: postgres:16-alpine
+    container_name: kawach-postgres-test
+    environment:
+      POSTGRES_USER: kawach
+      POSTGRES_PASSWORD: kawach_dev_password
+      POSTGRES_DB: kawach
+    ports:
+      - "5433:5432"  # Different port to avoid conflicts
+    volumes:
+      - ./../../infrastructure/database/init.sql:/docker-entrypoint-initdb.d/01-init.sql
+      - ./../../infrastructure/database/migrations:/docker-entrypoint-initdb.d/migrations:ro
+      - ./../../infrastructure/database/seed_data.sql:/docker-entrypoint-initdb.d/99-seed.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kawach"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - test-network
+
+  # Redis for integration tests
+  redis-test:
+    image: redis:7-alpine
+    container_name: kawach-redis-test
+    ports:
+      - "6380:6379"  # Different port to avoid conflicts
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - test-network
+
+  # OPA for integration tests
+  opa-test:
+    image: openpolicyagent/opa:0.60.0
+    container_name: kawach-opa-test
+    ports:
+      - "8182:8181"  # Different port to avoid conflicts
+    command:
+      - "run"
+      - "--server"
+      - "--addr=0.0.0.0:8181"
+      - "--log-level=info"
+      - "/policies"
+    volumes:
+      - ./../../policies:/policies:ro
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:8181/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - test-network
+
+networks:
+  test-network:
+    driver: bridge

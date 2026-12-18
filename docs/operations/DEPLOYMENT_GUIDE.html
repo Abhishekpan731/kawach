@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deployment Guide - Kawach</title>
+    <style>
+        :root {
+            --text-color: #000;
+            --bg-color: #fff;
+            --code-bg: #f5f5f5;
+            --success-border: #4CAF50;
+        }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --text-color: #fff;
+                --bg-color: #1e1e1e;
+                --code-bg: #2d2d2d;
+            }
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            color: var(--text-color);
+            background: var(--bg-color);
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        h1 { font-size: 2.5rem; color: #4CAF50; }
+        h2 { font-size: 2rem; margin-top: 2rem; border-left: 4px solid #4CAF50; padding-left: 1rem; }
+        h3 { font-size: 1.5rem; margin-top: 1.5rem; }
+        code { background: var(--code-bg); padding: 0.2rem 0.4rem; border-radius: 3px; }
+        pre { background: var(--code-bg); padding: 1rem; border-radius: 5px; overflow-x: auto; margin: 1rem 0; border-left: 3px solid #4CAF50; }
+        ul { margin-left: 2rem; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Deployment Guide</h1>
+        <p><strong>Complete deployment and setup instructions for Kawach</strong></p>
+    </header>
+    <main>
+
+        <section>
+            <h2>Setup & Installation</h2>
+
+            <h3>Repository Setup</h3>
+            <p>Complete repository structure with services, infrastructure, and documentation.</p>
+            <ul>
+                <li>MCP Gateway (Go 1.23)</li>
+                <li>Intent Verifier (Python 3.11+)</li>
+                <li>FIDES Policy Engine (OPA 0.60)</li>
+                <li>PostgreSQL 16 database</li>
+                <li>Redis 7 cache</li>
+            </ul>
+
+            <h3>Deployment Options</h3>
+            <p>Kawach supports two deployment modes:</p>
+            <ul>
+                <li><strong>Kubernetes (Production)</strong>: Helm-based deployment for production environments with horizontal scaling, persistent storage, and health monitoring.</li>
+                <li><strong>Docker Compose (Development)</strong>: Lightweight deployment for local development and testing.</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>Kubernetes Deployment (Production)</h2>
+
+            <h3>Prerequisites</h3>
+            <ul>
+                <li><strong>Kubernetes</strong>: Version 1.24 or higher</li>
+                <li><strong>Helm</strong>: Version 3.8 or higher</li>
+                <li><strong>kubectl</strong>: Configured and connected to your cluster</li>
+                <li><strong>PersistentVolume provisioner</strong>: For PostgreSQL and Redis data persistence</li>
+                <li><strong>LocalStack (Host Instance)</strong>: Running on host machine for AWS integration</li>
+            </ul>
+
+            <h4>LocalStack Setup</h4>
+            <p><strong>Important</strong>: LocalStack must run on the host machine at <code>localhost:4566</code>, not inside the cluster.</p>
+            <pre><code># Install LocalStack
+pip install localstack
+
+# Start LocalStack on host
+localstack start
+
+# Verify LocalStack is running
+curl http://localhost:4566/_localstack/health</code></pre>
+
+            <h3>Architecture Overview</h3>
+            <p>The Kubernetes deployment creates a complete Kawach stack in the <code>kawach-iam</code> namespace:</p>
+
+            <svg width="900" height="600" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="k8s-arch-title k8s-arch-desc" style="max-width: 100%; height: auto; margin: 2rem 0;">
+                <title id="k8s-arch-title">Kawach Kubernetes Architecture</title>
+                <desc id="k8s-arch-desc">Kubernetes deployment showing kawach-iam namespace with MCP Gateway, Intent Verifier, OPA, PostgreSQL, Redis pods and services, with external LocalStack connection</desc>
+
+                <!-- Namespace boundary -->
+                <rect x="20" y="20" width="860" height="520" fill="none" stroke="#607D8B" stroke-width="3" stroke-dasharray="10,5" rx="10"/>
+                <text x="40" y="50" fill="#607D8B" font-size="18" font-weight="bold">Namespace: kawach-iam</text>
+
+                <!-- MCP Gateway (2 replicas) -->
+                <g id="mcp-gateway">
+                    <rect x="60" y="80" width="180" height="80" fill="#4CAF50" stroke="#2e7d32" stroke-width="2" rx="5"/>
+                    <text x="150" y="110" text-anchor="middle" fill="white" font-weight="bold" font-size="14">MCP Gateway</text>
+                    <text x="150" y="130" text-anchor="middle" fill="white" font-size="12">Deployment (2 replicas)</text>
+                    <text x="150" y="145" text-anchor="middle" fill="white" font-size="10">8080 | 9090 | 2112</text>
+                </g>
+
+                <!-- Intent Verifier -->
+                <g id="intent-verifier">
+                    <rect x="280" y="80" width="180" height="80" fill="#4CAF50" stroke="#2e7d32" stroke-width="2" rx="5"/>
+                    <text x="370" y="110" text-anchor="middle" fill="white" font-weight="bold" font-size="14">Intent Verifier</text>
+                    <text x="370" y="130" text-anchor="middle" fill="white" font-size="12">Deployment (1 replica)</text>
+                    <text x="370" y="145" text-anchor="middle" fill="white" font-size="10">8081</text>
+                </g>
+
+                <!-- OPA -->
+                <g id="opa">
+                    <rect x="500" y="80" width="180" height="80" fill="#4CAF50" stroke="#2e7d32" stroke-width="2" rx="5"/>
+                    <text x="590" y="110" text-anchor="middle" fill="white" font-weight="bold" font-size="14">OPA</text>
+                    <text x="590" y="130" text-anchor="middle" fill="white" font-size="12">Deployment (1 replica)</text>
+                    <text x="590" y="145" text-anchor="middle" fill="white" font-size="10">8181</text>
+                </g>
+
+                <!-- PostgreSQL StatefulSet -->
+                <g id="postgres">
+                    <rect x="60" y="200" width="180" height="100" fill="#9C27B0" stroke="#6a1b9a" stroke-width="2" rx="5"/>
+                    <text x="150" y="230" text-anchor="middle" fill="white" font-weight="bold" font-size="14">PostgreSQL 16</text>
+                    <text x="150" y="250" text-anchor="middle" fill="white" font-size="12">StatefulSet (postgres-0)</text>
+                    <text x="150" y="270" text-anchor="middle" fill="white" font-size="10">5432</text>
+                    <text x="150" y="285" text-anchor="middle" fill="white" font-size="10">PVC: postgres-data</text>
+                </g>
+
+                <!-- Redis -->
+                <g id="redis">
+                    <rect x="280" y="200" width="180" height="100" fill="#9C27B0" stroke="#6a1b9a" stroke-width="2" rx="5"/>
+                    <text x="370" y="230" text-anchor="middle" fill="white" font-weight="bold" font-size="14">Redis 7</text>
+                    <text x="370" y="250" text-anchor="middle" fill="white" font-size="12">Deployment (1 replica)</text>
+                    <text x="370" y="270" text-anchor="middle" fill="white" font-size="10">6379</text>
+                    <text x="370" y="285" text-anchor="middle" fill="white" font-size="10">PVC: redis-data</text>
+                </g>
+
+                <!-- Services -->
+                <g id="services">
+                    <rect x="520" y="200" width="140" height="100" fill="#2196F3" stroke="#1565c0" stroke-width="2" rx="5"/>
+                    <text x="590" y="225" text-anchor="middle" fill="white" font-weight="bold" font-size="14">Services</text>
+                    <text x="590" y="245" text-anchor="middle" fill="white" font-size="11">ClusterIP</text>
+                    <text x="590" y="263" text-anchor="middle" fill="white" font-size="10">mcp-gateway</text>
+                    <text x="590" y="276" text-anchor="middle" fill="white" font-size="10">intent-verifier</text>
+                    <text x="590" y="289" text-anchor="middle" fill="white" font-size="10">opa, postgres, redis</text>
+                </g>
+
+                <!-- Persistent Volumes -->
+                <g id="pvcs">
+                    <rect x="60" y="340" width="180" height="60" fill="#FFC107" stroke="#f57f17" stroke-width="2" rx="5"/>
+                    <text x="150" y="365" text-anchor="middle" fill="black" font-weight="bold" font-size="12">PersistentVolumes</text>
+                    <text x="150" y="385" text-anchor="middle" fill="black" font-size="10">postgres-data (10Gi)</text>
+                </g>
+
+                <g id="redis-pvc">
+                    <rect x="280" y="340" width="180" height="60" fill="#FFC107" stroke="#f57f17" stroke-width="2" rx="5"/>
+                    <text x="370" y="365" text-anchor="middle" fill="black" font-weight="bold" font-size="12">PersistentVolumes</text>
+                    <text x="370" y="385" text-anchor="middle" fill="black" font-size="10">redis-data (5Gi)</text>
+                </g>
+
+                <!-- LocalStack Bridge (External) -->
+                <g id="localstack">
+                    <rect x="60" y="440" width="400" height="80" fill="#F44336" stroke="#c62828" stroke-width="3" rx="5"/>
+                    <text x="260" y="470" text-anchor="middle" fill="white" font-weight="bold" font-size="14">LocalStack Bridge (External)</text>
+                    <text x="260" y="490" text-anchor="middle" fill="white" font-size="12">host.docker.internal:4566</text>
+                    <text x="260" y="510" text-anchor="middle" fill="white" font-size="11">Service: ExternalName → host IP</text>
+                </g>
+
+                <!-- Connection arrows -->
+                <defs>
+                    <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                        <polygon points="0 0, 10 3, 0 6" fill="#607D8B"/>
+                    </marker>
+                </defs>
+
+                <!-- MCP Gateway to PostgreSQL -->
+                <path d="M 150 160 L 150 200" stroke="#607D8B" stroke-width="2" marker-end="url(#arrowhead)"/>
+                <!-- MCP Gateway to Redis -->
+                <path d="M 200 160 L 320 200" stroke="#607D8B" stroke-width="2" marker-end="url(#arrowhead)"/>
+                <!-- MCP Gateway to OPA -->
+                <path d="M 240 120 L 500 120" stroke="#607D8B" stroke-width="2" marker-end="url(#arrowhead)"/>
+                <!-- MCP Gateway to Intent Verifier -->
+                <path d="M 240 100 L 280 100" stroke="#607D8B" stroke-width="2" marker-end="url(#arrowhead)"/>
+                <!-- Intent Verifier to Redis -->
+                <path d="M 370 160 L 370 200" stroke="#607D8B" stroke-width="2" marker-end="url(#arrowhead)"/>
+                <!-- MCP Gateway to LocalStack -->
+                <path d="M 150 160 Q 150 300, 150 440" stroke="#607D8B" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arrowhead)"/>
+                <!-- Intent Verifier to LocalStack -->
+                <path d="M 370 160 Q 370 300, 260 440" stroke="#607D8B" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arrowhead)"/>
+                <!-- PostgreSQL to PVC -->
+                <path d="M 150 300 L 150 340" stroke="#607D8B" stroke-width="2" marker-end="url(#arrowhead)"/>
+                <!-- Redis to PVC -->
+                <path d="M 370 300 L 370 340" stroke="#607D8B" stroke-width="2" marker-end="url(#arrowhead)"/>
+
+                <!-- Legend -->
+                <g id="legend">
+                    <rect x="700" y="80" width="160" height="140" fill="none" stroke="#999" stroke-width="1" rx="3"/>
+                    <text x="780" y="100" text-anchor="middle" fill="#607D8B" font-weight="bold" font-size="12">Legend</text>
+
+                    <rect x="710" y="110" width="15" height="15" fill="#4CAF50" stroke="#2e7d32"/>
+                    <text x="730" y="122" fill="#607D8B" font-size="10">Application Pods</text>
+
+                    <rect x="710" y="130" width="15" height="15" fill="#9C27B0" stroke="#6a1b9a"/>
+                    <text x="730" y="142" fill="#607D8B" font-size="10">Data Stores</text>
+
+                    <rect x="710" y="150" width="15" height="15" fill="#2196F3" stroke="#1565c0"/>
+                    <text x="730" y="162" fill="#607D8B" font-size="10">Services</text>
+
+                    <rect x="710" y="170" width="15" height="15" fill="#FFC107" stroke="#f57f17"/>
+                    <text x="730" y="182" fill="#607D8B" font-size="10">Storage</text>
+
+                    <rect x="710" y="190" width="15" height="15" fill="#F44336" stroke="#c62828"/>
+                    <text x="730" y="202" fill="#607D8B" font-size="10">External</text>
+                </g>
+            </svg>
+
+            <h3>Installation</h3>
+
+            <h4>Step 1: Install the Helm Chart</h4>
+            <pre><code>cd kawach/infrastructure/helm
+
+# Install with default values
+helm install kawach ./kawach --namespace kawach-iam --create-namespace
+
+# View installation notes
+helm get notes kawach --namespace kawach-iam</code></pre>
+
+            <h4>Step 2: Verify Deployment</h4>
+            <pre><code># Check all resources
+kubectl get pods,svc,pvc -n kawach-iam
+
+# Expected output:
+# NAME                                   READY   STATUS    RESTARTS   AGE
+# pod/mcp-gateway-xxxxxxxxxx-xxxxx       1/1     Running   0          2m
+# pod/mcp-gateway-xxxxxxxxxx-xxxxx       1/1     Running   0          2m
+# pod/intent-verifier-xxxxxxxxxx-xxxxx   1/1     Running   0          2m
+# pod/opa-xxxxxxxxxx-xxxxx               1/1     Running   0          2m
+# pod/postgres-0                         1/1     Running   0          2m
+# pod/redis-xxxxxxxxxx-xxxxx             1/1     Running   0          2m
+
+# NAME                      TYPE        CLUSTER-IP      PORT(S)
+# service/mcp-gateway       ClusterIP   10.96.x.x       8080,9090,2112
+# service/intent-verifier   ClusterIP   10.96.x.x       8081
+# service/opa               ClusterIP   10.96.x.x       8181
+# service/postgres          ClusterIP   10.96.x.x       5432
+# service/redis             ClusterIP   10.96.x.x       6379
+# service/localstack        ExternalName                4566
+
+# NAME                                  STATUS   VOLUME                                     SIZE
+# persistentvolumeclaim/postgres-data   Bound    pvc-xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx   10Gi
+# persistentvolumeclaim/redis-data      Bound    pvc-xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx   5Gi</code></pre>
+
+            <h4>Step 3: Port Forwarding for Access</h4>
+            <pre><code># MCP Gateway (HTTP, gRPC, Metrics)
+kubectl port-forward svc/mcp-gateway 8080:8080 9090:9090 2112:2112 -n kawach-iam
+
+# Intent Verifier
+kubectl port-forward svc/intent-verifier 8081:8081 -n kawach-iam
+
+# OPA
+kubectl port-forward svc/opa 8181:8181 -n kawach-iam
+
+# PostgreSQL (for debugging)
+kubectl port-forward svc/postgres 5432:5432 -n kawach-iam
+
+# Redis (for debugging)
+kubectl port-forward svc/redis 6379:6379 -n kawach-iam</code></pre>
+
+            <h3>Health Verification</h3>
+            <p>After port forwarding, verify all services are healthy:</p>
+            <pre><code># MCP Gateway (should return {"status":"ok"})
+curl http://localhost:8080/health
+
+# Intent Verifier (should return {"status":"degraded",...} until ML model loads)
+curl http://localhost:8081/health
+
+# OPA (should return {})
+curl http://localhost:8181/health
+
+# LocalStack (must be running on host)
+curl http://localhost:4566/_localstack/health</code></pre>
+
+            <h3>Configuration</h3>
+
+            <h4>Customizing Values</h4>
+            <p>Create a custom <code>values-custom.yaml</code> file to override defaults:</p>
+            <pre><code># values-custom.yaml
+global:
+  namespace: kawach-iam-prod
+
+mcpGateway:
+  replicaCount: 3  # Scale up for production
+  resources:
+    limits:
+      memory: "1Gi"
+      cpu: "1000m"
+
+postgresql:
+  auth:
+    password: "CHANGE_ME_STRONG_PASSWORD"
+  persistence:
+    size: 50Gi
+
+redis:
+  auth:
+    password: "CHANGE_ME_STRONG_PASSWORD"
+  persistence:
+    size: 10Gi
+
+aws:
+  useLocalStack: false  # Use real AWS in production
+  endpoint: "https://aws.amazon.com"
+  accessKeyId: "YOUR_AWS_KEY"
+  secretAccessKey: "YOUR_AWS_SECRET"</code></pre>
+
+            <p>Install with custom values:</p>
+            <pre><code>helm install kawach ./kawach -f values-custom.yaml --namespace kawach-iam-prod --create-namespace</code></pre>
+
+            <h4>Upgrading the Deployment</h4>
+            <pre><code># Update values and upgrade
+helm upgrade kawach ./kawach -f values-custom.yaml --namespace kawach-iam
+
+# Rollback if needed
+helm rollback kawach --namespace kawach-iam</code></pre>
+
+            <h3>LocalStack Hybrid Setup</h3>
+            <p><strong>Important</strong>: The Helm chart creates a <code>localstack</code> service with type <code>ExternalName</code> that bridges to the host machine.</p>
+
+            <h4>Finding Your Host IP</h4>
+            <p>Update <code>templates/localstack-service.yaml</code> with your host machine IP:</p>
+            <pre><code># Find your host IP from within the cluster
+kubectl run -it --rm debug --image=busybox --restart=Never -- sh -c "route -n | grep ^0.0.0.0"
+
+# Update localstack-service.yaml
+# Replace 192.168.65.2 with your actual host IP
+# For Docker Desktop: use host.docker.internal
+# For kind/minikube: use host gateway IP</code></pre>
+
+            <h3>Uninstall</h3>
+            <pre><code># Uninstall the Helm release
+helm uninstall kawach --namespace kawach-iam
+
+# Delete persistent data (CAUTION: This deletes all data)
+kubectl delete pvc -n kawach-iam --all
+
+# Delete namespace (optional)
+kubectl delete namespace kawach-iam</code></pre>
+
+            <h3>Troubleshooting</h3>
+
+            <h4>Pods Not Starting</h4>
+            <pre><code># Check pod logs
+kubectl logs -n kawach-iam &lt;pod-name&gt;
+
+# Describe pod for events
+kubectl describe pod -n kawach-iam &lt;pod-name&gt;
+
+# Check recent events
+kubectl get events -n kawach-iam --sort-by='.lastTimestamp'</code></pre>
+
+            <h4>LocalStack Connection Issues</h4>
+            <pre><code># Test connectivity from a pod
+kubectl run -it --rm debug --image=curlimages/curl --restart=Never -n kawach-iam -- sh
+
+# Inside the pod:
+curl http://localstack:4566/_localstack/health
+
+# If connection fails, verify:
+# 1. LocalStack is running on host: curl http://localhost:4566/_localstack/health
+# 2. Host IP is correct in localstack-service.yaml
+# 3. Firewall allows connections to port 4566</code></pre>
+
+            <h4>Database Not Initialized</h4>
+            <pre><code># Check PostgreSQL logs for init script execution
+kubectl logs -n kawach-iam postgres-0
+
+# Connect to database manually
+kubectl exec -it postgres-0 -n kawach-iam -- psql -U kawach -d kawach
+
+# Verify tables exist
+\dt</code></pre>
+
+            <h4>PVC Not Binding</h4>
+            <pre><code># Check PVC status
+kubectl get pvc -n kawach-iam
+
+# Describe PVC for details
+kubectl describe pvc postgres-data -n kawach-iam
+
+# Check if storage class exists
+kubectl get storageclass
+
+# If no default storage class, specify one in values.yaml:
+# global:
+#   storageClass: "standard"</code></pre>
+        </section>
+
+        <section>
+            <h2>Docker Compose Deployment (Development)</h2>
+
+            <h3>Prerequisites</h3>
+            <p><strong>LocalStack (Host Instance)</strong>: Start LocalStack on the host machine before deployment.</p>
+            <pre><code># Install LocalStack
+pip install localstack
+
+# Start LocalStack (required before docker-compose)
+localstack start
+
+# Verify LocalStack is running
+curl http://localhost:4566/_localstack/health</code></pre>
+
+            <h3>Docker Deployment</h3>
+            <p><strong>Full deployment with AWS integration</strong> (uses host LocalStack instance):</p>
+            <pre><code>cd kawach/infrastructure/docker
+
+# Deploy all services (uses docker-compose.yml + docker-compose.localstack.yml)
+docker-compose \
+  -f docker-compose.yml \
+  -f docker-compose.localstack.yml \
+  up -d --remove-orphans
+
+# Verify deployment
+docker-compose -f docker-compose.yml -f docker-compose.localstack.yml ps
+
+# View logs
+docker-compose -f docker-compose.yml -f docker-compose.localstack.yml logs -f</code></pre>
+
+            <h3>Health Checks</h3>
+            <p>Verify all services are operational:</p>
+            <pre><code># MCP Gateway (should return {"status":"ok"})
+curl http://localhost:8080/health
+
+# Intent Verifier (should return {"status":"degraded",...} until ML model loads)
+curl http://localhost:8081/health
+
+# OPA (should return {})
+curl http://localhost:8181/health
+
+# LocalStack (should show service count)
+curl http://localhost:4566/_localstack/health | jq -r '.services | keys | length'</code></pre>
+
+            <h3>Database Migrations</h3>
+            <p>Database schema initialization and migration testing.</p>
+            <pre><code>./scripts/test-migrations.sh
+docker exec kawach-postgres psql -U kawach -d kawach</code></pre>
+        </section>
+        
+        <section>
+            <h2>Architecture</h2>
+
+            <h3>Deployment Modes</h3>
+            <p>Kawach supports two deployment architectures:</p>
+            <ul>
+                <li><strong>Kubernetes (Production)</strong>: Helm-managed deployment with StatefulSets, persistent storage, horizontal pod autoscaling, and ClusterIP services. Uses ExternalName service for LocalStack bridge.</li>
+                <li><strong>Docker Compose (Development)</strong>: Container-based deployment with Docker networks and bind mounts. Direct host.docker.internal access to LocalStack.</li>
+            </ul>
+
+            <h3>Service Communication</h3>
+            <p><strong>LocalStack Integration</strong>: Services connect to host-based LocalStack via <code>host.docker.internal:4566</code> (Docker) or ExternalName service (Kubernetes)</p>
+            <ul>
+                <li><strong>MCP Gateway</strong> → PostgreSQL, Redis, OPA, Intent Verifier, LocalStack (host)</li>
+                <li><strong>Intent Verifier</strong> → Redis, LocalStack (host)</li>
+                <li><strong>OPA</strong> → Standalone (policy evaluation)</li>
+            </ul>
+
+            <h3>Port Mappings</h3>
+            <ul>
+                <li><code>8080</code> - MCP Gateway HTTP API</li>
+                <li><code>9090</code> - MCP Gateway gRPC</li>
+                <li><code>2112</code> - MCP Gateway Prometheus metrics</li>
+                <li><code>8081</code> - Intent Verifier HTTP API</li>
+                <li><code>8181</code> - OPA HTTP API</li>
+                <li><code>5432</code> - PostgreSQL</li>
+                <li><code>6379</code> - Redis</li>
+                <li><code>4566</code> - LocalStack (host)</li>
+            </ul>
+
+            <h3>Storage</h3>
+            <ul>
+                <li><strong>Kubernetes</strong>: PersistentVolumeClaims (postgres-data: 10Gi, redis-data: 5Gi) with dynamic provisioning</li>
+                <li><strong>Docker Compose</strong>: Named volumes (kawach_postgres_data, kawach_redis_data)</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>Environment Configuration</h2>
+
+            <h3>AWS Configuration (LocalStack)</h3>
+            <p>Services automatically configured to use host LocalStack instance:</p>
+            <pre><code>USE_AWS=true
+AWS_ENDPOINT=http://host.docker.internal:4566
+AWS_REGION=us-east-1
+AWS_ACCESS_KEY_ID=test
+AWS_SECRET_ACCESS_KEY=test</code></pre>
+
+            <h3>Database Configuration</h3>
+            <pre><code>DB_HOST=postgres
+DB_PORT=5432
+DB_NAME=kawach
+DB_USER=kawach
+DB_PASSWORD=kawach_dev_password
+DB_SSL_MODE=disable</code></pre>
+
+            <h3>Redis Configuration</h3>
+            <pre><code>REDIS_HOST=redis
+REDIS_PORT=6379
+REDIS_PASSWORD=kawach_redis_dev
+REDIS_DB=0</code></pre>
+
+            <h3>OPA Configuration</h3>
+            <pre><code>OPA_URL=http://opa:8181
+OPA_POLICY_PATH=/v1/data/fides</code></pre>
+        </section>
+        
+        <section>
+            <h2>Testing & Validation</h2>
+
+            <h3>Service Status Monitoring</h3>
+            <pre><code># Container status
+docker-compose -f docker-compose.yml -f docker-compose.localstack.yml ps
+
+# Resource utilization
+docker stats --no-stream $(docker ps --filter "name=kawach" --format "{{.Names}}")
+
+# Recent logs
+docker logs kawach-mcp-gateway --tail 20
+docker logs kawach-intent-verifier --tail 20</code></pre>
+
+            <h3>Integration Tests</h3>
+            <p>Run integration tests with Redis and database.</p>
+            <pre><code># Intent Verifier tests (81 tests, 82.14% coverage)
+cd kawach/services/intent-verifier
+pytest tests/ -v --cov=app --cov-report=term-missing</code></pre>
+
+            <h3>End-to-End Verification</h3>
+            <pre><code># Verify MCP Gateway can reach all dependencies
+curl -X POST http://localhost:8080/api/v1/verify \
+  -H "Content-Type: application/json" \
+  -d '{"action":"test.connection"}'
+
+# Verify Intent Verifier ML model (lazy-loads on first request)
+curl -X POST http://localhost:8081/verify \
+  -H "Content-Type: application/json" \
+  -d '{"intent":"access","resource":"user.data"}'
+
+# Verify LocalStack S3 access
+aws --endpoint-url=http://localhost:4566 s3 ls</code></pre>
+
+            <h3>Troubleshooting</h3>
+            <h4>LocalStack Not Running</h4>
+            <p>If services fail to start, ensure LocalStack is running on host:</p>
+            <pre><code>localstack status
+# If not running:
+localstack start</code></pre>
+
+            <h4>Unhealthy Containers</h4>
+            <p>Check healthcheck logs:</p>
+            <pre><code>docker inspect kawach-mcp-gateway | jq '.[0].State.Health'
+docker inspect kawach-intent-verifier | jq '.[0].State.Health'</code></pre>
+
+            <h4>OPA Platform Mismatch (ARM64 hosts)</h4>
+            <p>OPA runs in emulation mode on ARM64 (Apple Silicon). This is normal - service remains functional despite "unhealthy" status.</p>
+        </section>
+
+        <section>
+            <h2>Production Deployment Best Practices</h2>
+
+            <h3>Recommended Approach: Kubernetes</h3>
+            <p>For production environments, use the Helm chart deployment with the following best practices:</p>
+            <ul>
+                <li><strong>Replicas</strong>: Scale MCP Gateway to at least 3 replicas for high availability</li>
+                <li><strong>Resources</strong>: Set resource limits and requests for all pods</li>
+                <li><strong>Storage</strong>: Use production-grade storage classes (e.g., SSD-backed volumes)</li>
+                <li><strong>Secrets</strong>: Use Kubernetes Secrets or external secret managers (Vault, AWS Secrets Manager)</li>
+                <li><strong>Monitoring</strong>: Deploy Prometheus and Grafana for metrics and alerting</li>
+                <li><strong>Ingress</strong>: Use Ingress controller with TLS termination (nginx-ingress, traefik)</li>
+            </ul>
+
+            <h3>Security Hardening</h3>
+            <ul>
+                <li><strong>Passwords</strong>: Change default passwords in <code>values.yaml</code> or use custom values file</li>
+                <li><strong>TLS</strong>: Enable TLS for all service endpoints using Ingress with cert-manager</li>
+                <li><strong>Secrets</strong>: Use AWS Secrets Manager or Kubernetes external-secrets for production secrets</li>
+                <li><strong>PostgreSQL</strong>: Enable SSL mode and use managed PostgreSQL (RDS, Cloud SQL) for production</li>
+                <li><strong>CORS</strong>: Configure CORS_ALLOWED_ORIGINS for production domains in values.yaml</li>
+                <li><strong>Network Policies</strong>: Implement Kubernetes NetworkPolicies to restrict pod-to-pod communication</li>
+                <li><strong>RBAC</strong>: Use Kubernetes RBAC for least-privilege access control</li>
+            </ul>
+
+            <h3>Scaling Considerations</h3>
+            <ul>
+                <li><strong>MCP Gateway</strong>: Stateless, can scale horizontally (use HPA for auto-scaling)</li>
+                <li><strong>Intent Verifier</strong>: 225 MB memory per instance (ML model overhead), scale based on request volume</li>
+                <li><strong>PostgreSQL</strong>: Use managed service (RDS, Cloud SQL) or PostgreSQL operator (Zalando, CrunchyData)</li>
+                <li><strong>Redis</strong>: Use managed service (ElastiCache, MemoryStore) or Redis Cluster for high availability</li>
+                <li><strong>OPA</strong>: Can scale horizontally for high-throughput policy evaluation</li>
+            </ul>
+
+            <h3>Production Values Example</h3>
+            <pre><code># values-production.yaml
+global:
+  namespace: kawach-iam-prod
+  storageClass: fast-ssd
+
+mcpGateway:
+  replicaCount: 3
+  resources:
+    requests:
+      memory: "512Mi"
+      cpu: "500m"
+    limits:
+      memory: "1Gi"
+      cpu: "1000m"
+  autoscaling:
+    enabled: true
+    minReplicas: 3
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 70
+
+intentVerifier:
+  replicaCount: 2
+  resources:
+    requests:
+      memory: "256Mi"
+      cpu: "250m"
+    limits:
+      memory: "512Mi"
+      cpu: "500m"
+
+postgresql:
+  auth:
+    password: "USE_SECRETS_MANAGER_OR_SEALED_SECRETS"
+  persistence:
+    size: 100Gi
+    storageClass: fast-ssd
+  resources:
+    requests:
+      memory: "1Gi"
+      cpu: "500m"
+    limits:
+      memory: "2Gi"
+      cpu: "1000m"
+
+redis:
+  auth:
+    password: "USE_SECRETS_MANAGER_OR_SEALED_SECRETS"
+  persistence:
+    size: 20Gi
+    storageClass: fast-ssd
+  resources:
+    requests:
+      memory: "512Mi"
+      cpu: "250m"
+    limits:
+      memory: "1Gi"
+      cpu: "500m"
+
+aws:
+  useLocalStack: false
+  endpoint: "https://aws.amazon.com"
+  region: "us-east-1"
+  # Use IAM roles or external-secrets for credentials</code></pre>
+        </section>
+
+    </main>
+    <footer style="margin-top: 4rem; padding-top: 2rem; border-top: 2px solid #ddd; text-align: center;">
+        <p><strong>Last Updated</strong>: 2026-07-13 (Kubernetes Helm Deployment Added)</p>
+        <p><strong>Deployment Modes</strong>: ✅ Kubernetes (Production) | ✅ Docker Compose (Development)</p>
+        <p>🛡️ <strong>Kawach</strong> - Built with ❤️ for secure AI agent ecosystems</p>
+    </footer>
+</body>
+</html>

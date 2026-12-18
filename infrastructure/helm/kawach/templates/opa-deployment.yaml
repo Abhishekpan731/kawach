@@ -1,0 +1,45 @@
+{{- if .Values.opa.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: opa
+  namespace: {{ .Values.global.namespace }}
+  labels:
+    app: opa
+    component: policy-engine
+spec:
+  replicas: {{ .Values.opa.replicaCount }}
+  selector:
+    matchLabels:
+      app: opa
+  template:
+    metadata:
+      labels:
+        app: opa
+        component: policy-engine
+    spec:
+      containers:
+      - name: opa
+        image: "{{ .Values.opa.image.repository }}:{{ .Values.opa.image.tag }}"
+        imagePullPolicy: {{ .Values.opa.image.pullPolicy }}
+        command:
+        - "run"
+        - "--server"
+        - "--addr=0.0.0.0:8181"
+        - "--log-level=info"
+        - "{{ .Values.opa.policyPath }}"
+        ports:
+        - name: http
+          containerPort: 8181
+          protocol: TCP
+        volumeMounts:
+        - name: fides-policies
+          mountPath: {{ .Values.opa.policyPath }}
+          readOnly: true
+        resources:
+          {{- toYaml .Values.opa.resources | nindent 10 }}
+      volumes:
+      - name: fides-policies
+        configMap:
+          name: {{ include "kawach.fullname" . }}-opa-policies
+{{- end }}

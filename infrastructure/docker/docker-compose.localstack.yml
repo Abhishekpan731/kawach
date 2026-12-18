@@ -1,0 +1,53 @@
+# LocalStack AWS Simulation Override
+# Usage: docker-compose -f infrastructure/docker/docker-compose.yml -f infrastructure/docker/docker-compose.localstack.yml up
+# NOTE: LocalStack container DISABLED - using host instance at localhost:4566
+
+services:
+  # LocalStack service removed - using host instance
+  # Run `localstack start` on host before deploying
+
+  # MCP Gateway - Override with AWS configuration (using host LocalStack)
+  mcp-gateway:
+    environment:
+      # AWS Configuration - host.docker.internal points to host machine
+      USE_AWS: "true"
+      AWS_ENDPOINT: http://host.docker.internal:4566
+      AWS_REGION: us-east-1
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+
+      # S3 Audit Logging
+      S3_AUDIT_BUCKET: kawach-audit-logs
+      S3_AUDIT_ENABLED: "true"
+
+      # Secrets Manager
+      SECRETS_MANAGER_ENABLED: "true"
+      SECRETS_MANAGER_PREFIX: /kawach/
+
+      # CloudWatch Logs
+      CLOUDWATCH_LOGS_ENABLED: "true"
+      CLOUDWATCH_LOG_GROUP: /aws/kawach/gateway
+      CLOUDWATCH_LOG_STREAM: mcp-gateway
+    # No LocalStack dependency - using host instance
+    # depends_on inherited from base docker-compose.yml
+
+  # Intent Verifier - Override with AWS configuration (using host LocalStack)
+  intent-verifier:
+    environment:
+      # AWS Configuration - host.docker.internal points to host machine
+      USE_AWS: "true"
+      AWS_ENDPOINT: http://host.docker.internal:4566
+      AWS_REGION: us-east-1
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+
+      # S3 Model Storage (optional)
+      S3_MODEL_BUCKET: kawach-ml-models
+      S3_MODEL_ENABLED: "false"
+
+      # CloudWatch Logs
+      CLOUDWATCH_LOGS_ENABLED: "true"
+      CLOUDWATCH_LOG_GROUP: /aws/kawach/intent-verifier
+      CLOUDWATCH_LOG_STREAM: intent-verifier
+    # No LocalStack dependency - using host instance
+    # depends_on inherited from base docker-compose.yml

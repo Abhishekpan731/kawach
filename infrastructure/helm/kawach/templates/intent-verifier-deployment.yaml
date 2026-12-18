@@ -1,0 +1,92 @@
+{{- if .Values.intentVerifier.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: intent-verifier
+  namespace: {{ .Values.global.namespace }}
+  labels:
+    app: intent-verifier
+    component: ml-service
+spec:
+  replicas: {{ .Values.intentVerifier.replicaCount }}
+  selector:
+    matchLabels:
+      app: intent-verifier
+  template:
+    metadata:
+      labels:
+        app: intent-verifier
+        component: ml-service
+    spec:
+      containers:
+      - name: intent-verifier
+        image: "{{ .Values.intentVerifier.image.repository }}:{{ .Values.intentVerifier.image.tag }}"
+        imagePullPolicy: {{ .Values.intentVerifier.image.pullPolicy }}
+        ports:
+        - name: http
+          containerPort: 8081
+          protocol: TCP
+        env:
+        - name: ENV
+          value: {{ .Values.mcpGateway.env.environment }}
+        - name: PORT
+          value: "8081"
+        - name: MODEL_NAME
+          value: {{ .Values.intentVerifier.env.modelName }}
+        - name: REDIS_HOST
+          value: redis
+        - name: REDIS_PORT
+          value: "6379"
+        - name: REDIS_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: redis-credentials
+              key: password
+        - name: LOG_LEVEL
+          value: {{ .Values.intentVerifier.env.logLevel }}
+        - name: WORKERS
+          value: "{{ .Values.intentVerifier.env.workers }}"
+        {{- if .Values.aws.enabled }}
+        - name: USE_AWS
+          value: "true"
+        - name: AWS_ENDPOINT
+          value: {{ .Values.aws.endpoint }}
+        - name: AWS_REGION
+          value: {{ .Values.aws.region }}
+        - name: AWS_ACCESS_KEY_ID
+          value: {{ .Values.aws.accessKeyId }}
+        - name: AWS_SECRET_ACCESS_KEY
+          value: {{ .Values.aws.secretAccessKey }}
+        - name: S3_MODEL_BUCKET
+          value: {{ .Values.aws.s3.modelBucket }}
+        - name: S3_MODEL_ENABLED
+          value: "{{ .Values.aws.s3.modelEnabled }}"
+        - name: CLOUDWATCH_LOGS_ENABLED
+          value: "{{ .Values.aws.cloudwatch.logsEnabled }}"
+        - name: CLOUDWATCH_LOG_GROUP
+          value: {{ .Values.aws.cloudwatch.verifierLogGroup }}
+        - name: CLOUDWATCH_LOG_STREAM
+          value: intent-verifier
+        {{- end }}
+        livenessProbe:
+          exec:
+            command:
+            - python
+            - -c
+            - "import urllib.request; urllib.request.urlopen('http://localhost:8081/health').read()"
+          initialDelaySeconds: 20
+          periodSeconds: 15
+          timeoutSeconds: 5
+          failureThreshold: 3
+        readinessProbe:
+          exec:
+            command:
+            - python
+            - -c
+            - "import urllib.request; urllib.request.urlopen('http://localhost:8081/health').read()"
+          initialDelaySeconds: 10
+          periodSeconds: 10
+          timeoutSeconds: 5
+        resources:
+          {{- toYaml .Values.intentVerifier.resources | nindent 10 }}
+{{- end }}

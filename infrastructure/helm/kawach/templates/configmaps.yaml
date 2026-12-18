@@ -1,0 +1,55 @@
+---
+# ============================================================================
+# Kawach Helm Chart - ConfigMaps
+# ============================================================================
+# Purpose: Provide OPA policies and PostgreSQL init scripts to pods
+# Chart: kawach
+# Template: configmaps.yaml
+# ============================================================================
+
+# ============================================================================
+# ConfigMap: OPA Policies
+# ============================================================================
+# Purpose: Mount FIDES Rego policies to OPA pod at /policies
+# Source: kawach/policies/fides/rules/
+# ============================================================================
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "kawach.fullname" . }}-opa-policies
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "kawach.labels" . | nindent 4 }}
+    app.kubernetes.io/component: opa-policies
+data:
+  # Base policies
+  base.rego: |
+{{- .Files.Get "policies/fides/rules/base/base.rego" | nindent 4 }}
+
+  # Flow control policies
+  flow_control.rego: |
+{{- .Files.Get "policies/fides/rules/flow_control.rego" | nindent 4 }}
+
+  # Security label definitions
+  security_labels.rego: |
+{{- .Files.Get "policies/fides/rules/security/security_labels.rego" | nindent 4 }}
+
+---
+# ============================================================================
+# ConfigMap: PostgreSQL Init Script
+# ============================================================================
+# Purpose: Initialize Kawach database schema
+# Source: kawach/infrastructure/database/init.sql
+# Mount: /docker-entrypoint-initdb.d/init.sql
+# ============================================================================
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "kawach.fullname" . }}-postgres-init
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "kawach.labels" . | nindent 4 }}
+    app.kubernetes.io/component: postgres-init
+data:
+  init.sql: |
+{{- .Files.Get "infrastructure/database/init.sql" | nindent 4 }}

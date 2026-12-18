@@ -1,0 +1,140 @@
+{{- if .Values.mcpGateway.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-gateway
+  namespace: {{ .Values.global.namespace }}
+  labels:
+    app: mcp-gateway
+    component: gateway
+spec:
+  replicas: {{ .Values.mcpGateway.replicaCount }}
+  selector:
+    matchLabels:
+      app: mcp-gateway
+  template:
+    metadata:
+      labels:
+        app: mcp-gateway
+        component: gateway
+    spec:
+      containers:
+      - name: mcp-gateway
+        image: "{{ .Values.mcpGateway.image.repository }}:{{ .Values.mcpGateway.image.tag }}"
+        imagePullPolicy: {{ .Values.mcpGateway.image.pullPolicy }}
+        ports:
+        - name: http
+          containerPort: 8080
+          protocol: TCP
+        - name: grpc
+          containerPort: 9090
+          protocol: TCP
+        - name: metrics
+          containerPort: 2112
+          protocol: TCP
+        env:
+        # Database Configuration
+        - name: DB_HOST
+          value: "postgres.kawach-iam.svc.cluster.local"
+        - name: DB_PORT
+          value: "5432"
+        - name: DB_NAME
+          value: {{ .Values.postgresql.auth.database }}
+        - name: DB_USER
+          value: {{ .Values.postgresql.auth.username }}
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: postgres-credentials
+              key: password
+        - name: DB_SSL_MODE
+          value: disable
+        # Redis Configuration
+        - name: REDIS_HOST
+          value: redis
+        - name: REDIS_PORT
+          value: "6379"
+        - name: REDIS_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: redis-credentials
+              key: password
+        - name: REDIS_DB
+          value: "0"
+        # OPA Configuration
+        - name: OPA_URL
+          value: http://opa:8181
+        - name: OPA_POLICY_PATH
+          value: /v1/data/fides
+        # Gateway Configuration
+        - name: SERVER_PORT
+          value: "8080"
+        - name: SERVER_HOST
+          value: "0.0.0.0"
+        - name: GRPC_PORT
+          value: "9090"
+        - name: METRICS_PORT
+          value: "2112"
+        - name: LOG_LEVEL
+          value: {{ .Values.mcpGateway.env.logLevel }}
+        - name: ENVIRONMENT
+          value: {{ .Values.mcpGateway.env.environment }}
+        # JWT Configuration
+        - name: JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: jwt-credentials
+              key: secret
+        - name: JWT_EXPIRY
+          value: {{ .Values.mcpGateway.env.jwtExpiry }}
+        # CORS Configuration
+        - name: CORS_ALLOWED_ORIGINS
+          value: {{ .Values.mcpGateway.env.corsAllowedOrigins }}
+        # Intent Verifier URL
+        - name: INTENT_VERIFIER_URL
+          value: http://intent-verifier:8081
+        # AWS/LocalStack Configuration
+        {{- if .Values.aws.enabled }}
+        - name: USE_AWS
+          value: "true"
+        - name: AWS_ENDPOINT
+          value: {{ .Values.aws.endpoint }}
+        - name: AWS_REGION
+          value: {{ .Values.aws.region }}
+        - name: AWS_ACCESS_KEY_ID
+          value: {{ .Values.aws.accessKeyId }}
+        - name: AWS_SECRET_ACCESS_KEY
+          value: {{ .Values.aws.secretAccessKey }}
+        - name: S3_AUDIT_BUCKET
+          value: {{ .Values.aws.s3.auditBucket }}
+        - name: S3_AUDIT_ENABLED
+          value: "{{ .Values.aws.s3.auditEnabled }}"
+        - name: SECRETS_MANAGER_ENABLED
+          value: "{{ .Values.aws.secretsManager.enabled }}"
+        - name: SECRETS_MANAGER_PREFIX
+          value: {{ .Values.aws.secretsManager.prefix }}
+        - name: CLOUDWATCH_LOGS_ENABLED
+          value: "{{ .Values.aws.cloudwatch.logsEnabled }}"
+        - name: CLOUDWATCH_LOG_GROUP
+          value: {{ .Values.aws.cloudwatch.gatewayLogGroup }}
+        - name: CLOUDWATCH_LOG_STREAM
+          value: mcp-gateway
+        {{- end }}
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: http
+          initialDelaySeconds: 30
+          periodSeconds: 15
+          timeoutSeconds: 5
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: http
+          initialDelaySeconds: 10
+          periodSeconds: 10
+          timeoutSeconds: 5
+        resources:
+          {{- toYaml .Values.mcpGateway.resources | nindent 10 }}
+{{- end }}

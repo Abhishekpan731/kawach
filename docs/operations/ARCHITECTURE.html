@@ -1,0 +1,1309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Kawach Architecture Documentation - IAM for Agentic Systems">
+    <title>Kawach Architecture Documentation</title>
+    <style>
+        :root {
+            --text-color: #000;
+            --bg-color: #fff;
+            --border-color: #ddd;
+            --code-bg: #f5f5f5;
+            --header-bg: #f9f9f9;
+        }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --text-color: #fff;
+                --bg-color: #1e1e1e;
+                --border-color: #444;
+                --code-bg: #2d2d2d;
+                --header-bg: #2a2a2a;
+            }
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            color: var(--text-color);
+            background: var(--bg-color);
+            line-height: 1.6;
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            border-bottom: 3px solid #4CAF50;
+            padding-bottom: 0.5rem;
+        }
+        h2 {
+            font-size: 2rem;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid #2196F3;
+            padding-bottom: 0.5rem;
+        }
+        h3 {
+            font-size: 1.5rem;
+            margin-top: 1.5rem;
+            margin-bottom: 0.75rem;
+            color: #2196F3;
+        }
+        h4 {
+            font-size: 1.25rem;
+            margin-top: 1rem;
+            margin-bottom: 0.5rem;
+            color: #607D8B;
+        }
+        p, ul, ol {
+            margin-bottom: 1rem;
+        }
+        ul, ol {
+            margin-left: 2rem;
+        }
+        strong {
+            color: #4CAF50;
+        }
+        code {
+            background: var(--code-bg);
+            padding: 0.2rem 0.4rem;
+            border-radius: 3px;
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+        pre {
+            background: var(--code-bg);
+            padding: 1rem;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin-bottom: 1rem;
+        }
+        pre code {
+            background: none;
+            padding: 0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+        }
+        table th, table td {
+            border: 1px solid var(--border-color);
+            padding: 0.75rem;
+            text-align: left;
+        }
+        table th {
+            background: var(--header-bg);
+            font-weight: bold;
+        }
+        .diagram-container {
+            margin: 2rem 0;
+            text-align: center;
+        }
+        .diagram-title {
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            color: #2196F3;
+        }
+        svg {
+            max-width: 100%;
+            height: auto;
+        }
+        .svg-text {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            font-size: 14px;
+        }
+        @media (prefers-color-scheme: dark) {
+            .svg-text { fill: white; }
+        }
+        .card {
+            background: var(--header-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 3px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin-right: 0.5rem;
+        }
+        .badge-success { background: #4CAF50; color: white; }
+        .badge-info { background: #2196F3; color: white; }
+        .badge-warning { background: #FFC107; color: black; }
+        .toc {
+            background: var(--header-bg);
+            border: 1px solid var(--border-color);
+            padding: 1rem;
+            border-radius: 5px;
+            margin: 1rem 0 2rem 0;
+        }
+        .toc ul {
+            list-style: none;
+            margin-left: 0;
+        }
+        .toc li {
+            margin: 0.5rem 0;
+        }
+        .toc a {
+            color: #2196F3;
+            text-decoration: none;
+        }
+        .toc a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Kawach Architecture Documentation</h1>
+        <p><span class="badge badge-success">Version 1.0</span> <span class="badge badge-info">Phase 1 MVP</span> <span class="badge badge-warning">Last Updated: 2026-07-12</span></p>
+        <p><strong>Identity and Access Management for Agentic Systems</strong></p>
+    </header>
+
+    <nav class="toc">
+        <h3>Table of Contents</h3>
+        <ul>
+            <li><a href="#overview">1. Overview</a></li>
+            <li><a href="#system-architecture">2. System Architecture</a></li>
+            <li><a href="#components">3. Core Components</a></li>
+            <li><a href="#data-flow">4. Request Flow & Data Flow</a></li>
+            <li><a href="#security-model">5. Security Model</a></li>
+            <li><a href="#fides-policies">6. FIDES Information Flow Control</a></li>
+            <li><a href="#database-design">7. Database Design</a></li>
+            <li><a href="#observability">8. Observability & Monitoring</a></li>
+            <li><a href="#deployment">9. Deployment Topology</a></li>
+            <li><a href="#technology-stack">10. Technology Stack</a></li>
+        </ul>
+    </nav>
+
+    <main>
+        <section id="overview">
+            <h2>1. Overview</h2>
+            <p>
+                <strong>Kawach</strong> is a high-performance Identity and Access Management (IAM) system designed specifically for agentic AI systems.
+                It provides fine-grained access control, information flow security, and comprehensive audit trails for autonomous agents
+                interacting with sensitive resources.
+            </p>
+
+            <h3>Key Features</h3>
+            <ul>
+                <li><strong>Model Context Protocol (MCP) Support:</strong> Native implementation for agent communication</li>
+                <li><strong>FIDES Information Flow Control:</strong> Prevents information leakage through trust-based policies</li>
+                <li><strong>JWT Authentication:</strong> Secure token-based authentication with enterprise IAM integration</li>
+                <li><strong>Policy-Based Authorization:</strong> Fine-grained RBAC/ABAC via Open Policy Agent (OPA)</li>
+                <li><strong>Intent Verification:</strong> ML-based intent analysis to detect malicious agent behavior</li>
+                <li><strong>Comprehensive Audit Trail:</strong> Immutable logging of all authorization decisions</li>
+                <li><strong>High Performance:</strong> Sub-millisecond policy evaluation, horizontal scalability</li>
+            </ul>
+
+            <h3>Design Principles</h3>
+            <ul>
+                <li><strong>Zero Trust Architecture:</strong> Never trust, always verify - every request authenticated and authorized</li>
+                <li><strong>Defense in Depth:</strong> Multiple security layers (auth → policy → intent → audit)</li>
+                <li><strong>Fail Secure:</strong> Default deny policies, graceful degradation on failures</li>
+                <li><strong>Scalability First:</strong> Designed for 10K+ agents, 1M+ requests/day</li>
+                <li><strong>Observability:</strong> Full visibility into authorization decisions and system health</li>
+            </ul>
+        </section>
+
+        <section id="system-architecture">
+            <h2>2. System Architecture</h2>
+
+            <div class="diagram-container">
+                <div class="diagram-title">Kawach System Architecture</div>
+                <svg width="900" height="500" xmlns="http://www.w3.org/2000/svg" role="img"
+                     aria-labelledby="arch-title arch-desc">
+                    <title id="arch-title">Kawach System Architecture</title>
+                    <desc id="arch-desc">High-level architecture showing MCP Gateway, OPA Policy Engine, Intent Verifier, PostgreSQL, and Redis components</desc>
+
+                    <!-- Client Layer -->
+                    <rect x="50" y="30" width="150" height="70" fill="#4CAF50" stroke="#2e7d32" rx="5"/>
+                    <text x="125" y="60" class="svg-text" text-anchor="middle" fill="white" font-weight="bold">AI Agent</text>
+                    <text x="125" y="80" class="svg-text" text-anchor="middle" fill="white" font-size="12">(MCP Client)</text>
+
+                    <!-- MCP Gateway -->
+                    <rect x="350" y="30" width="200" height="100" fill="#2196F3" stroke="#1565c0" rx="5"/>
+                    <text x="450" y="60" class="svg-text" text-anchor="middle" fill="white" font-weight="bold">MCP Gateway</text>
+                    <text x="450" y="80" class="svg-text" text-anchor="middle" fill="white" font-size="12">Go/Gin Framework</text>
+                    <text x="450" y="100" class="svg-text" text-anchor="middle" fill="white" font-size="12">Port: 8080 (HTTP), 9090 (gRPC)</text>
+
+                    <!-- OPA Policy Engine -->
+                    <rect x="620" y="30" width="200" height="80" fill="#9C27B0" stroke="#6a1b9a" rx="5"/>
+                    <text x="720" y="60" class="svg-text" text-anchor="middle" fill="white" font-weight="bold">OPA Policy Engine</text>
+                    <text x="720" y="80" class="svg-text" text-anchor="middle" fill="white" font-size="12">FIDES IFC</text>
+                    <text x="720" y="95" class="svg-text" text-anchor="middle" fill="white" font-size="12">Port: 8181</text>
+
+                    <!-- Intent Verifier -->
+                    <rect x="350" y="180" width="200" height="80" fill="#FFC107" stroke="#f57f17" rx="5"/>
+                    <text x="450" y="210" class="svg-text" text-anchor="middle" fill="black" font-weight="bold">Intent Verifier</text>
+                    <text x="450" y="230" class="svg-text" text-anchor="middle" fill="black" font-size="12">Python/FastAPI + ML</text>
+                    <text x="450" y="245" class="svg-text" text-anchor="middle" fill="black" font-size="12">Port: 8081</text>
+
+                    <!-- PostgreSQL -->
+                    <rect x="100" y="320" width="180" height="80" fill="#607D8B" stroke="#37474f" rx="5"/>
+                    <text x="190" y="350" class="svg-text" text-anchor="middle" fill="white" font-weight="bold">PostgreSQL 16</text>
+                    <text x="190" y="370" class="svg-text" text-anchor="middle" fill="white" font-size="12">Agents, Policies, Audit</text>
+                    <text x="190" y="385" class="svg-text" text-anchor="middle" fill="white" font-size="12">Port: 5432</text>
+
+                    <!-- Redis -->
+                    <rect x="350" y="320" width="180" height="80" fill="#F44336" stroke="#c62828" rx="5"/>
+                    <text x="440" y="350" class="svg-text" text-anchor="middle" fill="white" font-weight="bold">Redis 7</text>
+                    <text x="440" y="370" class="svg-text" text-anchor="middle" fill="white" font-size="12">Sessions, Rate Limits</text>
+                    <text x="440" y="385" class="svg-text" text-anchor="middle" fill="white" font-size="12">Port: 6379</text>
+
+                    <!-- Prometheus -->
+                    <rect x="620" y="320" width="180" height="80" fill="#2196F3" stroke="#1565c0" rx="5"/>
+                    <text x="710" y="350" class="svg-text" text-anchor="middle" fill="white" font-weight="bold">Prometheus</text>
+                    <text x="710" y="370" class="svg-text" text-anchor="middle" fill="white" font-size="12">Metrics & Monitoring</text>
+                    <text x="710" y="385" class="svg-text" text-anchor="middle" fill="white" font-size="12">Port: 2112</text>
+
+                    <!-- Arrows -->
+                    <defs>
+                        <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                            <polygon points="0 0, 10 3, 0 6" fill="#999"/>
+                        </marker>
+                    </defs>
+
+                    <!-- Client to Gateway -->
+                    <path d="M 200 65 L 350 65" stroke="#999" stroke-width="2" marker-end="url(#arrowhead)"/>
+                    <text x="275" y="55" class="svg-text" font-size="11" fill="#999">MCP Protocol</text>
+
+                    <!-- Gateway to OPA -->
+                    <path d="M 550 70 L 620 70" stroke="#999" stroke-width="2" marker-end="url(#arrowhead)"/>
+                    <text x="575" y="60" class="svg-text" font-size="11" fill="#999">Policy Check</text>
+
+                    <!-- Gateway to Intent Verifier -->
+                    <path d="M 450 130 L 450 180" stroke="#999" stroke-width="2" marker-end="url(#arrowhead)"/>
+                    <text x="460" y="160" class="svg-text" font-size="11" fill="#999">Verify Intent</text>
+
+                    <!-- Gateway to PostgreSQL -->
+                    <path d="M 350 100 L 250 320" stroke="#999" stroke-width="2" marker-end="url(#arrowhead)"/>
+                    <text x="280" y="200" class="svg-text" font-size="11" fill="#999">Agent/Policy Data</text>
+
+                    <!-- Gateway to Redis -->
+                    <path d="M 450 130 L 440 320" stroke="#999" stroke-width="2" marker-end="url(#arrowhead)"/>
+                    <text x="470" y="220" class="svg-text" font-size="11" fill="#999">Cache/Rate Limit</text>
+
+                    <!-- Gateway to Prometheus -->
+                    <path d="M 550 100 L 650 320" stroke="#999" stroke-width="2" marker-end="url(#arrowhead)"/>
+                    <text x="620" y="200" class="svg-text" font-size="11" fill="#999">Metrics</text>
+                </svg>
+            </div>
+
+            <h3>Architecture Highlights</h3>
+            <ul>
+                <li><strong>Layered Security:</strong> Authentication → Policy Evaluation → Intent Verification → Audit</li>
+                <li><strong>Microservices Design:</strong> Independent, scalable services communicating via HTTP/gRPC</li>
+                <li><strong>Stateless Gateway:</strong> MCP Gateway is horizontally scalable (session state in Redis)</li>
+                <li><strong>Centralized Policy:</strong> OPA serves as single source of truth for authorization policies</li>
+                <li><strong>Immutable Audit:</strong> All authorization decisions logged to time-partitioned PostgreSQL</li>
+            </ul>
+        </section>
+
+        <section id="components">
+            <h2>3. Core Components</h2>
+
+            <div class="card">
+                <h3>3.1 MCP Gateway (Go)</h3>
+                <p><strong>Purpose:</strong> Entry point for all MCP protocol requests. Handles authentication, routing, and orchestration.</p>
+
+                <h4>Responsibilities</h4>
+                <ul>
+                    <li>JWT token validation and agent context loading</li>
+                    <li>Rate limiting via Redis token bucket algorithm</li>
+                    <li>Policy evaluation orchestration (calls OPA)</li>
+                    <li>Intent verification orchestration (calls Intent Verifier)</li>
+                    <li>MCP protocol implementation (JSON-RPC over HTTP)</li>
+                    <li>Audit log generation (writes to PostgreSQL)</li>
+                    <li>Metrics export (Prometheus format on port 2112)</li>
+                </ul>
+
+                <h4>Technology</h4>
+                <ul>
+                    <li><strong>Language:</strong> Go 1.22+</li>
+                    <li><strong>Framework:</strong> Gin (HTTP), gRPC (internal service communication)</li>
+                    <li><strong>Port:</strong> 8080 (HTTP API), 9090 (gRPC), 2112 (Prometheus metrics)</li>
+                </ul>
+
+                <h4>Key Endpoints</h4>
+                <ul>
+                    <li><code>POST /mcp/execute</code> - Execute MCP tool requests</li>
+                    <li><code>GET /health</code> - Health check for orchestration</li>
+                    <li><code>GET /metrics</code> - Prometheus metrics</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h3>3.2 OPA Policy Engine</h3>
+                <p><strong>Purpose:</strong> Centralized policy decision point implementing FIDES information flow control.</p>
+
+                <h4>Responsibilities</h4>
+                <ul>
+                    <li>Evaluate agent trust level vs. resource security classification</li>
+                    <li>Enforce FIDES information flow rules (prevent untrusted data flowing to trusted resources)</li>
+                    <li>Apply agent-specific policies (resource patterns, actions, priorities)</li>
+                    <li>Taint tracking and security label propagation</li>
+                    <li>Return authorization decision (allow/deny + violations)</li>
+                </ul>
+
+                <h4>Technology</h4>
+                <ul>
+                    <li><strong>Engine:</strong> Open Policy Agent (OPA) 0.64+</li>
+                    <li><strong>Language:</strong> Rego policy language</li>
+                    <li><strong>Port:</strong> 8181</li>
+                    <li><strong>Evaluation Endpoint:</strong> <code>POST /v1/data/fides/base/allow_request</code></li>
+                </ul>
+
+                <h4>Policy Files</h4>
+                <ul>
+                    <li><code>base.rego</code> - Core FIDES authorization logic</li>
+                    <li><code>security_labels.rego</code> - Trust level and taint tracking definitions</li>
+                    <li><code>flow_control.rego</code> - Information flow rules</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h3>3.3 Intent Verifier (Python)</h3>
+                <p><strong>Purpose:</strong> ML-based intent analysis to detect malicious or anomalous agent behavior.</p>
+
+                <h4>Responsibilities</h4>
+                <ul>
+                    <li>Semantic intent analysis using transformer models</li>
+                    <li>Anomaly detection (unusual resource access patterns)</li>
+                    <li>Behavioral analysis (compare agent action to declared intent)</li>
+                    <li>Risk scoring for authorization decisions</li>
+                </ul>
+
+                <h4>Technology</h4>
+                <ul>
+                    <li><strong>Language:</strong> Python 3.11+</li>
+                    <li><strong>Framework:</strong> FastAPI (async HTTP)</li>
+                    <li><strong>ML Model:</strong> SentenceTransformers (all-MiniLM-L6-v2)</li>
+                    <li><strong>Port:</strong> 8081</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h3>3.4 PostgreSQL Database</h3>
+                <p><strong>Purpose:</strong> Persistent storage for agents, policies, and audit logs.</p>
+
+                <h4>Tables</h4>
+                <ul>
+                    <li><code>agents</code> - Agent registry (id, name, owner, trust_level, metadata)</li>
+                    <li><code>policies</code> - Access control policies (agent_id, resource_pattern, action, allow, priority)</li>
+                    <li><code>audit_log</code> - Immutable authorization audit trail (time-partitioned by month)</li>
+                </ul>
+
+                <h4>Technology</h4>
+                <ul>
+                    <li><strong>Version:</strong> PostgreSQL 16-alpine</li>
+                    <li><strong>Port:</strong> 5432</li>
+                    <li><strong>Features:</strong> JSONB support, partitioning, full-text search, GIN indexes</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h3>3.5 Redis Cache</h3>
+                <p><strong>Purpose:</strong> High-performance caching and session management.</p>
+
+                <h4>Use Cases</h4>
+                <ul>
+                    <li><strong>Session Cache:</strong> JWT token metadata, agent context</li>
+                    <li><strong>Rate Limiting:</strong> Token bucket algorithm (per-agent quotas)</li>
+                    <li><strong>Policy Cache:</strong> OPA decision caching (TTL-based)</li>
+                    <li><strong>Distributed Lock:</strong> Coordination for multi-instance deployments</li>
+                </ul>
+
+                <h4>Technology</h4>
+                <ul>
+                    <li><strong>Version:</strong> Redis 7-alpine</li>
+                    <li><strong>Port:</strong> 6379</li>
+                    <li><strong>Persistence:</strong> AOF (Append-Only File) enabled</li>
+                    <li><strong>Eviction:</strong> allkeys-lru (2GB max memory)</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="data-flow">
+            <h2>4. Request Flow & Data Flow</h2>
+
+            <div class="diagram-container">
+                <div class="diagram-title">Request Flow Diagram</div>
+                <svg width="900" height="650" xmlns="http://www.w3.org/2000/svg" role="img"
+                     aria-labelledby="flow-title flow-desc">
+                    <title id="flow-title">Kawach Request Flow</title>
+                    <desc id="flow-desc">Step-by-step flow of MCP request from agent to response with authorization checks</desc>
+
+                    <!-- Steps -->
+                    <rect x="50" y="30" width="800" height="50" fill="#4CAF50" stroke="#2e7d32" rx="5"/>
+                    <text x="450" y="60" class="svg-text" text-anchor="middle" fill="white" font-weight="bold">1. Agent sends MCP request with JWT token</text>
+
+                    <rect x="50" y="100" width="800" height="50" fill="#2196F3" stroke="#1565c0" rx="5"/>
+                    <text x="450" y="130" class="svg-text" text-anchor="middle" fill="white" font-weight="bold">2. Gateway validates JWT, loads agent from PostgreSQL</text>
+
+                    <rect x="50" y="170" width="800" height="50" fill="#FFC107" stroke="#f57f17" rx="5"/>
+                    <text x="450" y="200" class="svg-text" text-anchor="middle" fill="black" font-weight="bold">3. Rate limiter checks Redis (token bucket algorithm)</text>
+
+                    <rect x="50" y="240" width="800" height="50" fill="#9C27B0" stroke="#6a1b9a" rx="5"/>
+                    <text x="450" y="270" class="svg-text" text-anchor="middle" fill="white" font-weight="bold">4. Gateway calls OPA for policy evaluation (FIDES check)</text>
+
+                    <rect x="50" y="310" width="800" height="50" fill="#2196F3" stroke="#1565c0" rx="5"/>
+                    <text x="450" y="340" class="svg-text" text-anchor="middle" fill="white" font-weight="bold">5. Intent Verifier analyzes request for malicious behavior</text>
+
+                    <rect x="50" y="380" width="800" height="50" fill="#607D8B" stroke="#37474f" rx="5"/>
+                    <text x="450" y="410" class="svg-text" text-anchor="middle" fill="white" font-weight="bold">6. Decision: ALLOW or DENY (logged to audit_log)</text>
+
+                    <rect x="50" y="450" width="380" height="50" fill="#4CAF50" stroke="#2e7d32" rx="5"/>
+                    <text x="240" y="480" class="svg-text" text-anchor="middle" fill="white" font-weight="bold">7a. ALLOW: Execute tool</text>
+
+                    <rect x="470" y="450" width="380" height="50" fill="#F44336" stroke="#c62828" rx="5"/>
+                    <text x="660" y="480" class="svg-text" text-anchor="middle" fill="white" font-weight="bold">7b. DENY: Return 403 Forbidden</text>
+
+                    <rect x="50" y="520" width="800" height="50" fill="#2196F3" stroke="#1565c0" rx="5"/>
+                    <text x="450" y="550" class="svg-text" text-anchor="middle" fill="white" font-weight="bold">8. Response sent to agent with execution result or error</text>
+
+                    <!-- Arrows -->
+                    <defs>
+                        <marker id="arrow2" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                            <polygon points="0 0, 10 3, 0 6" fill="#666"/>
+                        </marker>
+                    </defs>
+
+                    <path d="M 450 80 L 450 100" stroke="#666" stroke-width="2" marker-end="url(#arrow2)"/>
+                    <path d="M 450 150 L 450 170" stroke="#666" stroke-width="2" marker-end="url(#arrow2)"/>
+                    <path d="M 450 220 L 450 240" stroke="#666" stroke-width="2" marker-end="url(#arrow2)"/>
+                    <path d="M 450 290 L 450 310" stroke="#666" stroke-width="2" marker-end="url(#arrow2)"/>
+                    <path d="M 450 360 L 450 380" stroke="#666" stroke-width="2" marker-end="url(#arrow2)"/>
+
+                    <!-- Fork -->
+                    <path d="M 450 430 L 240 450" stroke="#666" stroke-width="2" marker-end="url(#arrow2)"/>
+                    <path d="M 450 430 L 660 450" stroke="#666" stroke-width="2" marker-end="url(#arrow2)"/>
+
+                    <!-- Join -->
+                    <path d="M 240 500 L 450 520" stroke="#666" stroke-width="2" marker-end="url(#arrow2)"/>
+                    <path d="M 660 500 L 450 520" stroke="#666" stroke-width="2" marker-end="url(#arrow2)"/>
+
+                    <!-- Time annotation -->
+                    <text x="870" y="60" class="svg-text" font-size="11" fill="#999">&lt;1ms</text>
+                    <text x="870" y="130" class="svg-text" font-size="11" fill="#999">~5ms</text>
+                    <text x="870" y="200" class="svg-text" font-size="11" fill="#999">&lt;1ms</text>
+                    <text x="870" y="270" class="svg-text" font-size="11" fill="#999">~2ms</text>
+                    <text x="870" y="340" class="svg-text" font-size="11" fill="#999">~10ms</text>
+                    <text x="870" y="410" class="svg-text" font-size="11" fill="#999">&lt;1ms</text>
+                    <text x="870" y="550" class="svg-text" font-size="11" fill="#999">Total: ~20ms</text>
+                </svg>
+            </div>
+
+            <h3>Performance Characteristics</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Stage</th>
+                        <th>Latency</th>
+                        <th>Bottleneck</th>
+                        <th>Mitigation</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>JWT Validation</td>
+                        <td>&lt; 1ms</td>
+                        <td>None (in-memory)</td>
+                        <td>N/A</td>
+                    </tr>
+                    <tr>
+                        <td>Agent Lookup</td>
+                        <td>~5ms</td>
+                        <td>Database query</td>
+                        <td>Redis caching (TTL: 5 min)</td>
+                    </tr>
+                    <tr>
+                        <td>Rate Limiting</td>
+                        <td>&lt; 1ms</td>
+                        <td>None (Redis)</td>
+                        <td>N/A</td>
+                    </tr>
+                    <tr>
+                        <td>OPA Evaluation</td>
+                        <td>~2ms</td>
+                        <td>Rego execution</td>
+                        <td>Decision caching for repeated requests</td>
+                    </tr>
+                    <tr>
+                        <td>Intent Verification</td>
+                        <td>~10ms</td>
+                        <td>ML inference</td>
+                        <td>Model quantization, batch inference</td>
+                    </tr>
+                    <tr>
+                        <td>Audit Logging</td>
+                        <td>&lt; 1ms (async)</td>
+                        <td>None (buffered writes)</td>
+                        <td>Async append-only writes</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section id="security-model">
+            <h2>5. Security Model</h2>
+
+            <h3>Four-Layer Security Architecture</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Layer</th>
+                        <th>Components</th>
+                        <th>Purpose</th>
+                        <th>Technology</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>1. Authentication</strong></td>
+                        <td>MCP Gateway, JWT</td>
+                        <td>Verify agent identity</td>
+                        <td>JWT (HS256), Bearer tokens</td>
+                    </tr>
+                    <tr>
+                        <td><strong>2. Policy Enforcement</strong></td>
+                        <td>OPA, FIDES</td>
+                        <td>RBAC/ABAC authorization</td>
+                        <td>OPA Rego, FIDES IFC</td>
+                    </tr>
+                    <tr>
+                        <td><strong>3. Intent Verification</strong></td>
+                        <td>Intent Verifier</td>
+                        <td>ML-based anomaly detection</td>
+                        <td>SentenceTransformers</td>
+                    </tr>
+                    <tr>
+                        <td><strong>4. Audit Trail</strong></td>
+                        <td>PostgreSQL audit_log</td>
+                        <td>Immutable compliance log</td>
+                        <td>Time-partitioned tables</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>Trust Levels</h3>
+            <ul>
+                <li><strong>LOW:</strong> Untrusted agents (public APIs only, no sensitive data access)</li>
+                <li><strong>MEDIUM:</strong> Semi-trusted agents (internal APIs, no confidential data)</li>
+                <li><strong>HIGH:</strong> Trusted agents (confidential data access with audit)</li>
+                <li><strong>CRITICAL:</strong> Privileged agents (full access, enhanced logging)</li>
+            </ul>
+
+            <h3>Resource Security Classifications</h3>
+            <ul>
+                <li><strong>PUBLIC:</strong> Publicly accessible resources (no restrictions)</li>
+                <li><strong>INTERNAL:</strong> Internal-only resources (requires MEDIUM+ trust)</li>
+                <li><strong>CONFIDENTIAL:</strong> Sensitive data (requires HIGH+ trust)</li>
+            </ul>
+
+            <h3>Security Guarantees</h3>
+            <ul>
+                <li><strong>Non-Interference:</strong> LOW trust agents cannot leak data to HIGH trust resources</li>
+                <li><strong>Least Privilege:</strong> Default deny policies, explicit allow required</li>
+                <li><strong>Audit Completeness:</strong> All authorization decisions logged (cannot be deleted)</li>
+                <li><strong>Defense in Depth:</strong> Multiple independent security checks</li>
+            </ul>
+        </section>
+
+        <section id="fides-policies">
+            <h2>6. FIDES Information Flow Control</h2>
+
+            <h3>Core Principle</h3>
+            <p>
+                <strong>FIDES (Flow-based Information Distribution Enforcement System)</strong> prevents information leakage
+                by enforcing trust-based flow rules. Untrusted data cannot flow to trusted or confidential resources.
+            </p>
+
+            <h3>Trust Flow Matrix</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Agent Trust Level</th>
+                        <th>PUBLIC Access</th>
+                        <th>INTERNAL Access</th>
+                        <th>CONFIDENTIAL Access</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>LOW</strong></td>
+                        <td style="background: #4CAF50; color: white;">✓ ALLOWED</td>
+                        <td style="background: #F44336; color: white;">✗ DENIED</td>
+                        <td style="background: #F44336; color: white;">✗ DENIED</td>
+                    </tr>
+                    <tr>
+                        <td><strong>MEDIUM</strong></td>
+                        <td style="background: #4CAF50; color: white;">✓ ALLOWED</td>
+                        <td style="background: #4CAF50; color: white;">✓ ALLOWED</td>
+                        <td style="background: #F44336; color: white;">✗ DENIED</td>
+                    </tr>
+                    <tr>
+                        <td><strong>HIGH</strong></td>
+                        <td style="background: #4CAF50; color: white;">✓ ALLOWED</td>
+                        <td style="background: #4CAF50; color: white;">✓ ALLOWED</td>
+                        <td style="background: #4CAF50; color: white;">✓ ALLOWED</td>
+                    </tr>
+                    <tr>
+                        <td><strong>CRITICAL</strong></td>
+                        <td style="background: #4CAF50; color: white;">✓ ALLOWED</td>
+                        <td style="background: #4CAF50; color: white;">✓ ALLOWED</td>
+                        <td style="background: #4CAF50; color: white;">✓ ALLOWED</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>Policy Evaluation Logic</h3>
+            <pre><code># OPA Rego Policy Snippet (base.rego)
+
+allow_request if {
+    check_trust_flow       # FIDES information flow check
+    check_resource_access  # Explicit policy check
+    not has_violations     # No policy violations
+}
+
+# Trust flow rule: agent_trust >= resource_security
+trust_flow_allowed(agent_trust, resource_security) if {
+    trust_val := trust_level_value(agent_trust)    # LOW=0, MEDIUM=1, HIGH=2, CRITICAL=3
+    security_val := security_level_value(resource_security)  # PUBLIC=0, INTERNAL=1, CONFIDENTIAL=2
+    trust_val >= security_val
+}</code></pre>
+
+            <h3>Taint Tracking</h3>
+            <ul>
+                <li><strong>Tainted Data:</strong> Data from LOW/MEDIUM trust agents is marked as tainted</li>
+                <li><strong>Trusted Data:</strong> Data from HIGH/CRITICAL trust agents is trusted</li>
+                <li><strong>Propagation:</strong> When combining data, take the most restrictive label (lowest trust, highest security)</li>
+                <li><strong>Enforcement:</strong> Tainted data cannot be written to confidential resources</li>
+            </ul>
+
+            <h3>Example Scenarios</h3>
+            <div class="card">
+                <h4>Scenario 1: LOW Trust Agent</h4>
+                <p><strong>Agent:</strong> PublicChatBot (trust_level: LOW)</p>
+                <p><strong>Request:</strong> Read /api/public/faq</p>
+                <p><strong>Decision:</strong> <span style="color: #4CAF50; font-weight: bold;">✓ ALLOW</span> (PUBLIC resource accessible by LOW trust)</p>
+            </div>
+
+            <div class="card">
+                <h4>Scenario 2: LOW Trust Agent Blocked</h4>
+                <p><strong>Agent:</strong> PublicChatBot (trust_level: LOW)</p>
+                <p><strong>Request:</strong> Read /api/internal/user_data</p>
+                <p><strong>Decision:</strong> <span style="color: #F44336; font-weight: bold;">✗ DENY</span> (INTERNAL resource requires MEDIUM+ trust)</p>
+                <p><strong>Violation:</strong> Information flow violation (LOW → INTERNAL)</p>
+            </div>
+
+            <div class="card">
+                <h4>Scenario 3: HIGH Trust Agent</h4>
+                <p><strong>Agent:</strong> FinanceBot (trust_level: HIGH)</p>
+                <p><strong>Request:</strong> Read /api/confidential/payroll</p>
+                <p><strong>Decision:</strong> <span style="color: #4CAF50; font-weight: bold;">✓ ALLOW</span> (CONFIDENTIAL resource accessible by HIGH trust)</p>
+            </div>
+        </section>
+
+        <section id="database-design">
+            <h2>7. Database Design</h2>
+
+            <div class="diagram-container">
+                <div class="diagram-title">Database Schema</div>
+                <svg width="900" height="600" xmlns="http://www.w3.org/2000/svg" role="img"
+                     aria-labelledby="db-title db-desc">
+                    <title id="db-title">Kawach Database Schema</title>
+                    <desc id="db-desc">PostgreSQL schema showing agents, policies, and audit_log tables with relationships</desc>
+
+                    <!-- agents table -->
+                    <rect x="50" y="30" width="300" height="220" fill="#2196F3" stroke="#1565c0" rx="5"/>
+                    <text x="200" y="55" class="svg-text" text-anchor="middle" fill="white" font-weight="bold" font-size="16">agents</text>
+                    <line x1="50" y1="65" x2="350" y2="65" stroke="white" stroke-width="2"/>
+
+                    <text x="60" y="85" class="svg-text" fill="white" font-size="12">id: UUID (PK)</text>
+                    <text x="60" y="105" class="svg-text" fill="white" font-size="12">name: VARCHAR(255)</text>
+                    <text x="60" y="125" class="svg-text" fill="white" font-size="12">owner_id: VARCHAR(255)</text>
+                    <text x="60" y="145" class="svg-text" fill="white" font-size="12">trust_level: ENUM</text>
+                    <text x="60" y="165" class="svg-text" fill="white" font-size="12">  (LOW, MEDIUM, HIGH, CRITICAL)</text>
+                    <text x="60" y="185" class="svg-text" fill="white" font-size="12">metadata: JSONB</text>
+                    <text x="60" y="205" class="svg-text" fill="white" font-size="12">created_at: TIMESTAMPTZ</text>
+                    <text x="60" y="225" class="svg-text" fill="white" font-size="12">updated_at: TIMESTAMPTZ</text>
+
+                    <!-- policies table -->
+                    <rect x="450" y="30" width="400" height="220" fill="#9C27B0" stroke="#6a1b9a" rx="5"/>
+                    <text x="650" y="55" class="svg-text" text-anchor="middle" fill="white" font-weight="bold" font-size="16">policies</text>
+                    <line x1="450" y1="65" x2="850" y2="65" stroke="white" stroke-width="2"/>
+
+                    <text x="460" y="85" class="svg-text" fill="white" font-size="12">id: UUID (PK)</text>
+                    <text x="460" y="105" class="svg-text" fill="white" font-size="12">agent_id: UUID (FK → agents.id)</text>
+                    <text x="460" y="125" class="svg-text" fill="white" font-size="12">resource_pattern: VARCHAR(500)</text>
+                    <text x="460" y="145" class="svg-text" fill="white" font-size="12">  (e.g., /tools/**, /data/sensitive/*)</text>
+                    <text x="460" y="165" class="svg-text" fill="white" font-size="12">action: VARCHAR(100)</text>
+                    <text x="460" y="185" class="svg-text" fill="white" font-size="12">  (READ, WRITE, EXECUTE, DELETE, *)</text>
+                    <text x="460" y="205" class="svg-text" fill="white" font-size="12">allow: BOOLEAN</text>
+                    <text x="460" y="225" class="svg-text" fill="white" font-size="12">priority: INTEGER (0-1000)</text>
+
+                    <!-- audit_log table -->
+                    <rect x="50" y="300" width="400" height="260" fill="#607D8B" stroke="#37474f" rx="5"/>
+                    <text x="250" y="325" class="svg-text" text-anchor="middle" fill="white" font-weight="bold" font-size="16">audit_log (PARTITIONED BY MONTH)</text>
+                    <line x1="50" y1="335" x2="450" y2="335" stroke="white" stroke-width="2"/>
+
+                    <text x="60" y="355" class="svg-text" fill="white" font-size="12">id: UUID (PK, composite with timestamp)</text>
+                    <text x="60" y="375" class="svg-text" fill="white" font-size="12">agent_id: UUID (FK → agents.id, nullable)</text>
+                    <text x="60" y="395" class="svg-text" fill="white" font-size="12">action: VARCHAR(100)</text>
+                    <text x="60" y="415" class="svg-text" fill="white" font-size="12">resource: VARCHAR(500)</text>
+                    <text x="60" y="435" class="svg-text" fill="white" font-size="12">decision: VARCHAR(10)</text>
+                    <text x="60" y="455" class="svg-text" fill="white" font-size="12">  (ALLOW, DENY, ERROR)</text>
+                    <text x="60" y="475" class="svg-text" fill="white" font-size="12">timestamp: TIMESTAMPTZ (partition key)</text>
+                    <text x="60" y="495" class="svg-text" fill="white" font-size="12">metadata: JSONB</text>
+                    <text x="60" y="515" class="svg-text" fill="white" font-size="12">  (IP, user_agent, policy_id, violations)</text>
+
+                    <!-- Partitions -->
+                    <rect x="500" y="320" width="350" height="40" fill="#455A64" stroke="#263238" rx="3"/>
+                    <text x="675" y="345" class="svg-text" text-anchor="middle" fill="white" font-size="11">audit_log_2026_07 (Jul 2026)</text>
+
+                    <rect x="500" y="370" width="350" height="40" fill="#455A64" stroke="#263238" rx="3"/>
+                    <text x="675" y="395" class="svg-text" text-anchor="middle" fill="white" font-size="11">audit_log_2026_08 (Aug 2026)</text>
+
+                    <rect x="500" y="420" width="350" height="40" fill="#455A64" stroke="#263238" rx="3"/>
+                    <text x="675" y="445" class="svg-text" text-anchor="middle" fill="white" font-size="11">audit_log_2026_09 (Sep 2026)</text>
+
+                    <rect x="500" y="470" width="350" height="40" fill="#455A64" stroke="#263238" rx="3"/>
+                    <text x="675" y="495" class="svg-text" text-anchor="middle" fill="white" font-size="11">... (monthly partitions)</text>
+
+                    <!-- Relationships -->
+                    <defs>
+                        <marker id="fk-arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                            <polygon points="0 0, 10 3, 0 6" fill="white"/>
+                        </marker>
+                    </defs>
+
+                    <path d="M 350 140 L 450 140" stroke="white" stroke-width="2" marker-end="url(#fk-arrow)"/>
+                    <text x="400" y="130" class="svg-text" font-size="11" fill="white">1:N</text>
+
+                    <path d="M 200 250 L 200 300" stroke="white" stroke-width="2" marker-end="url(#fk-arrow)"/>
+                    <text x="210" y="280" class="svg-text" font-size="11" fill="white">1:N</text>
+                </svg>
+            </div>
+
+            <h3>Table Details</h3>
+
+            <div class="card">
+                <h4>agents Table</h4>
+                <ul>
+                    <li><strong>Purpose:</strong> Registry of all agents in the system</li>
+                    <li><strong>Key Fields:</strong> id (UUID), name, owner_id, trust_level (ENUM), metadata (JSONB)</li>
+                    <li><strong>Indexes:</strong> PRIMARY KEY (id), INDEX (owner_id), INDEX (trust_level)</li>
+                    <li><strong>Constraints:</strong> NOT NULL on name/owner_id, CHECK (name length &gt; 0)</li>
+                    <li><strong>Trigger:</strong> Auto-update updated_at on modification</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h4>policies Table</h4>
+                <ul>
+                    <li><strong>Purpose:</strong> Fine-grained access control policies</li>
+                    <li><strong>Key Fields:</strong> agent_id (FK), resource_pattern (wildcard support), action, allow (boolean), priority (0-1000)</li>
+                    <li><strong>Indexes:</strong> PRIMARY KEY (id), INDEX (agent_id), INDEX (resource_pattern), COMPOSITE (agent_id, priority DESC)</li>
+                    <li><strong>Constraints:</strong> FOREIGN KEY (agent_id → agents.id) ON DELETE CASCADE, CHECK (priority 0-1000)</li>
+                    <li><strong>Pattern Matching:</strong> Supports wildcards (e.g., /tools/**, /data/sensitive/*)</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h4>audit_log Table (Time-Partitioned)</h4>
+                <ul>
+                    <li><strong>Purpose:</strong> Immutable audit trail for compliance</li>
+                    <li><strong>Key Fields:</strong> agent_id (FK, nullable), action, resource, decision (ALLOW/DENY/ERROR), timestamp, metadata (JSONB)</li>
+                    <li><strong>Partitioning:</strong> RANGE partitioned by timestamp (monthly partitions)</li>
+                    <li><strong>Indexes:</strong> PRIMARY KEY (id, timestamp), INDEX (agent_id), INDEX (timestamp DESC), PARTIAL INDEX (decision='DENY')</li>
+                    <li><strong>Constraints:</strong> FOREIGN KEY (agent_id → agents.id) ON DELETE SET NULL (preserve audit even if agent deleted)</li>
+                    <li><strong>Immutability:</strong> No UPDATE/DELETE permissions for application role (INSERT-only)</li>
+                    <li><strong>Retention:</strong> 2-year retention policy (detach and archive old partitions)</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="observability">
+            <h2>8. Observability & Monitoring</h2>
+
+            <h3>Metrics (Prometheus)</h3>
+            <p>MCP Gateway exposes Prometheus metrics on port <code>2112</code>:</p>
+            <ul>
+                <li><strong>Request Metrics:</strong>
+                    <ul>
+                        <li><code>http_requests_total</code> - Total HTTP requests (labels: method, path, status)</li>
+                        <li><code>http_request_duration_seconds</code> - Request latency histogram</li>
+                    </ul>
+                </li>
+                <li><strong>Authorization Metrics:</strong>
+                    <ul>
+                        <li><code>authz_decisions_total</code> - Authorization decisions (labels: decision=allow/deny, agent_id, resource)</li>
+                        <li><code>opa_evaluation_duration_seconds</code> - OPA policy evaluation latency</li>
+                        <li><code>intent_verification_duration_seconds</code> - Intent verifier latency</li>
+                    </ul>
+                </li>
+                <li><strong>Rate Limiting Metrics:</strong>
+                    <ul>
+                        <li><code>rate_limit_hits_total</code> - Rate limit violations (labels: agent_id)</li>
+                        <li><code>rate_limit_remaining</code> - Remaining quota per agent</li>
+                    </ul>
+                </li>
+                <li><strong>System Metrics:</strong>
+                    <ul>
+                        <li><code>db_connections_active</code> - Active PostgreSQL connections</li>
+                        <li><code>redis_connections_active</code> - Active Redis connections</li>
+                        <li><code>go_goroutines</code> - Active goroutines (Go runtime)</li>
+                    </ul>
+                </li>
+            </ul>
+
+            <h3>Logging</h3>
+            <ul>
+                <li><strong>Structured Logging:</strong> JSON format via logrus (Go) and structlog (Python)</li>
+                <li><strong>Log Levels:</strong> DEBUG, INFO, WARN, ERROR (configurable via <code>LOG_LEVEL</code> env var)</li>
+                <li><strong>Request Tracing:</strong> Unique request_id for distributed tracing</li>
+                <li><strong>Sensitive Data:</strong> JWT tokens and passwords redacted in logs</li>
+            </ul>
+
+            <h3>Health Checks</h3>
+            <ul>
+                <li><strong>Liveness Probe:</strong> <code>GET /health</code> (returns 200 if service is running)</li>
+                <li><strong>Readiness Probe:</strong> <code>GET /health/ready</code> (checks PostgreSQL, Redis, OPA connectivity)</li>
+                <li><strong>Dependency Health:</strong> Individual health checks for PostgreSQL, Redis, OPA</li>
+            </ul>
+
+            <h3>Alerting (Recommended)</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Alert</th>
+                        <th>Condition</th>
+                        <th>Severity</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>High Error Rate</td>
+                        <td>5xx responses &gt; 5% for 5 minutes</td>
+                        <td>CRITICAL</td>
+                    </tr>
+                    <tr>
+                        <td>High Latency</td>
+                        <td>P95 latency &gt; 100ms for 5 minutes</td>
+                        <td>WARNING</td>
+                    </tr>
+                    <tr>
+                        <td>Rate Limit Abuse</td>
+                        <td>Single agent exceeds quota 10+ times in 1 minute</td>
+                        <td>WARNING</td>
+                    </tr>
+                    <tr>
+                        <td>Policy Violations Spike</td>
+                        <td>DENY decisions &gt; 20% for 5 minutes</td>
+                        <td>WARNING</td>
+                    </tr>
+                    <tr>
+                        <td>Database Connection Pool Exhausted</td>
+                        <td>Active connections = max_connections</td>
+                        <td>CRITICAL</td>
+                    </tr>
+                    <tr>
+                        <td>OPA Unreachable</td>
+                        <td>OPA health check fails for 1 minute</td>
+                        <td>CRITICAL</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section id="deployment">
+            <h2>9. Deployment Topology</h2>
+
+            <div class="diagram-container">
+                <div class="diagram-title">Production Deployment Architecture</div>
+                <svg width="900" height="550" xmlns="http://www.w3.org/2000/svg" role="img"
+                     aria-labelledby="deploy-title deploy-desc">
+                    <title id="deploy-title">Kawach Production Deployment</title>
+                    <desc id="deploy-desc">Multi-instance deployment with load balancer, replicas, and managed services</desc>
+
+                    <!-- Load Balancer -->
+                    <rect x="350" y="30" width="200" height="60" fill="#4CAF50" stroke="#2e7d32" rx="5"/>
+                    <text x="450" y="55" class="svg-text" text-anchor="middle" fill="white" font-weight="bold">Load Balancer</text>
+                    <text x="450" y="75" class="svg-text" text-anchor="middle" fill="white" font-size="12">(ALB/NGINX)</text>
+
+                    <!-- MCP Gateway Instances -->
+                    <rect x="100" y="150" width="180" height="70" fill="#2196F3" stroke="#1565c0" rx="5"/>
+                    <text x="190" y="180" class="svg-text" text-anchor="middle" fill="white" font-weight="bold">Gateway Pod 1</text>
+                    <text x="190" y="200" class="svg-text" text-anchor="middle" fill="white" font-size="11">:8080, :9090, :2112</text>
+
+                    <rect x="360" y="150" width="180" height="70" fill="#2196F3" stroke="#1565c0" rx="5"/>
+                    <text x="450" y="180" class="svg-text" text-anchor="middle" fill="white" font-weight="bold">Gateway Pod 2</text>
+                    <text x="450" y="200" class="svg-text" text-anchor="middle" fill="white" font-size="11">:8080, :9090, :2112</text>
+
+                    <rect x="620" y="150" width="180" height="70" fill="#2196F3" stroke="#1565c0" rx="5"/>
+                    <text x="710" y="180" class="svg-text" text-anchor="middle" fill="white" font-weight="bold">Gateway Pod N</text>
+                    <text x="710" y="200" class="svg-text" text-anchor="middle" fill="white" font-size="11">:8080, :9090, :2112</text>
+
+                    <!-- Intent Verifier Instances -->
+                    <rect x="100" y="260" width="180" height="60" fill="#FFC107" stroke="#f57f17" rx="5"/>
+                    <text x="190" y="285" class="svg-text" text-anchor="middle" fill="black" font-weight="bold">Intent Verifier 1</text>
+                    <text x="190" y="305" class="svg-text" text-anchor="middle" fill="black" font-size="11">:8081</text>
+
+                    <rect x="360" y="260" width="180" height="60" fill="#FFC107" stroke="#f57f17" rx="5"/>
+                    <text x="450" y="285" class="svg-text" text-anchor="middle" fill="black" font-weight="bold">Intent Verifier 2</text>
+                    <text x="450" y="305" class="svg-text" text-anchor="middle" fill="black" font-size="11">:8081</text>
+
+                    <!-- OPA -->
+                    <rect x="620" y="260" width="180" height="60" fill="#9C27B0" stroke="#6a1b9a" rx="5"/>
+                    <text x="710" y="285" class="svg-text" text-anchor="middle" fill="white" font-weight="bold">OPA (Replicated)</text>
+                    <text x="710" y="305" class="svg-text" text-anchor="middle" fill="white" font-size="11">:8181</text>
+
+                    <!-- Managed Services -->
+                    <rect x="100" y="380" width="250" height="60" fill="#607D8B" stroke="#37474f" rx="5"/>
+                    <text x="225" y="405" class="svg-text" text-anchor="middle" fill="white" font-weight="bold">PostgreSQL (RDS/CloudSQL)</text>
+                    <text x="225" y="425" class="svg-text" text-anchor="middle" fill="white" font-size="11">Multi-AZ, Read Replicas</text>
+
+                    <rect x="400" y="380" width="250" height="60" fill="#F44336" stroke="#c62828" rx="5"/>
+                    <text x="525" y="405" class="svg-text" text-anchor="middle" fill="white" font-weight="bold">Redis (ElastiCache/MemoryStore)</text>
+                    <text x="525" y="425" class="svg-text" text-anchor="middle" fill="white" font-size="11">Cluster Mode, Auto-Failover</text>
+
+                    <!-- Monitoring -->
+                    <rect x="700" y="380" width="180" height="60" fill="#2196F3" stroke="#1565c0" rx="5"/>
+                    <text x="790" y="405" class="svg-text" text-anchor="middle" fill="white" font-weight="bold">Prometheus + Grafana</text>
+                    <text x="790" y="425" class="svg-text" text-anchor="middle" fill="white" font-size="11">Metrics Aggregation</text>
+
+                    <!-- Arrows -->
+                    <defs>
+                        <marker id="deploy-arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                            <polygon points="0 0, 10 3, 0 6" fill="#666"/>
+                        </marker>
+                    </defs>
+
+                    <path d="M 450 90 L 190 150" stroke="#666" stroke-width="2" marker-end="url(#deploy-arrow)"/>
+                    <path d="M 450 90 L 450 150" stroke="#666" stroke-width="2" marker-end="url(#deploy-arrow)"/>
+                    <path d="M 450 90 L 710 150" stroke="#666" stroke-width="2" marker-end="url(#deploy-arrow)"/>
+
+                    <path d="M 190 220 L 190 260" stroke="#666" stroke-width="2" marker-end="url(#deploy-arrow)"/>
+                    <path d="M 450 220 L 450 260" stroke="#666" stroke-width="2" marker-end="url(#deploy-arrow)"/>
+
+                    <path d="M 450 220 L 710 260" stroke="#666" stroke-width="2" marker-end="url(#deploy-arrow)"/>
+
+                    <path d="M 190 220 L 225 380" stroke="#666" stroke-width="2" marker-end="url(#deploy-arrow)"/>
+                    <path d="M 450 220 L 525 380" stroke="#666" stroke-width="2" marker-end="url(#deploy-arrow)"/>
+
+                    <path d="M 710 220 L 790 380" stroke="#666" stroke-width="2" marker-end="url(#deploy-arrow)"/>
+                </svg>
+            </div>
+
+            <h3>Deployment Configuration</h3>
+
+            <div class="card">
+                <h4>Kubernetes Deployment (Recommended)</h4>
+                <pre><code># MCP Gateway Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-gateway
+spec:
+  replicas: 3  # Auto-scale based on CPU/memory
+  selector:
+    matchLabels:
+      app: mcp-gateway
+  template:
+    spec:
+      containers:
+      - name: gateway
+        image: kawach/mcp-gateway:latest
+        ports:
+        - containerPort: 8080  # HTTP
+        - containerPort: 9090  # gRPC
+        - containerPort: 2112  # Prometheus metrics
+        env:
+        - name: DB_HOST
+          value: "postgres.kawach.svc.cluster.local"
+        - name: REDIS_HOST
+          value: "redis.kawach.svc.cluster.local"
+        - name: OPA_URL
+          value: "http://opa.kawach.svc.cluster.local:8181"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /health/ready
+            port: 8080
+          initialDelaySeconds: 10
+          periodSeconds: 5
+        resources:
+          requests:
+            cpu: "500m"
+            memory: "512Mi"
+          limits:
+            cpu: "1000m"
+            memory: "1Gi"</code></pre>
+            </div>
+
+            <h3>Scaling Recommendations</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Load Level</th>
+                        <th>Gateway Replicas</th>
+                        <th>Intent Verifier Replicas</th>
+                        <th>OPA Replicas</th>
+                        <th>PostgreSQL</th>
+                        <th>Redis</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Development</strong></td>
+                        <td>1</td>
+                        <td>1</td>
+                        <td>1</td>
+                        <td>Single instance</td>
+                        <td>Single instance</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Staging</strong></td>
+                        <td>2</td>
+                        <td>2</td>
+                        <td>2</td>
+                        <td>Single instance</td>
+                        <td>Single instance</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Production (&lt;1K RPS)</strong></td>
+                        <td>3-5</td>
+                        <td>2-3</td>
+                        <td>3</td>
+                        <td>Multi-AZ (master + 1 replica)</td>
+                        <td>Cluster mode (3 nodes)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Production (1K-10K RPS)</strong></td>
+                        <td>10-20</td>
+                        <td>5-10</td>
+                        <td>5</td>
+                        <td>Multi-AZ (master + 2 replicas)</td>
+                        <td>Cluster mode (6 nodes)</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>High Availability Features</h3>
+            <ul>
+                <li><strong>Multi-AZ Deployment:</strong> Services deployed across multiple availability zones</li>
+                <li><strong>Auto-Scaling:</strong> HPA (Horizontal Pod Autoscaler) based on CPU/memory/RPS</li>
+                <li><strong>Graceful Shutdown:</strong> 30-second termination grace period for in-flight requests</li>
+                <li><strong>Circuit Breaker:</strong> Fail fast on dependency failures (OPA, Intent Verifier)</li>
+                <li><strong>Retry Logic:</strong> Exponential backoff with jitter for transient failures</li>
+                <li><strong>Database Failover:</strong> Automatic failover to read replica on master failure</li>
+            </ul>
+        </section>
+
+        <section id="technology-stack">
+            <h2>10. Technology Stack</h2>
+
+            <h3>Backend Services</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Component</th>
+                        <th>Technology</th>
+                        <th>Version</th>
+                        <th>Purpose</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>MCP Gateway</strong></td>
+                        <td>Go + Gin</td>
+                        <td>1.22+</td>
+                        <td>High-performance HTTP/gRPC service</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Policy Engine</strong></td>
+                        <td>Open Policy Agent (OPA)</td>
+                        <td>0.64+</td>
+                        <td>Policy-based authorization</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Intent Verifier</strong></td>
+                        <td>Python + FastAPI</td>
+                        <td>3.11+</td>
+                        <td>ML-based intent analysis</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>Data Stores</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Store</th>
+                        <th>Technology</th>
+                        <th>Version</th>
+                        <th>Use Case</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Database</strong></td>
+                        <td>PostgreSQL</td>
+                        <td>16-alpine</td>
+                        <td>Agents, policies, audit logs</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Cache</strong></td>
+                        <td>Redis</td>
+                        <td>7-alpine</td>
+                        <td>Sessions, rate limits, OPA cache</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>Observability</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Category</th>
+                        <th>Technology</th>
+                        <th>Purpose</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Metrics</strong></td>
+                        <td>Prometheus + Grafana</td>
+                        <td>Time-series metrics and dashboards</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Logging</strong></td>
+                        <td>logrus (Go), structlog (Python)</td>
+                        <td>Structured JSON logging</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Tracing</strong></td>
+                        <td>OpenTelemetry (future)</td>
+                        <td>Distributed request tracing</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>Infrastructure</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Component</th>
+                        <th>Technology</th>
+                        <th>Purpose</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Container Runtime</strong></td>
+                        <td>Docker</td>
+                        <td>Containerization</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Orchestration</strong></td>
+                        <td>Kubernetes</td>
+                        <td>Container orchestration, auto-scaling</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Load Balancer</strong></td>
+                        <td>AWS ALB / NGINX</td>
+                        <td>Layer 7 load balancing</td>
+                    </tr>
+                    <tr>
+                        <td><strong>IaC</strong></td>
+                        <td>Terraform</td>
+                        <td>Infrastructure provisioning</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>Security</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Feature</th>
+                        <th>Technology</th>
+                        <th>Implementation</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Authentication</strong></td>
+                        <td>JWT (HS256)</td>
+                        <td>Bearer token validation</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Authorization</strong></td>
+                        <td>OPA + FIDES</td>
+                        <td>Policy-based access control</td>
+                    </tr>
+                    <tr>
+                        <td><strong>TLS/SSL</strong></td>
+                        <td>Let's Encrypt / AWS ACM</td>
+                        <td>HTTPS termination at load balancer</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Secrets Management</strong></td>
+                        <td>Kubernetes Secrets / AWS Secrets Manager</td>
+                        <td>Environment variable injection</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>ML/AI</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Component</th>
+                        <th>Technology</th>
+                        <th>Purpose</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Intent Analysis</strong></td>
+                        <td>SentenceTransformers (all-MiniLM-L6-v2)</td>
+                        <td>Semantic similarity for intent verification</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Anomaly Detection</strong></td>
+                        <td>Scikit-learn (future)</td>
+                        <td>Behavioral anomaly detection</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+    </main>
+
+    <footer style="margin-top: 3rem; padding-top: 2rem; border-top: 2px solid var(--border-color); text-align: center;">
+        <p><strong>Kawach Architecture Documentation v1.0</strong></p>
+        <p>Last Updated: 2026-07-12 | Status: Phase 1 MVP</p>
+        <p>For implementation details, see:
+            <a href="./getting-started/quick-start.html" style="color: #2196F3;">Quick Start Guide</a> |
+            <a href="./phase1-mvp-implementation/task-list.html" style="color: #2196F3;">Task List</a> |
+            <a href="./integration/enterprise-iam.html" style="color: #2196F3;">Enterprise IAM Integration</a>
+        </p>
+    </footer>
+</body>
+</html>

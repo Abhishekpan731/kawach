@@ -1,0 +1,62 @@
+{{- if .Values.aws.enabled }}
+---
+# LocalStack Service - Hybrid Connectivity to Host-Resident Instance
+# Purpose: Bridge K8s cluster pods to host machine's LocalStack instance
+# Usage: Pods use http://localstack.{{ .Values.global.namespace }}.svc.cluster.local:4566
+apiVersion: v1
+kind: Service
+metadata:
+  name: localstack
+  namespace: {{ .Values.global.namespace }}
+  labels:
+    app: localstack
+    component: aws-emulator
+    managed-by: helm
+  annotations:
+    description: "External LocalStack service running on host machine"
+    localstack.version: "3.x"
+    connectivity.type: "hybrid-host-bridge"
+spec:
+  type: ClusterIP
+  clusterIP: None  # Headless service - IP resolution via Endpoints
+  ports:
+  - name: localstack
+    port: 4566
+    targetPort: 4566
+    protocol: TCP
+  sessionAffinity: None
+
+---
+# LocalStack Endpoints - Manual IP mapping to host machine
+# CONFIGURATION REQUIRED: Replace <HOST_MACHINE_IP> with actual host IP
+# 
+# Discovery Methods:
+#   - macOS/Docker Desktop: Use host.docker.internal → 192.168.65.2 (default)
+#   - Linux: Use host gateway IP (docker inspect bridge network)
+#   - Minikube: Use $(minikube ssh "route -n | grep ^0.0.0.0 | awk '{print \$2}'")
+#   - Kind: Use docker network inspect kind and find the gateway IP
+#
+# Alternative: Use ExternalName service if DNS resolution to host.docker.internal works
+apiVersion: v1
+kind: Endpoints
+metadata:
+  name: localstack
+  namespace: {{ .Values.global.namespace }}
+  labels:
+    app: localstack
+    component: aws-emulator
+    managed-by: helm
+  annotations:
+    configuration.note: "Update IP address to match host machine"
+subsets:
+  - addresses:
+    # REPLACE THIS IP with your host machine's IP address
+    # For Docker Desktop on macOS: 192.168.65.2
+    # For Minikube: Run `minikube ssh "route -n | grep ^0.0.0.0 | awk '{print \$2}'"`
+    # For Kind: Run `docker network inspect kind` and find the gateway IP
+    - ip: {{ .Values.aws.localhostIP | default "192.168.65.2" }}
+    ports:
+    - name: localstack
+      port: 4566
+      protocol: TCP
+{{- end }}

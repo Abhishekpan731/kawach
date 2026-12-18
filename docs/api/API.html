@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Kawach MCP Gateway API Documentation - Complete reference for all endpoints, authentication, rate limiting, and error handling">
+    <title>Kawach MCP Gateway - API Documentation</title>
+    <style>
+        :root {
+            --primary-color: #2196F3;
+            --success-color: #4CAF50;
+            --warning-color: #FFC107;
+            --danger-color: #F44336;
+            --text-color: #333;
+            --bg-color: #fff;
+            --code-bg: #f5f5f5;
+            --border-color: #ddd;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --text-color: #e0e0e0;
+                --bg-color: #1e1e1e;
+                --code-bg: #2d2d2d;
+                --border-color: #404040;
+            }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: var(--text-color);
+            background: var(--bg-color);
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+            font-size: 2.5rem;
+        }
+
+        h2 {
+            color: var(--primary-color);
+            margin: 2rem 0 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        h3 {
+            margin: 1.5rem 0 0.75rem;
+            color: var(--text-color);
+        }
+
+        h4 {
+            margin: 1rem 0 0.5rem;
+            color: var(--text-color);
+            font-weight: 600;
+        }
+
+        p {
+            margin-bottom: 1rem;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .subtitle {
+                color: #aaa;
+            }
+        }
+
+        .endpoint-card {
+            background: var(--code-bg);
+            border-left: 4px solid var(--primary-color);
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 4px;
+        }
+
+        .method {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 0.875rem;
+            margin-right: 0.5rem;
+        }
+
+        .method-get {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .method-post {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .path {
+            font-family: 'Courier New', monospace;
+            font-size: 1.25rem;
+            font-weight: bold;
+        }
+
+        code {
+            background: var(--code-bg);
+            padding: 0.2rem 0.4rem;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+        }
+
+        pre {
+            background: var(--code-bg);
+            padding: 1rem;
+            border-radius: 4px;
+            overflow-x: auto;
+            margin: 1rem 0;
+            border: 1px solid var(--border-color);
+        }
+
+        pre code {
+            background: none;
+            padding: 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+        }
+
+        th, td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background: var(--code-bg);
+            font-weight: 600;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 3px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-required {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .badge-optional {
+            background: var(--warning-color);
+            color: #000;
+        }
+
+        .status-code {
+            font-weight: bold;
+            font-family: monospace;
+        }
+
+        .status-200 { color: var(--success-color); }
+        .status-400 { color: var(--warning-color); }
+        .status-401, .status-403, .status-429, .status-500, .status-503 { color: var(--danger-color); }
+
+        ul, ol {
+            margin-left: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        li {
+            margin-bottom: 0.5rem;
+        }
+
+        .toc {
+            background: var(--code-bg);
+            padding: 1.5rem;
+            border-radius: 4px;
+            margin: 2rem 0;
+        }
+
+        .toc ul {
+            list-style: none;
+            margin-left: 0;
+        }
+
+        .toc a {
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+
+        .toc a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .endpoint-card {
+                padding: 1rem;
+            }
+
+            pre {
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Kawach MCP Gateway</h1>
+        <p class="subtitle">API Documentation v0.1.0</p>
+    </header>
+
+    <nav class="toc">
+        <h2>Table of Contents</h2>
+        <ul>
+            <li><a href="#overview">Overview</a></li>
+            <li><a href="#authentication">Authentication</a></li>
+            <li><a href="#rate-limiting">Rate Limiting</a></li>
+            <li><a href="#endpoints">Endpoints</a>
+                <ul>
+                    <li><a href="#mcp-request">POST /api/v1/mcp/request</a></li>
+                    <li><a href="#health-live">GET /health/live</a></li>
+                    <li><a href="#health-ready">GET /health/ready</a></li>
+                    <li><a href="#health-status">GET /health/status</a></li>
+                    <li><a href="#metrics">GET /metrics</a></li>
+                    <li><a href="#status">GET /api/v1/status</a></li>
+                </ul>
+            </li>
+            <li><a href="#error-responses">Error Responses</a></li>
+            <li><a href="#examples">Examples</a></li>
+        </ul>
+    </nav>
+
+    <section id="overview">
+        <h2>Overview</h2>
+        <p>The Kawach MCP Gateway is a secure API gateway for Model Context Protocol (MCP) requests with integrated policy enforcement, authentication, and rate limiting.</p>
+        <p><strong>Base URL:</strong> <code>http://localhost:8080</code></p>
+        <p><strong>Version:</strong> 0.1.0</p>
+        <p><strong>Protocol:</strong> HTTP/1.1</p>
+    </section>
+
+    <section id="authentication">
+        <h2>Authentication</h2>
+        <p>Most endpoints require JWT-based authentication. Include the JWT token in the <code>Authorization</code> header using the Bearer scheme.</p>
+
+        <h3>JWT Token Format</h3>
+        <pre><code>Authorization: Bearer &lt;jwt_token&gt;</code></pre>
+
+        <h3>JWT Claims</h3>
+        <p>The JWT token must include the following claims:</p>
+        <ul>
+            <li><code>agent_id</code> (string, required): UUID of the authenticated agent</li>
+            <li>Standard JWT claims: <code>iss</code>, <code>exp</code>, <code>iat</code></li>
+        </ul>
+
+        <h3>Signing Algorithm</h3>
+        <p>Tokens must be signed using HMAC-SHA256 (HS256) with the secret configured in the <code>JWT_SECRET</code> environment variable.</p>
+
+        <h3>Example JWT Payload</h3>
+        <pre><code>{
+  "agent_id": "00000000-0000-0000-0000-000000000001",
+  "iss": "kawach-auth",
+  "iat": 1704067200,
+  "exp": 1704153600
+}</code></pre>
+    </section>
+
+    <section id="rate-limiting">
+        <h2>Rate Limiting</h2>
+        <p>API requests are rate-limited per agent using a Redis-backed token bucket algorithm.</p>
+
+        <h3>Limits</h3>
+        <ul>
+            <li><strong>Default:</strong> 100 requests per minute per agent</li>
+            <li><strong>Burst:</strong> 20 additional requests allowed</li>
+        </ul>
+
+        <h3>Rate Limit Headers</h3>
+        <p>All responses include rate limit information in the following headers:</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Header</th>
+                    <th>Description</th>
+                    <th>Example</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>X-RateLimit-Limit</code></td>
+                    <td>Maximum requests allowed per window</td>
+                    <td>100</td>
+                </tr>
+                <tr>
+                    <td><code>X-RateLimit-Remaining</code></td>
+                    <td>Number of requests remaining in current window</td>
+                    <td>47</td>
+                </tr>
+                <tr>
+                    <td><code>X-RateLimit-Reset</code></td>
+                    <td>Unix timestamp when the rate limit resets</td>
+                    <td>1704067260</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>Rate Limit Exceeded</h3>
+        <p>When the rate limit is exceeded, the API returns a <code class="status-429">429 Too Many Requests</code> response:</p>
+        <pre><code>{
+  "error": "Rate limit exceeded",
+  "retry_after": 30
+}</code></pre>
+    </section>
+
+    <section id="endpoints">
+        <h2>Endpoints</h2>
+
+        <!-- MCP Request Endpoint -->
+        <div class="endpoint-card" id="mcp-request">
+            <div>
+                <span class="method method-post">POST</span>
+                <span class="path">/api/v1/mcp/request</span>
+            </div>
+            <p><strong>Description:</strong> Execute an MCP request with policy enforcement</p>
+            <p><strong>Authentication:</strong> <span class="badge badge-required">Required</span> Bearer JWT token</p>
+            <p><strong>Rate Limit:</strong> Subject to per-agent rate limiting</p>
+
+            <h4>Request Body</h4>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Field</th>
+                        <th>Type</th>
+                        <th>Required</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>agent_id</code></td>
+                        <td>string (UUID)</td>
+                        <td><span class="badge badge-required">Required</span></td>
+                        <td>Agent identifier (must match JWT claim)</td>
+                    </tr>
+                    <tr>
+                        <td><code>tool</code></td>
+                        <td>string</td>
+                        <td><span class="badge badge-required">Required</span></td>
+                        <td>MCP tool to execute (e.g., "file_read", "db_query")</td>
+                    </tr>
+                    <tr>
+                        <td><code>resource</code></td>
+                        <td>string</td>
+                        <td><span class="badge badge-required">Required</span></td>
+                        <td>Resource path or identifier</td>
+                    </tr>
+                    <tr>
+                        <td><code>action</code></td>
+                        <td>string</td>
+                        <td><span class="badge badge-required">Required</span></td>
+                        <td>Action type (READ, WRITE, DELETE, etc.)</td>
+                    </tr>
+                    <tr>
+                        <td><code>parameters</code></td>
+                        <td>object</td>
+                        <td><span class="badge badge-optional">Optional</span></td>
+                        <td>Tool-specific parameters</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h4>Request Example</h4>
+            <pre><code>{
+  "agent_id": "00000000-0000-0000-0000-000000000001",
+  "tool": "file_read",
+  "resource": "/etc/hosts",
+  "action": "READ",
+  "parameters": {
+    "path": "/etc/hosts",
+    "encoding": "utf-8"
+  }
+}</code></pre>
+
+            <h4>Response (Success - 200 OK)</h4>
+            <pre><code>{
+  "result": {
+    "content": "127.0.0.1 localhost\n::1 localhost"
+  },
+  "decision": "ALLOW",
+  "violations": []
+}</code></pre>
+
+            <h4>Response (Policy Denial - 403 Forbidden)</h4>
+            <pre><code>{
+  "result": {},
+  "decision": "DENY",
+  "violations": [
+    "Agent not authorized for sensitive_data access",
+    "Resource /etc/passwd is restricted"
+  ]
+}</code></pre>
+
+            <h4>Status Codes</h4>
+            <ul>
+                <li><code class="status-200">200 OK</code> - Request allowed and executed successfully</li>
+                <li><code class="status-400">400 Bad Request</code> - Invalid request body or missing required fields</li>
+                <li><code class="status-401">401 Unauthorized</code> - Missing or invalid JWT token</li>
+                <li><code class="status-403">403 Forbidden</code> - Policy denial or agent ID mismatch</li>
+                <li><code class="status-429">429 Too Many Requests</code> - Rate limit exceeded</li>
+                <li><code class="status-500">500 Internal Server Error</code> - Server error during processing</li>
+            </ul>
+        </div>
+
+        <!-- Health Live Endpoint -->
+        <div class="endpoint-card" id="health-live">
+            <div>
+                <span class="method method-get">GET</span>
+                <span class="path">/health/live</span>
+            </div>
+            <p><strong>Description:</strong> Liveness probe - returns OK if the server is running</p>
+            <p><strong>Authentication:</strong> <span class="badge badge-optional">None</span></p>
+
+            <h4>Response (200 OK)</h4>
+            <pre><code>{
+  "status": "ok"
+}</code></pre>
+
+            <h4>Status Codes</h4>
+            <ul>
+                <li><code class="status-200">200 OK</code> - Service is alive</li>
+            </ul>
+        </div>
+
+        <!-- Health Ready Endpoint -->
+        <div class="endpoint-card" id="health-ready">
+            <div>
+                <span class="method method-get">GET</span>
+                <span class="path">/health/ready</span>
+            </div>
+            <p><strong>Description:</strong> Readiness probe - returns OK when all dependencies are healthy</p>
+            <p><strong>Authentication:</strong> <span class="badge badge-optional">None</span></p>
+
+            <h4>Response (200 OK - Ready)</h4>
+            <pre><code>{
+  "status": "ok"
+}</code></pre>
+
+            <h4>Response (503 Service Unavailable - Not Ready)</h4>
+            <pre><code>{
+  "status": "down"
+}</code></pre>
+
+            <h4>Status Codes</h4>
+            <ul>
+                <li><code class="status-200">200 OK</code> - Service is ready (database and Redis are healthy)</li>
+                <li><code class="status-503">503 Service Unavailable</code> - Service not ready (dependencies are down)</li>
+            </ul>
+        </div>
+
+        <!-- Health Status Endpoint -->
+        <div class="endpoint-card" id="health-status">
+            <div>
+                <span class="method method-get">GET</span>
+                <span class="path">/health/status</span>
+            </div>
+            <p><strong>Description:</strong> Detailed health status with component-level checks</p>
+            <p><strong>Authentication:</strong> <span class="badge badge-optional">None</span></p>
+
+            <h4>Response (200 OK - All Components Healthy)</h4>
+            <pre><code>{
+  "status": "ok",
+  "components": {
+    "database": {
+      "status": "ok",
+      "latency": "2.5ms"
+    },
+    "redis": {
+      "status": "ok",
+      "latency": "0.8ms"
+    }
+  },
+  "uptime": "5h32m15s"
+}</code></pre>
+
+            <h4>Response (200 OK - Degraded)</h4>
+            <pre><code>{
+  "status": "degraded",
+  "components": {
+    "database": {
+      "status": "ok",
+      "latency": "2.5ms"
+    },
+    "redis": {
+      "status": "degraded",
+      "message": "High latency detected",
+      "latency": "150ms"
+    }
+  },
+  "uptime": "5h32m15s"
+}</code></pre>
+
+            <h4>Component Status Values</h4>
+            <ul>
+                <li><code>ok</code> - Component is healthy</li>
+                <li><code>degraded</code> - Component is functioning but with reduced performance</li>
+                <li><code>down</code> - Component is unavailable</li>
+            </ul>
+
+            <h4>Status Codes</h4>
+            <ul>
+                <li><code class="status-200">200 OK</code> - Status retrieved successfully (overall status in response body)</li>
+            </ul>
+        </div>
+
+        <!-- Metrics Endpoint -->
+        <div class="endpoint-card" id="metrics">
+            <div>
+                <span class="method method-get">GET</span>
+                <span class="path">/metrics</span>
+            </div>
+            <p><strong>Description:</strong> Prometheus metrics endpoint</p>
+            <p><strong>Authentication:</strong> <span class="badge badge-optional">None</span></p>
+            <p><strong>Content-Type:</strong> <code>text/plain; version=0.0.4</code></p>
+
+            <h4>Metrics Exposed</h4>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Metric</th>
+                        <th>Type</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>http_requests_total</code></td>
+                        <td>Counter</td>
+                        <td>Total HTTP requests by method, path, and status</td>
+                    </tr>
+                    <tr>
+                        <td><code>http_request_duration_seconds</code></td>
+                        <td>Histogram</td>
+                        <td>HTTP request duration in seconds</td>
+                    </tr>
+                    <tr>
+                        <td><code>opa_policy_evaluations_total</code></td>
+                        <td>Counter</td>
+                        <td>OPA policy evaluations by decision (ALLOW/DENY)</td>
+                    </tr>
+                    <tr>
+                        <td><code>db_query_duration_seconds</code></td>
+                        <td>Histogram</td>
+                        <td>Database query duration by operation</td>
+                    </tr>
+                    <tr>
+                        <td><code>active_connections</code></td>
+                        <td>Gauge</td>
+                        <td>Current number of active HTTP connections</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h4>Response Example</h4>
+            <pre><code># HELP http_requests_total Total number of HTTP requests processed by the gateway
+# TYPE http_requests_total counter
+http_requests_total{method="POST",path="/api/v1/mcp/request",status="200"} 1247
+http_requests_total{method="GET",path="/health/live",status="200"} 5432
+
+# HELP opa_policy_evaluations_total Total number of OPA policy evaluations
+# TYPE opa_policy_evaluations_total counter
+opa_policy_evaluations_total{decision="ALLOW"} 1180
+opa_policy_evaluations_total{decision="DENY"} 67</code></pre>
+
+            <h4>Status Codes</h4>
+            <ul>
+                <li><code class="status-200">200 OK</code> - Metrics retrieved successfully</li>
+            </ul>
+        </div>
+
+        <!-- Status Endpoint -->
+        <div class="endpoint-card" id="status">
+            <div>
+                <span class="method method-get">GET</span>
+                <span class="path">/api/v1/status</span>
+            </div>
+            <p><strong>Description:</strong> Service information and version</p>
+            <p><strong>Authentication:</strong> <span class="badge badge-optional">None</span></p>
+
+            <h4>Response (200 OK)</h4>
+            <pre><code>{
+  "service": "mcp-gateway",
+  "version": "0.1.0",
+  "uptime": "5h32m15s"
+}</code></pre>
+
+            <h4>Status Codes</h4>
+            <ul>
+                <li><code class="status-200">200 OK</code> - Status retrieved successfully</li>
+            </ul>
+        </div>
+    </section>
+
+    <section id="error-responses">
+        <h2>Error Responses</h2>
+        <p>All error responses follow a consistent JSON structure:</p>
+
+        <h3>Error Response Format</h3>
+        <pre><code>{
+  "error": "Error message describing what went wrong"
+}</code></pre>
+
+        <h3>Common Error Codes</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Status Code</th>
+                    <th>Description</th>
+                    <th>Common Causes</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="status-400">400 Bad Request</td>
+                    <td>Invalid request format or parameters</td>
+                    <td>Missing required fields, invalid JSON, malformed data</td>
+                </tr>
+                <tr>
+                    <td class="status-401">401 Unauthorized</td>
+                    <td>Authentication required or failed</td>
+                    <td>Missing Authorization header, invalid JWT, expired token</td>
+                </tr>
+                <tr>
+                    <td class="status-403">403 Forbidden</td>
+                    <td>Access denied by policy or authorization</td>
+                    <td>Policy DENY decision, agent ID mismatch, inactive agent</td>
+                </tr>
+                <tr>
+                    <td class="status-429">429 Too Many Requests</td>
+                    <td>Rate limit exceeded</td>
+                    <td>Too many requests within the rate limit window</td>
+                </tr>
+                <tr>
+                    <td class="status-500">500 Internal Server Error</td>
+                    <td>Unexpected server error</td>
+                    <td>Database error, OPA evaluation failure, internal bug</td>
+                </tr>
+                <tr>
+                    <td class="status-503">503 Service Unavailable</td>
+                    <td>Service temporarily unavailable</td>
+                    <td>Database down, Redis down, dependency failure</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>Error Examples</h3>
+
+        <h4>400 Bad Request</h4>
+        <pre><code>{
+  "error": "Invalid request body"
+}</code></pre>
+
+        <h4>401 Unauthorized</h4>
+        <pre><code>{
+  "error": "Authorization header required"
+}</code></pre>
+
+        <pre><code>{
+  "error": "Invalid or expired token"
+}</code></pre>
+
+        <h4>403 Forbidden</h4>
+        <pre><code>{
+  "error": "Agent ID mismatch"
+}</code></pre>
+
+        <pre><code>{
+  "error": "Agent is inactive or deleted"
+}</code></pre>
+
+        <h4>429 Too Many Requests</h4>
+        <pre><code>{
+  "error": "Rate limit exceeded",
+  "retry_after": 30
+}</code></pre>
+
+        <h4>500 Internal Server Error</h4>
+        <pre><code>{
+  "error": "Failed to load agent"
+}</code></pre>
+    </section>
+
+    <section id="examples">
+        <h2>Examples</h2>
+
+        <h3>Example 1: Successful MCP Request</h3>
+        <h4>Request</h4>
+        <pre><code>POST /api/v1/mcp/request HTTP/1.1
+Host: localhost:8080
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+
+{
+  "agent_id": "00000000-0000-0000-0000-000000000001",
+  "tool": "file_read",
+  "resource": "/var/log/app.log",
+  "action": "READ",
+  "parameters": {
+    "path": "/var/log/app.log",
+    "tail": 100
+  }
+}</code></pre>
+
+        <h4>Response</h4>
+        <pre><code>HTTP/1.1 200 OK
+Content-Type: application/json
+X-RateLimit-Limit: 100
+X-RateLimit-Remaining: 47
+X-RateLimit-Reset: 1704067260
+
+{
+  "result": {
+    "lines": [
+      "2024-01-01 10:00:00 INFO Application started",
+      "2024-01-01 10:00:15 INFO Processing request..."
+    ]
+  },
+  "decision": "ALLOW",
+  "violations": []
+}</code></pre>
+
+        <h3>Example 2: Policy Denial</h3>
+        <h4>Request</h4>
+        <pre><code>POST /api/v1/mcp/request HTTP/1.1
+Host: localhost:8080
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+
+{
+  "agent_id": "00000000-0000-0000-0000-000000000001",
+  "tool": "file_write",
+  "resource": "/etc/passwd",
+  "action": "WRITE",
+  "parameters": {
+    "path": "/etc/passwd",
+    "content": "malicious content"
+  }
+}</code></pre>
+
+        <h4>Response</h4>
+        <pre><code>HTTP/1.1 403 Forbidden
+Content-Type: application/json
+X-RateLimit-Limit: 100
+X-RateLimit-Remaining: 46
+X-RateLimit-Reset: 1704067260
+
+{
+  "result": {},
+  "decision": "DENY",
+  "violations": [
+    "Resource /etc/passwd is restricted",
+    "Agent not authorized for system file modification"
+  ]
+}</code></pre>
+
+        <h3>Example 3: Rate Limit Exceeded</h3>
+        <h4>Request</h4>
+        <pre><code>POST /api/v1/mcp/request HTTP/1.1
+Host: localhost:8080
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+
+{
+  "agent_id": "00000000-0000-0000-0000-000000000001",
+  "tool": "db_query",
+  "resource": "users",
+  "action": "READ"
+}</code></pre>
+
+        <h4>Response</h4>
+        <pre><code>HTTP/1.1 429 Too Many Requests
+Content-Type: application/json
+X-RateLimit-Limit: 100
+X-RateLimit-Remaining: 0
+X-RateLimit-Reset: 1704067290
+
+{
+  "error": "Rate limit exceeded",
+  "retry_after": 30
+}</code></pre>
+
+        <h3>Example 4: Invalid Authentication</h3>
+        <h4>Request</h4>
+        <pre><code>POST /api/v1/mcp/request HTTP/1.1
+Host: localhost:8080
+Content-Type: application/json
+
+{
+  "agent_id": "00000000-0000-0000-0000-000000000001",
+  "tool": "file_read",
+  "resource": "/data/file.txt",
+  "action": "READ"
+}</code></pre>
+
+        <h4>Response</h4>
+        <pre><code>HTTP/1.1 401 Unauthorized
+Content-Type: application/json
+
+{
+  "error": "Authorization header required"
+}</code></pre>
+
+        <h3>Example 5: cURL Commands</h3>
+
+        <h4>MCP Request with Authentication</h4>
+        <pre><code>curl -X POST http://localhost:8080/api/v1/mcp/request \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -d '{
+    "agent_id": "00000000-0000-0000-0000-000000000001",
+    "tool": "file_read",
+    "resource": "/var/log/app.log",
+    "action": "READ",
+    "parameters": {
+      "path": "/var/log/app.log"
+    }
+  }'</code></pre>
+
+        <h4>Health Check</h4>
+        <pre><code>curl http://localhost:8080/health/live</code></pre>
+
+        <h4>Readiness Check</h4>
+        <pre><code>curl http://localhost:8080/health/ready</code></pre>
+
+        <h4>Detailed Status</h4>
+        <pre><code>curl http://localhost:8080/health/status</code></pre>
+
+        <h4>Service Status</h4>
+        <pre><code>curl http://localhost:8080/api/v1/status</code></pre>
+
+        <h4>Metrics</h4>
+        <pre><code>curl http://localhost:8080/metrics</code></pre>
+    </section>
+
+    <footer style="margin-top: 3rem; padding-top: 2rem; border-top: 2px solid var(--border-color); color: #666;">
+        <p><strong>Kawach MCP Gateway API Documentation</strong></p>
+        <p>Version: 0.1.0 | Last Updated: 2026-01-01</p>
+        <p>For support and updates, visit the project repository.</p>
+    </footer>
+</body>
+</html>

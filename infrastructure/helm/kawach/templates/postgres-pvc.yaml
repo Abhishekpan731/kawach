@@ -1,0 +1,19 @@
+{{- if and .Values.postgresql.enabled .Values.postgresql.persistence.enabled }}
+# Note: PersistentVolumeClaim is managed by StatefulSet volumeClaimTemplates
+# This file is kept for reference and manual PVC creation if needed
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-data-manual
+  namespace: {{ .Values.global.namespace }}
+  labels:
+    app: postgres
+    component: database
+spec:
+  accessModes:
+  - ReadWriteOnce
+  storageClassName: {{ .Values.postgresql.persistence.storageClass }}
+  resources:
+    requests:
+      storage: {{ .Values.postgresql.persistence.size }}
+{{- end }}

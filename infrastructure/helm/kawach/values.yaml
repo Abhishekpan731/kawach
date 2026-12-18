@@ -1,0 +1,172 @@
+# Global Configuration
+global:
+  namespace: kawach-iam
+  imagePullPolicy: IfNotPresent
+  storageClass: standard
+
+# MCP Gateway Configuration
+mcpGateway:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: docker-mcp-gateway
+    tag: latest
+    pullPolicy: IfNotPresent
+  
+  service:
+    type: ClusterIP
+    http: 8080
+    grpc: 9090
+    metrics: 2112
+  
+  resources:
+    requests:
+      memory: "128Mi"
+      cpu: "100m"
+    limits:
+      memory: "512Mi"
+      cpu: "500m"
+  
+  env:
+    logLevel: debug
+    environment: production
+    jwtExpiry: 24h
+    corsAllowedOrigins: "http://localhost:3000,http://localhost:8080"
+
+# Intent Verifier Configuration  
+intentVerifier:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: docker-intent-verifier
+    tag: latest
+    pullPolicy: IfNotPresent
+  
+  service:
+    type: ClusterIP
+    port: 8081
+  
+  resources:
+    requests:
+      memory: "256Mi"
+      cpu: "200m"
+    limits:
+      memory: "512Mi"  # ML model overhead ~226MB
+      cpu: "1000m"
+  
+  env:
+    modelName: "sentence-transformers/all-MiniLM-L6-v2"
+    workers: 2
+    logLevel: debug
+
+# OPA Configuration
+opa:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: openpolicyagent/opa
+    tag: "0.60.0"
+    pullPolicy: IfNotPresent
+  
+  service:
+    type: ClusterIP
+    port: 8181
+  
+  resources:
+    requests:
+      memory: "64Mi"
+      cpu: "50m"
+    limits:
+      memory: "256Mi"
+      cpu: "200m"
+  
+  policyPath: /policies
+
+# PostgreSQL Configuration
+postgresql:
+  enabled: true
+  image:
+    repository: postgres
+    tag: "16-alpine"
+    pullPolicy: IfNotPresent
+  
+  auth:
+    database: kawach
+    username: kawach
+    password: kawach_dev_password  # Override in production
+  
+  service:
+    type: ClusterIP
+    port: 5432
+  
+  persistence:
+    enabled: true
+    size: 10Gi
+    storageClass: standard
+  
+  resources:
+    requests:
+      memory: "256Mi"
+      cpu: "100m"
+    limits:
+      memory: "1Gi"
+      cpu: "500m"
+
+# Redis Configuration
+redis:
+  enabled: true
+  image:
+    repository: redis
+    tag: "7-alpine"
+    pullPolicy: IfNotPresent
+  
+  auth:
+    password: kawach_redis_dev  # Override in production
+  
+  service:
+    type: ClusterIP
+    port: 6379
+  
+  persistence:
+    enabled: true
+    size: 2Gi
+    storageClass: standard
+  
+  resources:
+    requests:
+      memory: "64Mi"
+      cpu: "50m"
+    limits:
+      memory: "256Mi"
+      cpu: "200m"
+
+# AWS/LocalStack Configuration (Hybrid Connectivity)
+# DISABLED: LocalStack connectivity from Minikube requires port-forward or host network
+aws:
+  enabled: false
+  useLocalStack: true
+  endpoint: "http://localstack.kawach-iam.svc.cluster.local:4566"
+  region: us-east-1
+  accessKeyId: test
+  secretAccessKey: test
+
+  # LocalStack host IP (for Endpoints object)
+  # Docker Desktop (macOS): 192.168.65.2
+  # Minikube: Run `minikube ip` and use host gateway (detected: 192.168.49.2)
+  # Kind: Run `docker network inspect kind` and find gateway
+  localhostIP: "192.168.49.2"
+
+  s3:
+    auditBucket: kawach-audit-logs
+    auditEnabled: true
+    modelBucket: kawach-ml-models
+    modelEnabled: false
+
+  secretsManager:
+    enabled: true
+    prefix: /kawach/
+
+  cloudwatch:
+    logsEnabled: true
+    gatewayLogGroup: /aws/kawach/gateway
+    verifierLogGroup: /aws/kawach/intent-verifier

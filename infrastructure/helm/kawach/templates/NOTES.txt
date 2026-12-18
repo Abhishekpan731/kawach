@@ -1,0 +1,160 @@
+╔═══════════════════════════════════════════════════════════════╗
+║                                                               ║
+║   ██╗  ██╗ █████╗ ██╗    ██╗ █████╗  ██████╗██╗  ██╗       ║
+║   ██║ ██╔╝██╔══██╗██║    ██║██╔══██╗██╔════╝██║  ██║       ║
+║   █████╔╝ ███████║██║ █╗ ██║███████║██║     ███████║       ║
+║   ██╔═██╗ ██╔══██║██║███╗██║██╔══██║██║     ██╔══██║       ║
+║   ██║  ██╗██║  ██║╚███╔███╔╝██║  ██║╚██████╗██║  ██║       ║
+║   ╚═╝  ╚═╝╚═╝  ╚═╝ ╚══╝╚══╝ ╚═╝  ╚═╝ ╚═════╝╚═╝  ╚═╝       ║
+║                                                               ║
+║          MCP-Aware IAM with Intent Verification              ║
+║                                                               ║
+╚═══════════════════════════════════════════════════════════════╝
+
+✅ Kawach has been successfully deployed!
+
+Release Name: {{ .Release.Name }}
+Namespace: {{ .Values.global.namespace }}
+Chart Version: {{ .Chart.Version }}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📦 DEPLOYMENT VERIFICATION
+
+Check that all pods are running:
+  kubectl get pods -n {{ .Values.global.namespace }}
+
+Check services:
+  kubectl get svc -n {{ .Values.global.namespace }}
+
+Check deployments:
+  kubectl get deployments -n {{ .Values.global.namespace }}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🌐 ACCESS INSTRUCTIONS
+
+{{ if .Values.mcpGateway.enabled -}}
+MCP Gateway (HTTP: {{ .Values.mcpGateway.service.http }}, gRPC: {{ .Values.mcpGateway.service.grpc }}):
+  kubectl port-forward svc/{{ .Release.Name }}-mcp-gateway {{ .Values.mcpGateway.service.http }}:{{ .Values.mcpGateway.service.http }} -n {{ .Values.global.namespace }}
+{{- end }}
+
+{{ if .Values.intentVerifier.enabled -}}
+Intent Verifier (Port: {{ .Values.intentVerifier.service.port }}):
+  kubectl port-forward svc/{{ .Release.Name }}-intent-verifier {{ .Values.intentVerifier.service.port }}:{{ .Values.intentVerifier.service.port }} -n {{ .Values.global.namespace }}
+{{- end }}
+
+{{ if .Values.opa.enabled -}}
+Open Policy Agent (Port: {{ .Values.opa.service.port }}):
+  kubectl port-forward svc/{{ .Release.Name }}-opa {{ .Values.opa.service.port }}:{{ .Values.opa.service.port }} -n {{ .Values.global.namespace }}
+{{- end }}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🏥 HEALTH CHECKS
+
+{{ if .Values.mcpGateway.enabled -}}
+MCP Gateway:
+  curl http://localhost:{{ .Values.mcpGateway.service.http }}/health
+{{- end }}
+
+{{ if .Values.intentVerifier.enabled -}}
+Intent Verifier:
+  curl http://localhost:{{ .Values.intentVerifier.service.port }}/health
+{{- end }}
+
+{{ if .Values.opa.enabled -}}
+OPA:
+  curl http://localhost:{{ .Values.opa.service.port }}/health
+{{- end }}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+⚠️  IMPORTANT: LocalStack Configuration
+
+{{ if .Values.aws.enabled -}}
+LocalStack is enabled but runs as a HOST instance (not in cluster).
+
+REQUIRED: Ensure LocalStack is running on your host machine:
+  docker run -d \
+    --name localstack \
+    -p 4566:4566 \
+    -p 4571:4571 \
+    -e SERVICES=dynamodb,sts,iam \
+    -e DEBUG=1 \
+    localstack/localstack:latest
+
+Verify LocalStack connectivity:
+  curl http://host.docker.internal:4566/_localstack/health
+{{ else -}}
+LocalStack is disabled. External AWS services will be used.
+{{- end }}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🔐 SECURITY SETUP
+
+1. Rotate default secrets (CRITICAL for production):
+   kubectl delete secret {{ .Release.Name }}-secrets -n {{ .Values.global.namespace }}
+   kubectl create secret generic {{ .Release.Name }}-secrets \
+     --from-literal=jwt-secret=$(openssl rand -base64 32) \
+     --from-literal=db-password=$(openssl rand -base64 24) \
+     -n {{ .Values.global.namespace }}
+
+2. Update AWS credentials (if not using LocalStack):
+   kubectl create secret generic {{ .Release.Name }}-aws-credentials \
+     --from-literal=aws-access-key-id=YOUR_ACCESS_KEY \
+     --from-literal=aws-secret-access-key=YOUR_SECRET_KEY \
+     -n {{ .Values.global.namespace }}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🚀 NEXT STEPS
+
+1. 📊 Database Migrations:
+   kubectl exec -it deployment/{{ .Release.Name }}-mcp-gateway -n {{ .Values.global.namespace }} -- \
+     /app/migrate --config /etc/config/config.yaml
+
+2. 📜 Load OPA Policies:
+   kubectl exec -it deployment/{{ .Release.Name }}-opa -n {{ .Values.global.namespace }} -- \
+     opa run --server /policies
+
+3. 📈 Setup Monitoring:
+   - Prometheus metrics available at :{{ .Values.mcpGateway.service.metrics }}/metrics
+   - Grafana dashboards: kawach/monitoring/grafana/
+
+4. 🧪 Run Integration Tests:
+   kubectl apply -f kawach/tests/integration/test-job.yaml
+
+5. 📖 Documentation:
+   - API Docs: kawach/docs/api/
+   - Architecture: kawach/docs/architecture/
+   - Runbooks: kawach/docs/runbooks/
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📚 USEFUL COMMANDS
+
+View logs:
+  kubectl logs -f deployment/{{ .Release.Name }}-mcp-gateway -n {{ .Values.global.namespace }}
+  kubectl logs -f deployment/{{ .Release.Name }}-intent-verifier -n {{ .Values.global.namespace }}
+
+Restart deployments:
+  kubectl rollout restart deployment/{{ .Release.Name }}-mcp-gateway -n {{ .Values.global.namespace }}
+  kubectl rollout restart deployment/{{ .Release.Name }}-intent-verifier -n {{ .Values.global.namespace }}
+
+Scale deployments:
+  kubectl scale deployment/{{ .Release.Name }}-mcp-gateway --replicas=3 -n {{ .Values.global.namespace }}
+
+Debug pod:
+  kubectl exec -it deployment/{{ .Release.Name }}-mcp-gateway -n {{ .Values.global.namespace }} -- /bin/sh
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+💡 SUPPORT
+
+Documentation: https://github.com/kawach/kawach-iam
+Issues: https://github.com/kawach/kawach-iam/issues
+Slack: #kawach-support
+
+Happy securing! 🛡️

@@ -1,0 +1,1799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Kawach Deployment Guide - Docker, Kubernetes, and Production Deployment">
+    <title>Kawach Deployment Guide</title>
+    <style>
+        :root {
+            --text-color: #1a1a1a;
+            --bg-color: #ffffff;
+            --code-bg: #f5f5f5;
+            --border-color: #e0e0e0;
+            --success-color: #4CAF50;
+            --warning-color: #FFC107;
+            --error-color: #F44336;
+            --info-color: #2196F3;
+        }
+        
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --text-color: #e0e0e0;
+                --bg-color: #1e1e1e;
+                --code-bg: #2d2d2d;
+                --border-color: #404040;
+            }
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: var(--text-color);
+            background: var(--bg-color);
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            border-bottom: 3px solid var(--info-color);
+            padding-bottom: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        h1 {
+            color: var(--info-color);
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        h2 {
+            color: var(--success-color);
+            font-size: 1.8rem;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+        
+        h3 {
+            color: var(--text-color);
+            font-size: 1.4rem;
+            margin-top: 1.5rem;
+            margin-bottom: 0.75rem;
+        }
+        
+        h4 {
+            color: var(--text-color);
+            font-size: 1.1rem;
+            margin-top: 1rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        p {
+            margin-bottom: 1rem;
+        }
+        
+        code {
+            background: var(--code-bg);
+            padding: 0.2rem 0.4rem;
+            border-radius: 3px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.9em;
+        }
+        
+        pre {
+            background: var(--code-bg);
+            padding: 1rem;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin: 1rem 0;
+            border-left: 4px solid var(--info-color);
+        }
+        
+        pre code {
+            background: none;
+            padding: 0;
+        }
+        
+        ul, ol {
+            margin-left: 2rem;
+            margin-bottom: 1rem;
+        }
+        
+        li {
+            margin-bottom: 0.5rem;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+            background: var(--code-bg);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        
+        th {
+            background: var(--info-color);
+            color: white;
+            padding: 0.75rem;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        td {
+            padding: 0.75rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .warning {
+            background: #FFF3E0;
+            border-left: 4px solid var(--warning-color);
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 5px;
+        }
+        
+        @media (prefers-color-scheme: dark) {
+            .warning {
+                background: #3e2723;
+            }
+        }
+
+        .success {
+            background: #E8F5E9;
+            border-left: 4px solid var(--success-color);
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 5px;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .success {
+                background: #1B5E20;
+            }
+        }
+
+        .error {
+            background: #FFEBEE;
+            border-left: 4px solid var(--error-color);
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 5px;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .error {
+                background: #B71C1C;
+            }
+        }
+
+        .checklist {
+            list-style: none;
+            margin-left: 0;
+        }
+
+        .checklist li {
+            padding-left: 1.5rem;
+            position: relative;
+        }
+
+        .checklist li:before {
+            content: "☐";
+            position: absolute;
+            left: 0;
+            color: var(--info-color);
+            font-weight: bold;
+        }
+
+        nav {
+            background: var(--code-bg);
+            padding: 1rem;
+            border-radius: 5px;
+            margin-bottom: 2rem;
+        }
+
+        nav ul {
+            list-style: none;
+            margin: 0;
+        }
+
+        nav ul li {
+            display: inline-block;
+            margin-right: 1.5rem;
+        }
+
+        nav a {
+            color: var(--info-color);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        nav a:hover {
+            text-decoration: underline;
+        }
+
+        .command-block {
+            background: #263238;
+            color: #AED581;
+            padding: 1rem;
+            border-radius: 5px;
+            margin: 1rem 0;
+            font-family: 'Courier New', Courier, monospace;
+            overflow-x: auto;
+        }
+
+        .step-number {
+            display: inline-block;
+            background: var(--info-color);
+            color: white;
+            width: 2rem;
+            height: 2rem;
+            line-height: 2rem;
+            text-align: center;
+            border-radius: 50%;
+            margin-right: 0.5rem;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🚀 Kawach Deployment Guide</h1>
+        <p>Complete guide for deploying Kawach IAM platform in development, staging, and production environments</p>
+    </header>
+
+    <nav>
+        <ul>
+            <li><a href="#docker">Docker Deployment</a></li>
+            <li><a href="#kubernetes">Kubernetes Deployment</a></li>
+            <li><a href="#environment">Environment Configuration</a></li>
+            <li><a href="#migrations">Database Migrations</a></li>
+            <li><a href="#monitoring">Monitoring Setup</a></li>
+            <li><a href="#troubleshooting">Troubleshooting</a></li>
+        </ul>
+    </nav>
+
+    <section id="prerequisites">
+        <h2>📋 Prerequisites</h2>
+        <p>Before deploying Kawach, ensure you have the following tools installed:</p>
+
+        <ul class="checklist">
+            <li>Docker Desktop (v24.0+) or Docker Engine with Docker Compose</li>
+            <li>Kubernetes cluster (v1.27+) for production deployment</li>
+            <li>kubectl CLI tool configured</li>
+            <li>PostgreSQL 16+ (managed or self-hosted)</li>
+            <li>Redis 7+ for caching</li>
+            <li>4GB+ RAM available for local development</li>
+            <li>Access to container registry (Docker Hub, ECR, GCR, etc.)</li>
+        </ul>
+
+        <div class="warning">
+            <strong>⚠️ Security Warning:</strong> Never use default credentials in production. Always change passwords, JWT secrets, and API keys before deploying to production environments.
+        </div>
+    </section>
+
+    <section id="docker">
+        <h2>🐳 Docker Deployment</h2>
+        <p>Docker Compose is the recommended method for local development and testing.</p>
+
+        <h3>Quick Start</h3>
+        <p>Deploy the entire Kawach stack with a single command:</p>
+
+        <div class="command-block">
+# Clone the repository
+git clone https://github.com/your-org/kawach.git
+cd kawach
+
+# Copy environment template
+cp .env.example .env
+
+# Start all services
+docker-compose up -d
+
+# Wait for services to be healthy (30-60 seconds)
+docker-compose ps
+
+# Verify health checks
+curl http://localhost:8080/health  # MCP Gateway
+curl http://localhost:8081/health  # Intent Verifier
+curl http://localhost:8181/health  # OPA Policy Engine
+        </div>
+
+        <h3>Docker Services Overview</h3>
+        <p>The default <code>docker-compose.yml</code> includes the following services:</p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Service</th>
+                    <th>Port(s)</th>
+                    <th>Purpose</th>
+                    <th>Health Check</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>PostgreSQL</strong></td>
+                    <td>5432</td>
+                    <td>Identity registry & policy storage</td>
+                    <td><code>pg_isready -U kawach</code></td>
+                </tr>
+                <tr>
+                    <td><strong>Redis</strong></td>
+                    <td>6379</td>
+                    <td>Session cache & rate limiting</td>
+                    <td><code>redis-cli ping</code></td>
+                </tr>
+                <tr>
+                    <td><strong>OPA</strong></td>
+                    <td>8181</td>
+                    <td>Policy engine (FIDES)</td>
+                    <td><code>GET /health</code></td>
+                </tr>
+                <tr>
+                    <td><strong>MCP Gateway</strong></td>
+                    <td>8080 (HTTP)<br>9090 (gRPC)<br>2112 (Metrics)</td>
+                    <td>Main API gateway</td>
+                    <td><code>GET /health</code></td>
+                </tr>
+                <tr>
+                    <td><strong>Intent Verifier</strong></td>
+                    <td>8081</td>
+                    <td>ML-based intent verification</td>
+                    <td><code>GET /health</code></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>Step-by-Step Deployment</h3>
+
+        <h4><span class="step-number">1</span>Environment Configuration</h4>
+        <p>Edit <code>.env</code> file with your configuration:</p>
+        <div class="command-block">
+# Required: Database credentials
+POSTGRES_USER=kawach
+POSTGRES_PASSWORD=your_secure_password_here
+POSTGRES_DB=kawach
+
+# Required: JWT secret for authentication
+JWT_SECRET=your_jwt_secret_change_in_production
+
+# Optional: Log level
+GATEWAY_LOG_LEVEL=info
+INTENT_VERIFIER_LOG_LEVEL=info
+        </div>
+
+        <h4><span class="step-number">2</span>Database Migrations</h4>
+        <p>Apply database schema and seed data:</p>
+        <div class="command-block">
+# Run automated migration test script
+./scripts/test-migrations.sh
+
+# Or manually apply migrations
+docker exec -i kawach-postgres psql -U kawach -d kawach &lt; infrastructure/database/migrations/001_create_agents.sql
+docker exec -i kawach-postgres psql -U kawach -d kawach &lt; infrastructure/database/migrations/002_create_policies.sql
+docker exec -i kawach-postgres psql -U kawach -d kawach &lt; infrastructure/database/migrations/003_create_audit_log.sql
+
+# Apply seed data (optional for development)
+docker exec -i kawach-postgres psql -U kawach -d kawach &lt; infrastructure/database/seed_data.sql
+        </div>
+
+        <h4><span class="step-number">3</span>Verify Deployment</h4>
+        <p>Run health checks on all services:</p>
+        <div class="command-block">
+# Check service status
+docker-compose ps
+
+# Test Gateway API
+curl http://localhost:8080/health
+
+# Test Intent Verifier
+curl http://localhost:8081/health
+
+# Test OPA Policy Engine
+curl http://localhost:8181/health
+
+# Check Prometheus metrics
+curl http://localhost:2112/metrics
+        </div>
+
+        <div class="success">
+            <strong>✅ Success Criteria:</strong>
+            <ul>
+                <li>All containers show "healthy" status</li>
+                <li>Health endpoints return HTTP 200</li>
+                <li>Database contains agents, policies, and audit_log tables</li>
+                <li>Metrics endpoint exposes Prometheus data</li>
+            </ul>
+        </div>
+
+        <h3>Production Docker Deployment</h3>
+        <p>For production, use separate docker-compose override file:</p>
+        <div class="command-block">
+# Create production override
+cat &gt; docker-compose.prod.yml &lt;&lt;EOF
+version: '3.8'
+services:
+  postgres:
+    environment:
+      POSTGRES_PASSWORD: \${POSTGRES_PASSWORD}  # From env var
+    volumes:
+      - /data/postgres:/var/lib/postgresql/data  # External volume
+
+  mcp-gateway:
+    environment:
+      GIN_MODE: release
+      LOG_LEVEL: warn
+    restart: always
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 2G
+EOF
+
+# Deploy with production config
+docker-compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+        </div>
+    </section>
+
+    <section id="kubernetes">
+        <h2>☸️ Kubernetes Deployment</h2>
+        <p>Production-grade deployment using Kubernetes for high availability and scalability.</p>
+
+        <h3>Architecture Overview</h3>
+        <p>Kubernetes deployment includes:</p>
+        <ul>
+            <li><strong>Namespace:</strong> Isolated <code>kawach</code> namespace</li>
+            <li><strong>Deployments:</strong> Stateless service replicas (3+ for HA)</li>
+            <li><strong>StatefulSets:</strong> PostgreSQL and Redis with persistent volumes</li>
+            <li><strong>Services:</strong> ClusterIP for internal, LoadBalancer for external</li>
+            <li><strong>ConfigMaps:</strong> Non-sensitive configuration</li>
+            <li><strong>Secrets:</strong> Credentials, JWT secrets, API keys</li>
+            <li><strong>Ingress:</strong> TLS termination and routing</li>
+        </ul>
+
+        <h3>Prerequisites for Kubernetes</h3>
+        <ul class="checklist">
+            <li>Kubernetes cluster (v1.27+) - EKS, GKE, AKS, or on-prem</li>
+            <li>kubectl configured with cluster access</li>
+            <li>Container registry (ECR, GCR, Docker Hub, etc.)</li>
+            <li>Ingress controller (nginx, traefik, or cloud provider)</li>
+            <li>Persistent volume provisioner (gp3, pd-ssd, etc.)</li>
+            <li>TLS certificates for HTTPS (Let's Encrypt or CA-signed)</li>
+        </ul>
+
+        <h3>Step 1: Create Namespace</h3>
+        <div class="command-block">
+# Create kawach namespace
+kubectl create namespace kawach
+
+# Set as default namespace (optional)
+kubectl config set-context --current --namespace=kawach
+        </div>
+
+        <h3>Step 2: Create Secrets</h3>
+        <p>Store sensitive credentials in Kubernetes secrets:</p>
+        <div class="command-block">
+# PostgreSQL credentials
+kubectl create secret generic postgres-secret \
+  --from-literal=username=kawach \
+  --from-literal=password=your_secure_postgres_password \
+  -n kawach
+
+# JWT secret for authentication
+kubectl create secret generic jwt-secret \
+  --from-literal=secret=your_jwt_secret_at_least_32_chars \
+  -n kawach
+
+# Redis password (optional)
+kubectl create secret generic redis-secret \
+  --from-literal=password=your_redis_password \
+  -n kawach
+
+# TLS certificate for ingress
+kubectl create secret tls kawach-tls \
+  --cert=path/to/tls.crt \
+  --key=path/to/tls.key \
+  -n kawach
+        </div>
+
+        <h3>Step 3: Create ConfigMap</h3>
+        <p>Non-sensitive configuration:</p>
+        <div class="command-block">
+cat &lt;&lt;EOF | kubectl apply -f -
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kawach-config
+  namespace: kawach
+data:
+  GATEWAY_LOG_LEVEL: "info"
+  INTENT_VERIFIER_LOG_LEVEL: "info"
+  POSTGRES_HOST: "postgres-service"
+  POSTGRES_PORT: "5432"
+  POSTGRES_DB: "kawach"
+  REDIS_HOST: "redis-service"
+  REDIS_PORT: "6379"
+  OPA_URL: "http://opa-service:8181"
+  FIDES_STRICT_MODE: "true"
+  FIDES_AUDIT_LOG_ENABLED: "true"
+EOF
+        </div>
+
+        <h3>Step 4: Deploy PostgreSQL</h3>
+        <p>StatefulSet for persistent database:</p>
+        <div class="command-block">
+cat &lt;&lt;EOF | kubectl apply -f -
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres-service
+  namespace: kawach
+spec:
+  selector:
+    app: postgres
+  ports:
+  - port: 5432
+    targetPort: 5432
+  clusterIP: None  # Headless service
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres
+  namespace: kawach
+spec:
+  serviceName: postgres-service
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres
+  template:
+    metadata:
+      labels:
+        app: postgres
+    spec:
+      containers:
+      - name: postgres
+        image: postgres:16-alpine
+        env:
+        - name: POSTGRES_USER
+          valueFrom:
+            secretKeyRef:
+              name: postgres-secret
+              key: username
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: postgres-secret
+              key: password
+        - name: POSTGRES_DB
+          valueFrom:
+            configMapKeyRef:
+              name: kawach-config
+              key: POSTGRES_DB
+        - name: PGDATA
+          value: /var/lib/postgresql/data/pgdata
+        ports:
+        - containerPort: 5432
+          name: postgres
+        volumeMounts:
+        - name: postgres-data
+          mountPath: /var/lib/postgresql/data
+        livenessProbe:
+          exec:
+            command: ["pg_isready", "-U", "kawach"]
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          exec:
+            command: ["pg_isready", "-U", "kawach"]
+          initialDelaySeconds: 5
+          periodSeconds: 5
+  volumeClaimTemplates:
+  - metadata:
+      name: postgres-data
+    spec:
+      accessModes: ["ReadWriteOnce"]
+      storageClassName: gp3  # AWS EBS gp3, change for your cloud
+      resources:
+        requests:
+          storage: 20Gi
+EOF
+        </div>
+
+        <h3>Step 5: Deploy Redis</h3>
+        <div class="command-block">
+cat &lt;&lt;EOF | kubectl apply -f -
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis-service
+  namespace: kawach
+spec:
+  selector:
+    app: redis
+  ports:
+  - port: 6379
+    targetPort: 6379
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redis
+  namespace: kawach
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: redis
+  template:
+    metadata:
+      labels:
+        app: redis
+    spec:
+      containers:
+      - name: redis
+        image: redis:7-alpine
+        ports:
+        - containerPort: 6379
+        livenessProbe:
+          exec:
+            command: ["redis-cli", "ping"]
+          initialDelaySeconds: 10
+          periodSeconds: 5
+EOF
+        </div>
+
+        <h3>Step 6: Deploy OPA Policy Engine</h3>
+        <div class="command-block">
+cat &lt;&lt;EOF | kubectl apply -f -
+apiVersion: v1
+kind: Service
+metadata:
+  name: opa-service
+  namespace: kawach
+spec:
+  selector:
+    app: opa
+  ports:
+  - port: 8181
+    targetPort: 8181
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: opa
+  namespace: kawach
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: opa
+  template:
+    metadata:
+      labels:
+        app: opa
+    spec:
+      containers:
+      - name: opa
+        image: openpolicyagent/opa:latest
+        args:
+        - "run"
+        - "--server"
+        - "--addr=0.0.0.0:8181"
+        - "/policies"
+        ports:
+        - containerPort: 8181
+        volumeMounts:
+        - name: policies
+          mountPath: /policies
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8181
+          initialDelaySeconds: 10
+      volumes:
+      - name: policies
+        configMap:
+          name: opa-policies  # Create this ConfigMap with your FIDES policies
+EOF
+        </div>
+
+        <h3>Step 7: Deploy MCP Gateway</h3>
+        <div class="command-block">
+cat &lt;&lt;EOF | kubectl apply -f -
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcp-gateway-service
+  namespace: kawach
+spec:
+  selector:
+    app: mcp-gateway
+  ports:
+  - port: 8080
+    targetPort: 8080
+    name: http
+  - port: 9090
+    targetPort: 9090
+    name: grpc
+  - port: 2112
+    targetPort: 2112
+    name: metrics
+  type: ClusterIP
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-gateway
+  namespace: kawach
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: mcp-gateway
+  template:
+    metadata:
+      labels:
+        app: mcp-gateway
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "2112"
+        prometheus.io/path: "/metrics"
+    spec:
+      containers:
+      - name: gateway
+        image: your-registry/kawach-gateway:v1.0.0
+        ports:
+        - containerPort: 8080
+          name: http
+        - containerPort: 9090
+          name: grpc
+        - containerPort: 2112
+          name: metrics
+        env:
+        - name: POSTGRES_HOST
+          valueFrom:
+            configMapKeyRef:
+              name: kawach-config
+              key: POSTGRES_HOST
+        - name: POSTGRES_PORT
+          valueFrom:
+            configMapKeyRef:
+              name: kawach-config
+              key: POSTGRES_PORT
+        - name: POSTGRES_USER
+          valueFrom:
+            secretKeyRef:
+              name: postgres-secret
+              key: username
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: postgres-secret
+              key: password
+        - name: POSTGRES_DB
+          valueFrom:
+            configMapKeyRef:
+              name: kawach-config
+              key: POSTGRES_DB
+        - name: REDIS_HOST
+          valueFrom:
+            configMapKeyRef:
+              name: kawach-config
+              key: REDIS_HOST
+        - name: OPA_URL
+          valueFrom:
+            configMapKeyRef:
+              name: kawach-config
+              key: OPA_URL
+        - name: JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: jwt-secret
+              key: secret
+        - name: LOG_LEVEL
+          valueFrom:
+            configMapKeyRef:
+              name: kawach-config
+              key: GATEWAY_LOG_LEVEL
+        resources:
+          requests:
+            cpu: "500m"
+            memory: "512Mi"
+          limits:
+            cpu: "1000m"
+            memory: "1Gi"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /health/ready
+            port: 8080
+          initialDelaySeconds: 10
+          periodSeconds: 5
+EOF
+        </div>
+
+        <h3>Step 8: Deploy Intent Verifier</h3>
+        <div class="command-block">
+cat &lt;&lt;EOF | kubectl apply -f -
+apiVersion: v1
+kind: Service
+metadata:
+  name: intent-verifier-service
+  namespace: kawach
+spec:
+  selector:
+    app: intent-verifier
+  ports:
+  - port: 8081
+    targetPort: 8081
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: intent-verifier
+  namespace: kawach
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: intent-verifier
+  template:
+    metadata:
+      labels:
+        app: intent-verifier
+    spec:
+      containers:
+      - name: verifier
+        image: your-registry/kawach-intent-verifier:v1.0.0
+        ports:
+        - containerPort: 8081
+        env:
+        - name: INTENT_VERIFIER_MODEL
+          value: "sentence-transformers/all-MiniLM-L6-v2"
+        - name: INTENT_VERIFIER_WORKERS
+          value: "2"
+        - name: LOG_LEVEL
+          valueFrom:
+            configMapKeyRef:
+              name: kawach-config
+              key: INTENT_VERIFIER_LOG_LEVEL
+        resources:
+          requests:
+            cpu: "1000m"
+            memory: "2Gi"
+          limits:
+            cpu: "2000m"
+            memory: "4Gi"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8081
+          initialDelaySeconds: 60
+          periodSeconds: 10
+EOF
+        </div>
+
+        <h3>Step 9: Create Ingress</h3>
+        <p>Expose Gateway API with TLS:</p>
+        <div class="command-block">
+cat &lt;&lt;EOF | kubectl apply -f -
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: kawach-ingress
+  namespace: kawach
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"  # If using cert-manager
+spec:
+  ingressClassName: nginx
+  tls:
+  - hosts:
+    - kawach.yourdomain.com
+    secretName: kawach-tls
+  rules:
+  - host: kawach.yourdomain.com
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: mcp-gateway-service
+            port:
+              number: 8080
+EOF
+        </div>
+
+        <h3>Step 10: Apply Database Migrations</h3>
+        <p>Run migrations as a Kubernetes Job:</p>
+        <div class="command-block">
+cat &lt;&lt;EOF | kubectl apply -f -
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: db-migration
+  namespace: kawach
+spec:
+  template:
+    spec:
+      containers:
+      - name: migrate
+        image: postgres:16-alpine
+        command:
+        - /bin/sh
+        - -c
+        - |
+          psql -h postgres-service -U kawach -d kawach &lt; /migrations/001_create_agents.sql
+          psql -h postgres-service -U kawach -d kawach &lt; /migrations/002_create_policies.sql
+          psql -h postgres-service -U kawach -d kawach &lt; /migrations/003_create_audit_log.sql
+        env:
+        - name: PGPASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: postgres-secret
+              key: password
+        volumeMounts:
+        - name: migrations
+          mountPath: /migrations
+      volumes:
+      - name: migrations
+        configMap:
+          name: db-migrations  # Create ConfigMap with migration files
+      restartPolicy: OnFailure
+EOF
+
+# Wait for job completion
+kubectl wait --for=condition=complete --timeout=300s job/db-migration -n kawach
+        </div>
+
+        <h3>Scaling Considerations</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Component</th>
+                    <th>Min Replicas</th>
+                    <th>Recommended</th>
+                    <th>Autoscaling Metric</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>MCP Gateway</td>
+                    <td>2</td>
+                    <td>3-5</td>
+                    <td>CPU > 70%, Request rate</td>
+                </tr>
+                <tr>
+                    <td>Intent Verifier</td>
+                    <td>2</td>
+                    <td>2-4</td>
+                    <td>CPU > 80%, Queue depth</td>
+                </tr>
+                <tr>
+                    <td>OPA</td>
+                    <td>2</td>
+                    <td>2-3</td>
+                    <td>CPU > 60%</td>
+                </tr>
+                <tr>
+                    <td>PostgreSQL</td>
+                    <td>1</td>
+                    <td>1 (HA: 3)</td>
+                    <td>N/A (StatefulSet)</td>
+                </tr>
+                <tr>
+                    <td>Redis</td>
+                    <td>1</td>
+                    <td>1-3</td>
+                    <td>Memory > 80%</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>Horizontal Pod Autoscaler (HPA)</h3>
+        <div class="command-block">
+# Enable metrics-server (if not already installed)
+kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/latest/download/components.yaml
+
+# Create HPA for Gateway
+kubectl autoscale deployment mcp-gateway -n kawach \
+  --cpu-percent=70 \
+  --min=3 \
+  --max=10
+
+# Create HPA for Intent Verifier
+kubectl autoscale deployment intent-verifier -n kawach \
+  --cpu-percent=80 \
+  --min=2 \
+  --max=8
+        </div>
+    </section>
+
+    <section id="environment">
+        <h2>🔧 Environment Configuration</h2>
+        <p>Comprehensive guide for configuring environment variables across deployment targets.</p>
+
+        <h3>Required Environment Variables</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Variable</th>
+                    <th>Purpose</th>
+                    <th>Example</th>
+                    <th>Required</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>POSTGRES_HOST</code></td>
+                    <td>PostgreSQL hostname</td>
+                    <td>localhost, postgres-service</td>
+                    <td>✅ Yes</td>
+                </tr>
+                <tr>
+                    <td><code>POSTGRES_PORT</code></td>
+                    <td>PostgreSQL port</td>
+                    <td>5432</td>
+                    <td>✅ Yes</td>
+                </tr>
+                <tr>
+                    <td><code>POSTGRES_USER</code></td>
+                    <td>Database username</td>
+                    <td>kawach</td>
+                    <td>✅ Yes</td>
+                </tr>
+                <tr>
+                    <td><code>POSTGRES_PASSWORD</code></td>
+                    <td>Database password</td>
+                    <td>secure_password</td>
+                    <td>✅ Yes</td>
+                </tr>
+                <tr>
+                    <td><code>POSTGRES_DB</code></td>
+                    <td>Database name</td>
+                    <td>kawach</td>
+                    <td>✅ Yes</td>
+                </tr>
+                <tr>
+                    <td><code>JWT_SECRET</code></td>
+                    <td>JWT signing key (≥32 chars)</td>
+                    <td>your_secret_here</td>
+                    <td>✅ Yes</td>
+                </tr>
+                <tr>
+                    <td><code>REDIS_HOST</code></td>
+                    <td>Redis hostname</td>
+                    <td>localhost, redis-service</td>
+                    <td>✅ Yes</td>
+                </tr>
+                <tr>
+                    <td><code>OPA_URL</code></td>
+                    <td>OPA endpoint</td>
+                    <td>http://localhost:8181</td>
+                    <td>✅ Yes</td>
+                </tr>
+                <tr>
+                    <td><code>GATEWAY_LOG_LEVEL</code></td>
+                    <td>Log verbosity</td>
+                    <td>debug, info, warn, error</td>
+                    <td>❌ No (default: info)</td>
+                </tr>
+                <tr>
+                    <td><code>FIDES_STRICT_MODE</code></td>
+                    <td>Enforce strict FIDES</td>
+                    <td>true, false</td>
+                    <td>❌ No (default: true)</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>Environment-Specific Configurations</h3>
+
+        <h4>Development (<code>.env.development</code>)</h4>
+        <div class="command-block">
+ENV=development
+GATEWAY_LOG_LEVEL=debug
+INTENT_VERIFIER_LOG_LEVEL=debug
+POSTGRES_PASSWORD=kawach_dev_password
+JWT_SECRET=dev_secret_not_for_production
+FIDES_STRICT_MODE=false
+        </div>
+
+        <h4>Staging (<code>.env.staging</code>)</h4>
+        <div class="command-block">
+ENV=staging
+GATEWAY_LOG_LEVEL=info
+POSTGRES_PASSWORD=${STAGING_DB_PASSWORD}
+JWT_SECRET=${STAGING_JWT_SECRET}
+FIDES_STRICT_MODE=true
+FIDES_AUDIT_LOG_ENABLED=true
+        </div>
+
+        <h4>Production (<code>.env.production</code>)</h4>
+        <div class="command-block">
+ENV=production
+GATEWAY_LOG_LEVEL=warn
+POSTGRES_PASSWORD=${PROD_DB_PASSWORD}
+JWT_SECRET=${PROD_JWT_SECRET}
+POSTGRES_SSL_MODE=verify-full
+FIDES_STRICT_MODE=true
+FIDES_AUDIT_LOG_ENABLED=true
+RATE_LIMIT_ENABLED=true
+        </div>
+
+        <div class="error">
+            <strong>🚨 Security Requirements for Production:</strong>
+            <ul>
+                <li>Use strong passwords (≥16 characters, alphanumeric + symbols)</li>
+                <li>Rotate JWT secrets every 90 days</li>
+                <li>Enable SSL/TLS for PostgreSQL (<code>POSTGRES_SSL_MODE=verify-full</code>)</li>
+                <li>Store secrets in secure vaults (AWS Secrets Manager, HashiCorp Vault)</li>
+                <li>Never commit <code>.env</code> files to version control</li>
+                <li>Use different credentials for each environment</li>
+            </ul>
+        </div>
+    </section>
+
+    <section id="migrations">
+        <h2>🗄️ Database Migrations</h2>
+        <p>Step-by-step guide for applying and managing database schema migrations.</p>
+
+        <h3>Migration Files</h3>
+        <p>Migrations are located in <code>infrastructure/database/migrations/</code>:</p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>File</th>
+                    <th>Purpose</th>
+                    <th>Dependencies</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>init.sql</code></td>
+                    <td>Base schema, PostgreSQL extensions (uuid-ossp, pgcrypto)</td>
+                    <td>None</td>
+                </tr>
+                <tr>
+                    <td><code>001_create_agents.sql</code></td>
+                    <td>Agents table with trust levels, indexes, triggers</td>
+                    <td>init.sql</td>
+                </tr>
+                <tr>
+                    <td><code>002_create_policies.sql</code></td>
+                    <td>FIDES policies table, foreign keys, indexes</td>
+                    <td>001_create_agents.sql</td>
+                </tr>
+                <tr>
+                    <td><code>003_create_audit_log.sql</code></td>
+                    <td>Partitioned audit log for compliance</td>
+                    <td>001_create_agents.sql</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>Docker Migration Execution</h3>
+
+        <h4>Automated Script (Recommended)</h4>
+        <p>Use the automated test script that applies migrations, verifies tables, and validates data:</p>
+        <div class="command-block">
+# From kawach directory
+./scripts/test-migrations.sh
+
+# Script performs:
+# 1. Starts PostgreSQL container
+# 2. Waits for database ready
+# 3. Applies migrations in order
+# 4. Loads seed data
+# 5. Verifies table existence
+# 6. Validates row counts
+# 7. Tests indexes with queries
+        </div>
+
+        <h4>Manual Migration Steps</h4>
+        <div class="command-block">
+# 1. Start PostgreSQL
+docker-compose up -d postgres
+
+# 2. Wait for database ready (30 seconds)
+sleep 30
+
+# 3. Apply migrations in order
+docker exec -i kawach-postgres psql -U kawach -d kawach &lt; infrastructure/database/init.sql
+docker exec -i kawach-postgres psql -U kawach -d kawach &lt; infrastructure/database/migrations/001_create_agents.sql
+docker exec -i kawach-postgres psql -U kawach -d kawach &lt; infrastructure/database/migrations/002_create_policies.sql
+docker exec -i kawach-postgres psql -U kawach -d kawach &lt; infrastructure/database/migrations/003_create_audit_log.sql
+
+# 4. Apply seed data (optional for development)
+docker exec -i kawach-postgres psql -U kawach -d kawach &lt; infrastructure/database/seed_data.sql
+
+# 5. Verify tables
+docker exec kawach-postgres psql -U kawach -d kawach -c "\dt"
+        </div>
+
+        <h3>Kubernetes Migration Execution</h3>
+        <p>Run migrations as a Kubernetes Job before deploying application pods:</p>
+
+        <h4>Create Migration ConfigMap</h4>
+        <div class="command-block">
+# Create ConfigMap from migration files
+kubectl create configmap db-migrations \
+  --from-file=infrastructure/database/migrations/ \
+  -n kawach
+        </div>
+
+        <h4>Run Migration Job</h4>
+        <div class="command-block">
+cat &lt;&lt;EOF | kubectl apply -f -
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: db-migration-$(date +%s)
+  namespace: kawach
+spec:
+  backoffLimit: 3
+  template:
+    spec:
+      containers:
+      - name: migrate
+        image: postgres:16-alpine
+        command:
+        - /bin/sh
+        - -c
+        - |
+          # Wait for database
+          until pg_isready -h postgres-service -U kawach; do sleep 2; done
+
+          # Apply migrations
+          psql -h postgres-service -U kawach -d kawach -f /migrations/001_create_agents.sql
+          psql -h postgres-service -U kawach -d kawach -f /migrations/002_create_policies.sql
+          psql -h postgres-service -U kawach -d kawach -f /migrations/003_create_audit_log.sql
+
+          echo "Migrations applied successfully"
+        env:
+        - name: PGPASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: postgres-secret
+              key: password
+        volumeMounts:
+        - name: migrations
+          mountPath: /migrations
+      volumes:
+      - name: migrations
+        configMap:
+          name: db-migrations
+      restartPolicy: OnFailure
+EOF
+
+# Wait for completion
+kubectl wait --for=condition=complete --timeout=300s job/db-migration-* -n kawach
+
+# Check logs
+kubectl logs job/db-migration-* -n kawach
+        </div>
+
+        <h3>Rollback Strategy</h3>
+        <p>Create rollback scripts for each migration:</p>
+        <div class="command-block">
+# Example: Rollback 003_create_audit_log.sql
+cat &gt; infrastructure/database/migrations/003_rollback.sql &lt;&lt;'EOF'
+-- Rollback: Drop audit_log table and partitions
+DROP TABLE IF EXISTS audit_log CASCADE;
+DROP TABLE IF EXISTS audit_log_default CASCADE;
+EOF
+
+# Apply rollback
+docker exec -i kawach-postgres psql -U kawach -d kawach &lt; infrastructure/database/migrations/003_rollback.sql
+        </div>
+
+        <div class="warning">
+            <strong>⚠️ Migration Best Practices:</strong>
+            <ul>
+                <li>Always test migrations in staging before production</li>
+                <li>Backup database before applying migrations</li>
+                <li>Run migrations during maintenance windows</li>
+                <li>Version control all migration files</li>
+                <li>Document rollback procedures</li>
+                <li>Use transactions where possible (<code>BEGIN; ... COMMIT;</code>)</li>
+            </ul>
+        </div>
+    </section>
+
+    <section id="monitoring">
+        <h2>📊 Monitoring Setup</h2>
+        <p>Configure observability for Kawach platform with Prometheus, health checks, and alerting.</p>
+
+        <h3>Health Check Endpoints</h3>
+        <p>All services expose health check endpoints for liveness and readiness probes:</p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Service</th>
+                    <th>Endpoint</th>
+                    <th>Success Response</th>
+                    <th>Purpose</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>MCP Gateway</td>
+                    <td><code>GET /health</code></td>
+                    <td>HTTP 200 <code>{"status": "ok"}</code></td>
+                    <td>Liveness</td>
+                </tr>
+                <tr>
+                    <td>MCP Gateway</td>
+                    <td><code>GET /health/ready</code></td>
+                    <td>HTTP 200 (DB + Redis healthy)</td>
+                    <td>Readiness</td>
+                </tr>
+                <tr>
+                    <td>Intent Verifier</td>
+                    <td><code>GET /health</code></td>
+                    <td>HTTP 200 <code>{"status": "healthy"}</code></td>
+                    <td>Liveness</td>
+                </tr>
+                <tr>
+                    <td>OPA</td>
+                    <td><code>GET /health</code></td>
+                    <td>HTTP 200</td>
+                    <td>Liveness</td>
+                </tr>
+                <tr>
+                    <td>PostgreSQL</td>
+                    <td><code>pg_isready -U kawach</code></td>
+                    <td>Exit code 0</td>
+                    <td>Liveness</td>
+                </tr>
+                <tr>
+                    <td>Redis</td>
+                    <td><code>redis-cli ping</code></td>
+                    <td><code>PONG</code></td>
+                    <td>Liveness</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>Prometheus Metrics</h3>
+        <p>MCP Gateway exposes Prometheus metrics on port <code>2112</code> at <code>/metrics</code>:</p>
+
+        <h4>Key Metrics</h4>
+        <ul>
+            <li><code>http_requests_total</code> - Total HTTP requests by endpoint and status</li>
+            <li><code>http_request_duration_seconds</code> - Request latency histogram</li>
+            <li><code>policy_evaluations_total</code> - FIDES policy evaluation count</li>
+            <li><code>policy_evaluation_duration_seconds</code> - Policy evaluation latency</li>
+            <li><code>db_connection_pool_size</code> - Database connection pool metrics</li>
+            <li><code>redis_cache_hit_ratio</code> - Cache hit/miss ratio</li>
+        </ul>
+
+        <h4>Scrape Configuration</h4>
+        <p>Add to Prometheus <code>prometheus.yml</code>:</p>
+        <div class="command-block">
+scrape_configs:
+  - job_name: 'kawach-gateway'
+    static_configs:
+    - targets: ['mcp-gateway-service:2112']
+    relabel_configs:
+    - source_labels: [__address__]
+      target_label: instance
+      replacement: 'kawach-gateway'
+        </div>
+
+        <h4>Kubernetes Prometheus Integration</h4>
+        <p>Use annotations for automatic service discovery:</p>
+        <div class="command-block">
+# Already included in Gateway deployment
+annotations:
+  prometheus.io/scrape: "true"
+  prometheus.io/port: "2112"
+  prometheus.io/path: "/metrics"
+        </div>
+
+        <h3>Grafana Dashboards</h3>
+        <p>Import Kawach dashboard JSON (create custom dashboard with panels):</p>
+        <ul>
+            <li><strong>Request Rate:</strong> Requests per second by endpoint</li>
+            <li><strong>Latency:</strong> P50, P95, P99 response times</li>
+            <li><strong>Error Rate:</strong> 4xx and 5xx errors</li>
+            <li><strong>Policy Evaluation:</strong> FIDES evaluation success/failure</li>
+            <li><strong>Database:</strong> Connection pool, query latency</li>
+            <li><strong>Cache:</strong> Redis hit/miss ratio</li>
+        </ul>
+
+        <h3>Alerting Rules</h3>
+        <p>Example Prometheus alerting rules:</p>
+        <div class="command-block">
+groups:
+- name: kawach_alerts
+  interval: 30s
+  rules:
+  - alert: HighErrorRate
+    expr: rate(http_requests_total{status=~"5.."}[5m]) > 0.05
+    for: 5m
+    labels:
+      severity: critical
+    annotations:
+      summary: "High error rate detected"
+      description: "Error rate is {{ $value }} req/s"
+
+  - alert: HighLatency
+    expr: histogram_quantile(0.95, rate(http_request_duration_seconds_bucket[5m])) > 1.0
+    for: 5m
+    labels:
+      severity: warning
+    annotations:
+      summary: "High latency detected"
+      description: "P95 latency is {{ $value }}s"
+
+  - alert: DatabaseDown
+    expr: up{job="kawach-postgres"} == 0
+    for: 1m
+    labels:
+      severity: critical
+    annotations:
+      summary: "PostgreSQL is down"
+
+  - alert: LowCacheHitRate
+    expr: redis_cache_hit_ratio < 0.7
+    for: 10m
+    labels:
+      severity: warning
+    annotations:
+      summary: "Cache hit rate below 70%"
+        </div>
+
+        <h3>Logging</h3>
+        <p>Centralized logging with structured JSON output:</p>
+
+        <h4>Log Levels</h4>
+        <ul>
+            <li><code>DEBUG</code> - Development only, verbose output</li>
+            <li><code>INFO</code> - Default, informational messages</li>
+            <li><code>WARN</code> - Production default, warnings and errors</li>
+            <li><code>ERROR</code> - Errors only</li>
+        </ul>
+
+        <h4>Kubernetes Logging</h4>
+        <div class="command-block">
+# View Gateway logs
+kubectl logs -f deployment/mcp-gateway -n kawach
+
+# View logs from all replicas
+kubectl logs -l app=mcp-gateway -n kawach --tail=100
+
+# Follow logs with timestamps
+kubectl logs -f deployment/mcp-gateway -n kawach --timestamps
+        </div>
+    </section>
+
+    <section id="troubleshooting">
+        <h2>🔧 Troubleshooting</h2>
+        <p>Common deployment issues and their solutions.</p>
+
+        <h3>Common Issues and Solutions</h3>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Issue</th>
+                    <th>Symptoms</th>
+                    <th>Solution</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>PostgreSQL Connection Failed</strong></td>
+                    <td>Gateway logs: <code>dial tcp: connect: connection refused</code></td>
+                    <td>
+                        1. Verify PostgreSQL is running: <code>docker ps | grep postgres</code><br>
+                        2. Check health: <code>docker exec kawach-postgres pg_isready -U kawach</code><br>
+                        3. Verify environment variables: <code>POSTGRES_HOST</code>, <code>POSTGRES_PORT</code><br>
+                        4. Check network: <code>docker network inspect kawach-network</code>
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>Migration Errors</strong></td>
+                    <td><code>ERROR: relation "agents" already exists</code></td>
+                    <td>
+                        1. Migrations already applied - safe to ignore<br>
+                        2. Or clean database: <code>docker-compose down -v</code> and restart<br>
+                        3. Check migration order: init.sql → 001 → 002 → 003
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>Gateway Health Check Fails</strong></td>
+                    <td>HTTP 503, <code>{"status": "down"}</code></td>
+                    <td>
+                        1. Check dependencies: <code>curl http://localhost:8080/health/ready</code><br>
+                        2. Verify PostgreSQL is reachable<br>
+                        3. Verify Redis is reachable<br>
+                        4. Check logs: <code>docker logs kawach-gateway</code>
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>Intent Verifier OOM</strong></td>
+                    <td>Container restarts, <code>OOMKilled</code> status</td>
+                    <td>
+                        1. Increase memory limit in docker-compose: <code>mem_limit: 4g</code><br>
+                        2. Reduce workers: <code>INTENT_VERIFIER_WORKERS=1</code><br>
+                        3. Use smaller model: <code>all-MiniLM-L6-v2</code> (default)
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>OPA Policy Not Found</strong></td>
+                    <td>HTTP 404 from <code>/v1/data/kawach/fides</code></td>
+                    <td>
+                        1. Verify policies loaded: <code>docker logs kawach-opa</code><br>
+                        2. Check volume mount: <code>./policies/fides:/policies</code><br>
+                        3. Validate Rego syntax: <code>opa test ./policies/fides</code>
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>Kubernetes Pod CrashLoopBackOff</strong></td>
+                    <td>Pods repeatedly restarting</td>
+                    <td>
+                        1. Check logs: <code>kubectl logs pod-name -n kawach</code><br>
+                        2. Describe pod: <code>kubectl describe pod pod-name -n kawach</code><br>
+                        3. Verify secrets exist: <code>kubectl get secrets -n kawach</code><br>
+                        4. Check resource limits: <code>kubectl top pods -n kawach</code>
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>High Latency</strong></td>
+                    <td>Response times > 1 second</td>
+                    <td>
+                        1. Check database indexes: Query <code>pg_stat_user_indexes</code><br>
+                        2. Verify Redis cache hit rate<br>
+                        3. Scale Gateway replicas: <code>kubectl scale deployment mcp-gateway --replicas=5</code><br>
+                        4. Check OPA policy complexity
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>TLS Certificate Errors</strong></td>
+                    <td><code>x509: certificate signed by unknown authority</code></td>
+                    <td>
+                        1. Verify certificate validity: <code>openssl x509 -in tls.crt -text -noout</code><br>
+                        2. Check certificate chain completeness<br>
+                        3. Verify secret creation: <code>kubectl get secret kawach-tls -n kawach</code><br>
+                        4. Use cert-manager for Let's Encrypt auto-renewal
+                    </td>
+                </tr>
+                <tr>
+                    <td><strong>Disk Space Full</strong></td>
+                    <td>PostgreSQL stops, audit log writes fail</td>
+                    <td>
+                        1. Check volume usage: <code>docker system df</code><br>
+                        2. Clean old partitions: Archive audit_log partitions > 30 days<br>
+                        3. Increase volume size in Kubernetes PVC<br>
+                        4. Enable log rotation
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>Debugging Commands</h3>
+
+        <h4>Docker</h4>
+        <div class="command-block">
+# Check container status
+docker-compose ps
+
+# View logs for specific service
+docker-compose logs -f mcp-gateway
+
+# Execute shell in container
+docker exec -it kawach-gateway /bin/sh
+
+# Inspect container
+docker inspect kawach-postgres
+
+# Check network connectivity
+docker exec kawach-gateway ping postgres
+
+# Database connection test
+docker exec -it kawach-postgres psql -U kawach -d kawach -c "SELECT 1;"
+        </div>
+
+        <h4>Kubernetes</h4>
+        <div class="command-block">
+# Get pod status
+kubectl get pods -n kawach
+
+# Describe pod (events, status)
+kubectl describe pod mcp-gateway-xxx -n kawach
+
+# View logs
+kubectl logs -f mcp-gateway-xxx -n kawach
+
+# Execute shell in pod
+kubectl exec -it mcp-gateway-xxx -n kawach -- /bin/sh
+
+# Port forward for local testing
+kubectl port-forward svc/mcp-gateway-service 8080:8080 -n kawach
+
+# Check resource usage
+kubectl top pods -n kawach
+kubectl top nodes
+
+# Check events
+kubectl get events -n kawach --sort-by='.lastTimestamp'
+        </div>
+
+        <h3>Database Diagnostics</h3>
+        <div class="command-block">
+# Connect to database
+docker exec -it kawach-postgres psql -U kawach -d kawach
+
+# Check table sizes
+SELECT schemaname, tablename, pg_size_pretty(pg_total_relation_size(schemaname||'.'||tablename))
+FROM pg_tables
+WHERE schemaname = 'public'
+ORDER BY pg_total_relation_size(schemaname||'.'||tablename) DESC;
+
+# Check active connections
+SELECT count(*) FROM pg_stat_activity WHERE datname = 'kawach';
+
+# Check slow queries
+SELECT pid, now() - query_start as duration, query
+FROM pg_stat_activity
+WHERE state = 'active' AND now() - query_start > interval '5 seconds';
+
+# Check index usage
+SELECT schemaname, tablename, indexname, idx_scan
+FROM pg_stat_user_indexes
+WHERE schemaname = 'public'
+ORDER BY idx_scan;
+        </div>
+
+        <div class="warning">
+            <strong>⚠️ Getting Help:</strong>
+            <p>If issues persist:</p>
+            <ul>
+                <li>Check GitHub Issues: <a href="https://github.com/your-org/kawach/issues">github.com/your-org/kawach/issues</a></li>
+                <li>Join community Slack/Discord</li>
+                <li>Review logs with <code>LOG_LEVEL=debug</code></li>
+                <li>Provide full error messages and stack traces</li>
+            </ul>
+        </div>
+    </section>
+
+    <section id="production-checklist">
+        <h2>✅ Production Deployment Checklist</h2>
+        <p>Complete this checklist before deploying to production:</p>
+
+        <h3>Security</h3>
+        <ul class="checklist">
+            <li>Changed all default passwords (PostgreSQL, Redis, JWT secret)</li>
+            <li>Generated strong JWT secret (≥32 characters, random)</li>
+            <li>Enabled SSL/TLS for PostgreSQL (<code>POSTGRES_SSL_MODE=verify-full</code>)</li>
+            <li>Configured TLS certificates for Ingress (Let's Encrypt or CA-signed)</li>
+            <li>Stored secrets in secure vault (AWS Secrets Manager, HashiCorp Vault)</li>
+            <li>Enabled audit logging (<code>FIDES_AUDIT_LOG_ENABLED=true</code>)</li>
+            <li>Configured rate limiting for API endpoints</li>
+            <li>Reviewed and hardened OPA policies</li>
+            <li>Enabled container security scanning (Trivy, Clair)</li>
+            <li>Configured network policies in Kubernetes</li>
+        </ul>
+
+        <h3>Infrastructure</h3>
+        <ul class="checklist">
+            <li>Configured persistent volumes for PostgreSQL (≥20GB)</li>
+            <li>Set up automated backups (PostgreSQL, Redis)</li>
+            <li>Configured horizontal pod autoscaling (HPA)</li>
+            <li>Set resource limits for all containers (CPU, memory)</li>
+            <li>Deployed to ≥3 replicas for high availability</li>
+            <li>Configured pod disruption budgets (PDB)</li>
+            <li>Set up multi-zone/multi-region deployment</li>
+            <li>Configured load balancer health checks</li>
+            <li>Enabled cluster autoscaling (if cloud provider)</li>
+        </ul>
+
+        <h3>Database</h3>
+        <ul class="checklist">
+            <li>Applied all database migrations successfully</li>
+            <li>Tested rollback procedures</li>
+            <li>Verified indexes are created and used</li>
+            <li>Configured automated backups (daily + point-in-time recovery)</li>
+            <li>Tested backup restoration procedure</li>
+            <li>Set up connection pooling (PgBouncer if needed)</li>
+            <li>Configured audit log partition maintenance</li>
+            <li>Reviewed and optimized slow queries</li>
+        </ul>
+
+        <h3>Monitoring & Observability</h3>
+        <ul class="checklist">
+            <li>Configured Prometheus metrics scraping</li>
+            <li>Created Grafana dashboards for key metrics</li>
+            <li>Set up alerting rules (error rate, latency, downtime)</li>
+            <li>Configured PagerDuty/Opsgenie integration</li>
+            <li>Enabled centralized logging (ELK, Loki, CloudWatch)</li>
+            <li>Configured log retention policies</li>
+            <li>Set up distributed tracing (Jaeger, optional)</li>
+            <li>Tested health check endpoints</li>
+            <li>Configured uptime monitoring (Pingdom, StatusPage)</li>
+        </ul>
+
+        <h3>Testing</h3>
+        <ul class="checklist">
+            <li>Ran full test suite (unit, integration, E2E)</li>
+            <li>Performed load testing (expected traffic + 2x)</li>
+            <li>Tested disaster recovery procedures</li>
+            <li>Verified health checks work correctly</li>
+            <li>Tested rolling updates/rollbacks</li>
+            <li>Validated FIDES policy enforcement</li>
+            <li>Tested failover scenarios (database, pods)</li>
+            <li>Performed security penetration testing</li>
+        </ul>
+
+        <h3>Documentation</h3>
+        <ul class="checklist">
+            <li>Documented runbooks for common issues</li>
+            <li>Created incident response procedures</li>
+            <li>Documented rollback procedures</li>
+            <li>Updated API documentation</li>
+            <li>Created operational dashboards</li>
+            <li>Documented escalation paths</li>
+        </ul>
+
+        <h3>Compliance</h3>
+        <ul class="checklist">
+            <li>Enabled FIDES strict mode (<code>FIDES_STRICT_MODE=true</code>)</li>
+            <li>Configured audit log retention (≥1 year for compliance)</li>
+            <li>Reviewed data residency requirements</li>
+            <li>Configured encryption at rest (database volumes)</li>
+            <li>Configured encryption in transit (TLS everywhere)</li>
+            <li>Documented data flows for GDPR/CCPA</li>
+        </ul>
+
+        <div class="success">
+            <strong>✅ Production Ready!</strong>
+            <p>Once all checklist items are complete, your Kawach deployment is production-ready.</p>
+            <p><strong>Final Steps:</strong></p>
+            <ol>
+                <li>Schedule deployment during maintenance window</li>
+                <li>Notify stakeholders of deployment timeline</li>
+                <li>Execute deployment runbook</li>
+                <li>Monitor metrics and logs for 24 hours</li>
+                <li>Conduct post-deployment review</li>
+            </ol>
+        </div>
+    </section>
+
+    <footer style="margin-top: 3rem; padding-top: 2rem; border-top: 2px solid var(--border-color); text-align: center; color: #777;">
+        <p><strong>Kawach IAM Platform</strong> - Deployment Guide</p>
+        <p>Last Updated: <time datetime="2026-05-30">May 30, 2026</time></p>
+        <p>
+            <a href="index.html" style="color: var(--info-color); margin: 0 1rem;">Documentation Home</a>
+            <a href="https://github.com/your-org/kawach" style="color: var(--info-color); margin: 0 1rem;">GitHub Repository</a>
+        </p>
+    </footer>
+</body>
+</html>
